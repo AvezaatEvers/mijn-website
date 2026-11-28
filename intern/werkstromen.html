@@ -80,7 +80,7 @@
   /* Detail (paneel van rechts) */
   .wd { position: fixed; inset: 0; z-index: 65; display: none; justify-content: flex-end; background: rgba(15, 23, 42, .28); }
   .wd.open { display: flex; animation: vervaag .2s ease-out; }
-  .wd-doos { width: min(600px, 100%); height: 100%; background: var(--vlak, #fff); overflow-y: auto; box-shadow: -24px 0 60px -30px rgba(15, 23, 42, .45); animation: schuif .3s cubic-bezier(.2, .9, .2, 1); display: flex; flex-direction: column; }
+  .wd-doos { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; width: min(600px, 100%); height: 100%; background: var(--vlak, #fff); overflow-y: auto; box-shadow: -24px 0 60px -30px rgba(15, 23, 42, .45); animation: schuif .3s cubic-bezier(.2, .9, .2, 1); display: flex; flex-direction: column; }
   @keyframes schuif { from { transform: translateX(32px); opacity: 0; } }
   .wd-doos > * { flex-shrink: 0; }
   .wd-kop { position: relative; padding: 24px 24px 18px; border-bottom: 1px solid var(--line); }
@@ -150,7 +150,18 @@
     .wk-rij .wk-voort { grid-area: voort; margin-top: 6px; }
     .wk-rij .wk-datum { display: none; }
     .wk-seg { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; }
-    .wd-kop { padding: 20px 18px 16px; }
+    /* Webapp op iPhone: ruimte voor de notch, grotere tikvlakken, paneel over het hele scherm */
+    .wd-kop { padding: max(20px, calc(env(safe-area-inset-top) + 12px)) 18px 16px; }
+    .wd-kop .x { top: max(14px, calc(env(safe-area-inset-top) + 8px)); right: 12px; width: 40px; height: 40px; }
+    .stp { grid-template-columns: 34px minmax(0, 1fr); }
+    .stp .nr { width: 34px; height: 34px; font-size: 13.5px; }
+    .stp::before { left: 16px; top: 36px; }
+    .stp.nu::before { left: 28px; top: 48px; }
+    .stp h3 { margin-top: 6px; }
+    .stp .knoppen a, .stp .knoppen button { padding: 9px 13px; font-size: 14px; }
+    .wd-klant a { padding: 8px 11px; }
+    .wk-seg button { padding: 8px 12px; }
+    .wd { background: none; }
     .wd-body { padding: 16px 18px 20px; }
     .wd-voet { padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }
   }

@@ -133,9 +133,10 @@ async function stuur(body) {
           const r = await fetch(doel, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
           if (r.ok) return;
           laatste = doel + " " + r.status + " " + (await r.text()).slice(0, 200);
-          if (r.status === 401) throw new Error("Verkeerde sleutel: geen toegang tot /api/website-beelden");
-          if (r.status === 404 || r.status === 503) { wachten = true; break; } // functie of sleutel nog niet actief: volgend adres
-        } catch (e) { if (/Verkeerde sleutel/.test(e.message)) throw e; laatste = doel + " " + e.message; }
+          console.error("  versturen naar", doel, "→", laatste);
+          if (r.status === 401) break; // geweigerd: volgend adres proberen
+          if (r.status === 404 || r.status === 503) { wachten = true; break; } // functie nog niet live: volgend adres
+        } catch (e) { laatste = doel + " " + e.message; }
         await new Promise((ok) => setTimeout(ok, 2000 * (poging + 1)));
       }
     }

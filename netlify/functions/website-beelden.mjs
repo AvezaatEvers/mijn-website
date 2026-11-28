@@ -21,21 +21,24 @@ async function githubSleutels(vers) {
   return sleutels;
 }
 const b64 = (s) => Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64");
-// Klopt het bewijs, en komt het van onze eigen workflow?
-async function vanGithub(token) {
+// Klopt het bewijs, en komt het van onze eigen workflow? Geeft null als het goed is, anders de reden.
+async function bewijsFout(token) {
   const delen = String(token || "").split(".");
-  if (delen.length !== 3) return false;
+  if (delen.length !== 3) return "geen geldig bewijs";
   let kop, claims;
-  try { kop = JSON.parse(b64(delen[0]).toString()); claims = JSON.parse(b64(delen[1]).toString()); } catch { return false; }
-  if (kop.alg !== "RS256" || !kop.kid) return false;
+  try { kop = JSON.parse(b64(delen[0]).toString()); claims = JSON.parse(b64(delen[1]).toString()); } catch { return "bewijs onleesbaar"; }
+  if (kop.alg !== "RS256" || !kop.kid) return "onbekend soort bewijs";
   let jwk = (await githubSleutels()).find((k) => k.kid === kop.kid);
   if (!jwk) jwk = (await githubSleutels(true)).find((k) => k.kid === kop.kid);
-  if (!jwk) return false;
-  const geldig = crypto.verify("RSA-SHA256", Buffer.from(delen[0] + "." + delen[1]), crypto.createPublicKey({ key: jwk, format: "jwk" }), b64(delen[2]));
-  if (!geldig) return false;
-  const nu = Date.now() / 1000;
-  return claims.iss === UITGEVER && claims.aud === DOELGROEP && claims.repository === REPO && claims.exp > nu && (claims.nbf || 0) <= nu + 60 &&
-    String(claims.job_workflow_ref || claims.workflow_ref || "").startsWith(REPO + "/.github/workflows/website-beelden.yml@");
+  if (!jwk) return "onbekende GitHub-sleutel";
+  if (!crypto.verify("RSA-SHA256", Buffer.from(delen[0] + "." + delen[1]), crypto.createPublicKey({ key: jwk, format: "jwk" }), b64(delen[2]))) return "handtekening klopt niet";
+  const nu = Date.now() / 1000, ref = String(claims.job_workflow_ref || claims.workflow_ref || "");
+  if (claims.iss !== UITGEVER) return "andere uitgever";
+  if ((Array.isArray(claims.aud) ? !claims.aud.includes(DOELGROEP) : claims.aud !== DOELGROEP)) return "ander doel (" + claims.aud + ")";
+  if (String(claims.repository || "").toLowerCase() !== REPO.toLowerCase()) return "andere repository (" + claims.repository + ")";
+  if (!(claims.exp > nu) || (claims.nbf || 0) > nu + 60) return "bewijs verlopen";
+  if (!ref.toLowerCase().startsWith((REPO + "/.github/workflows/website-beelden.yml@").toLowerCase())) return "andere workflow (" + ref + ")";
+  return null;
 }
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
@@ -48,10 +51,10 @@ export default async (req) => {
   if (req.method !== "POST") return json({ fout: "Alleen POST" }, 405);
   const sleutel = String(process.env.WEBSITE_BEELD_SLEUTEL || "").trim();
   const bewijs = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  let mag = false;
-  if (bewijs) { try { mag = await vanGithub(bewijs); } catch (e) { console.error("Beelden:", e.message); return json({ fout: "GitHub-controle lukt nu niet" }, 503); } }
+  let mag = false, reden = "geen bewijs";
+  if (bewijs) { try { reden = await bewijsFout(bewijs); mag = !reden; } catch (e) { console.error("Beelden:", e.message); return json({ fout: "GitHub-controle lukt nu niet" }, 503); } }
   if (!mag && sleutel && req.headers.get("x-beeld-sleutel")) mag = zelfde(req.headers.get("x-beeld-sleutel"), sleutel);
-  if (!mag) return json({ fout: "Geen toegang" }, 401);
+  if (!mag) { console.error("Beelden geweigerd:", reden); return json({ fout: "Geen toegang: " + reden }, 401); }
   const body = await req.json().catch(() => null);
   if (!body || !/^[0-9a-f]{40}$/.test(body.sha || "")) return json({ fout: "Onbekende aanpassing" }, 400);
   const store = getStore({ name: "intern", consistency: "strong" });

@@ -57,6 +57,7 @@ export const PROCESSEN = [
     stappen: [
       { t: "Voorbereiden", u: "Lees de notities van de lead en de branche. Open de presentatie.", link: "/intern/kennismaking.html" },
       { t: "Situatie in kaart", u: "Wat gaat er nu mis of kost te veel tijd? Wat wil hij zelf niet meer doen?" },
+      { t: "Wwft-vragen stellen", u: "Wat doet de onderneming en voor wie, branche, verwachte omzet, hoe komen betalingen binnen, hoe is de start gefinancierd, iets buiten Nederland, PEP? Leg uit dat we dit wettelijk moeten vragen. Noteer de antwoorden bij de lead." },
       { t: "Hoe wij werken laten zien", u: "MoneyMonk-app, vaste boekhouder, kwartaalritme, maandgesprek als optie." },
       { t: "Prijs en extra's bespreken", u: "€ 80 per maand. Check ICP, fiscaal partner, overstap en achterstand. Overstap per 1 januari is gratis bij aanmelding t/m 15 december.", vraag: "Wat staat er in ons pakket en wat kost extra?" },
       { t: "Voorstel versturen", u: "Binnen 24 uur, via de voorstelpagina. De herinnering gaat daarna automatisch.", link: "/voorstel.html" },
@@ -79,6 +80,7 @@ export const PROCESSEN = [
       { t: "Klantgegevens compleet", u: "Status klant, startdatum, boekhouder, telefoon en e-mail. Daarmee worden de automatische mails ingepland." },
       { t: "Fiscaal profiel invullen", u: "KOR, ICP, fiscaal partner, urencriterium en branche. Dit stuurt de tekst van de mails." },
       { t: "Welkomstmail sturen", u: "Via de klantpagina. Daarin staan de eerste stappen voor de klant." },
+      { t: "Wwft-cliëntenonderzoek", u: "Videogesprek: identiteitsbewijs naast het gezicht. Kopie identiteitsbewijs (BSN afgeschermd) en recent KvK-uittreksel ontvangen, sanctielijsten checken, PEP, doel en aard vastleggen, risicoklasse bepalen. Vul het Wwft-dossier van de klant in. Pas daarna verder met MoneyMonk." },
       { t: "MoneyMonk inrichten", u: "Account aanmaken of overnemen, ons koppelen als boekhouder, zakelijke bankrekening koppelen.", vraag: "Hoe werkt een klant met MoneyMonk en wat moet hij zelf doen?" },
       { t: "Machtiging Belastingdienst", u: "Regel de machtiging om namens de klant btw- en IB-aangifte te doen. Zonder machtiging kunnen we niet indienen." },
       { t: "Verwerkersovereenkomst", u: "Laat de verwerkersovereenkomst accepteren; die hoort bij de algemene voorwaarden.", link: "/verwerkersovereenkomst" },

@@ -274,7 +274,7 @@ ${tabel(regels)}`) +
       tussenkop('Zo starten we') +
       stappen([
         ['Jij geeft akkoord', 'Met de knop hieronder, of gewoon door op deze mail te reageren.'],
-        ['Wij sturen de opdrachtbevestiging', 'En we vragen je identiteitsbewijs. Dat zijn we wettelijk verplicht.'],
+        ['Wij sturen de opdrachtbevestiging', 'En we vragen je identiteitsbewijs en een KvK-uittreksel. Dat zijn we wettelijk verplicht.'],
         ['We zetten alles klaar', `Je MoneyMonk-account, de machtiging voor je aangiftes${d.overstap && d.overstap !== 'nee' ? ' en de overdracht met je oude boekhouder' : ''}.`],
         ['Je eerste 1-op-1', 'In je eerste maand lopen we samen alles door.'],
       ]) +

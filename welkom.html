@@ -242,12 +242,12 @@
       </div>
       <ol class="wk-lijst" id="wk-lijst">
         <li class="wk-stap wk-in" data-stap="id">
-          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: identiteitsbewijs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: identiteitsbewijs en KvK-uittreksel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
-            <div class="wk-stap-kop"><h3>Stuur ons je identiteits&shy;bewijs</h3><span class="wk-tijd">2 min</span></div>
-            <p>Dat zijn we wettelijk verplicht. Een foto van je paspoort of ID-kaart is genoeg.</p>
+            <div class="wk-stap-kop"><h3>Stuur ons je identiteits&shy;bewijs en KvK-uittreksel</h3><span class="wk-tijd">4 min</span></div>
+            <p>Dat zijn we wettelijk verplicht. Een foto van je paspoort of ID-kaart is genoeg, samen met een recent uittreksel van je inschrijving bij de KvK.</p>
             <p class="wk-tip-klein"><strong>Tip:</strong> met de gratis app KopieID van de Rijksoverheid maak je een veilige kopie, met een watermerk erop.</p>
-            <a class="wk-actie" id="wk-mail-id" href="mailto:info@avezaatenevers.nl?subject=Identiteitsbewijs&amp;body=In%20de%20bijlage%20stuur%20ik%20de%20kopie%20van%20mijn%20identiteitsbewijs.">Mail je kopie<small class="wk-actie-hint">Vergeet de bijlage niet</small></a>
+            <a class="wk-actie" id="wk-mail-id" href="mailto:info@avezaatenevers.nl?subject=Identiteitsbewijs%20en%20KvK-uittreksel&amp;body=In%20de%20bijlage%20stuur%20ik%20een%20kopie%20van%20mijn%20identiteitsbewijs%20en%20een%20recent%20KvK-uittreksel.">Mail je kopie en uittreksel<small class="wk-actie-hint">Vergeet de bijlagen niet</small></a>
           </div>
         </li>
         <li class="wk-stap wk-in" data-stap="moneymonk">
@@ -406,8 +406,8 @@
   if (wie) document.getElementById('wk-foto').src = '/assets/img/' + wie.toLowerCase() + '-160.webp'; else document.getElementById('wk-foto').hidden = true;
   wie = wie || 'Koen en Daan';
   if (naam) document.title = 'Welkom, ' + naam + ' | Avezaat & Evers';
-  var idTekst = 'Hoi ' + wie + ',\n\nIn de bijlage stuur ik een kopie van mijn identiteitsbewijs.\n\nGroet,\n' + (naam || '');
-  document.getElementById('wk-mail-id').href = 'mailto:info@avezaatenevers.nl?subject=' + encodeURIComponent('Identiteitsbewijs' + (naam ? ' ' + naam : '') + ' (t.a.v. ' + wie + ')') + '&body=' + encodeURIComponent(idTekst);
+  var idTekst = 'Hoi ' + wie + ',\n\nIn de bijlage stuur ik een kopie van mijn identiteitsbewijs en een recent KvK-uittreksel.\n\nGroet,\n' + (naam || '');
+  document.getElementById('wk-mail-id').href = 'mailto:info@avezaatenevers.nl?subject=' + encodeURIComponent('Identiteitsbewijs en KvK-uittreksel' + (naam ? ' ' + naam : '') + ' (t.a.v. ' + wie + ')') + '&body=' + encodeURIComponent(idTekst);
 
   // Checklist met voortgang, bewaard in deze browser
   var SLEUTEL = 'ae-welkom-' + (naam || 'klant').toLowerCase();

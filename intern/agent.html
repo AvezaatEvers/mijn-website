@@ -91,9 +91,9 @@
 
   @media (max-width: 960px) {
     /* Vast tussen boven- en tabbalk: de pagina zelf scrolt niet, alleen de chat. Zo blijft de typbalk onderaan staan.
-       --kb is de hoogte van het toetsenbord (zie script onderaan), zodat de typbalk erboven blijft. */
+       Het script onderaan stelt boven- en onderkant precies in, ook met het toetsenbord open. */
     html.app, html.app body.chatmodus { height: 100%; overflow: hidden; }
-    body.app main.db.chatpagina { grid-template-columns: 1fr; position: fixed; left: 0; right: 0; top: var(--balkh, 56px); bottom: max(var(--tabh, 64px), var(--kb, 0px)); height: auto; margin: 0; }
+    body.app main.db.chatpagina { grid-template-columns: 1fr; position: fixed; left: 0; right: 0; top: var(--balkh, 56px); bottom: var(--tabh, 64px); height: auto; margin: 0; }
     #grote-chat .ag-stroom { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .gs { position: fixed; z-index: 60; top: 0; bottom: 0; left: 0; width: min(300px, 86vw); background: #F6F6F8; transform: translateX(-102%); transition: transform .35s var(--veer); }
     body.gs-open .gs { transform: none; box-shadow: 20px 0 50px -20px rgba(0, 0, 0, .3); }
@@ -131,15 +131,33 @@
 
 <script src="/intern/app.js?v=15"></script>
 <script>
-// Toetsenbord op de telefoon: hou de chat boven het toetsenbord en laat de pagina niet meeschuiven
+// Telefoon: het chatscherm volgt precies het stuk scherm dat je echt ziet (de "visual viewport").
+// iOS schuift na het openen van het toetsenbord de hele weergave omhoog en laat die daarna meescrollen;
+// een gewoon vastgezet scherm schuift dan mee, met de typbalk erbij. Daarom zetten we boven- en onderkant
+// zelf, steeds als iOS de weergave verschuift of het toetsenbord opent of sluit: bovenaan onder de bovenbalk
+// (als die in beeld is), onderaan boven de tabbalk of het toetsenbord.
 (function () {
-  var vv = window.visualViewport; if (!vv) return;
+  var vv = window.visualViewport, m = document.querySelector('main.chatpagina');
+  if (!vv || !m) return;
+  var mobiel = window.matchMedia('(max-width: 960px)'), wacht = 0;
   function pas() {
-    var kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-    document.documentElement.style.setProperty('--kb', kb > 80 ? kb + 'px' : '0px');
-    if (window.scrollY) window.scrollTo(0, 0);
+    wacht = 0;
+    if (!mobiel.matches) { m.style.top = m.style.bottom = m.style.height = ''; return; }
+    var boven = vv.offsetTop, onder = vv.offsetTop + vv.height;
+    var balk = document.querySelector('.mob-balk'), tab = document.querySelector('.tabbalk');
+    var rb = balk && balk.getBoundingClientRect(), rt = tab && tab.getBoundingClientRect();
+    var top = Math.max(boven, rb && rb.height ? rb.bottom : 0);
+    if (rt && rt.height && rt.top < onder && rt.bottom > top) onder = rt.top;
+    m.style.top = Math.round(top) + 'px';
+    m.style.bottom = 'auto';
+    m.style.height = Math.max(160, Math.round(onder - top)) + 'px';
   }
-  vv.addEventListener('resize', pas); vv.addEventListener('scroll', pas); pas();
+  function plan() { if (!wacht) wacht = requestAnimationFrame(pas); }
+  vv.addEventListener('resize', plan); vv.addEventListener('scroll', plan);
+  window.addEventListener('resize', plan); window.addEventListener('orientationchange', function () { setTimeout(pas, 300); });
+  document.addEventListener('focusin', function () { setTimeout(pas, 50); setTimeout(pas, 350); });
+  document.addEventListener('focusout', function () { setTimeout(pas, 50); setTimeout(pas, 350); });
+  pas();
 })();
 </script>
 <script>

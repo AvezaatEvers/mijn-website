@@ -37,13 +37,17 @@ async function werkstromenApi(request, url, pad, wie, store, h) {
 
   if (request.method === "GET") {
     return json({ groepen: GROEPEN, processen: PROCESSEN, lopend: runs.filter((r) => !r.klaarOp).map(metNaam).filter(Boolean),
-      afgerond: runs.filter((r) => r.klaarOp).slice(-20).reverse().map(metNaam).filter(Boolean) });
+      afgerond: runs.filter((r) => r.klaarOp && r.gesloten !== "niet meer automatisch").sort((a, b) => b.klaarOp.localeCompare(a.klaarOp)).slice(0, 20).map(metNaam).filter(Boolean) });
   }
   const body = request.method === "DELETE" ? Object.fromEntries(url.searchParams) : await request.json().catch(() => ({}));
   const klantVan = (kid) => { const k = kid && klanten.find((x) => x.id === kid); return k || null; };
   if (request.method === "POST") {
     const aantal = runs.length;
-    const r = startRun(runs, body.proces, body.klant, wie, klanten);
+    // Voor wie: Koen, Daan of samen (standaard wie hem start); een werkstroom per klant heeft een klant nodig
+    const voor = ["koen", "daan", "samen"].includes(body.wie) ? body.wie : wie;
+    const p0 = proces(body.proces);
+    if (p0 && p0.perKlant && !body.klant) return json({ fout: "Kies voor welke klant deze werkstroom is." }, 400);
+    const r = startRun(runs, body.proces, body.klant, voor, klanten);
     if (r.fout) return json(r, 400);
     await store.setJSON(WERK, runs);
     if (runs.length > aantal) await logboekRegel(store,{ wie, soort: "werkstroom", tekst: "Werkstroom gestart: " + proces(r.proces).titel, klant: klantVan(r.klant) });
@@ -424,7 +428,7 @@ Werkwijze:
 - Noem bij informatie van het web de bron als link. Spreken bronnen elkaar tegen of ben je niet zeker: zeg dat eerlijk en verwijs naar de officiële bron (Belastingdienst, KVK, Rijksoverheid).
 - Je mag ook algemene vragen beantwoorden (een mail of WhatsApp opstellen, iets uitrekenen, een tekst verbeteren, een klantvraag beantwoorden).
 - Vraagt hij wat hij moet doen of waar te beginnen: gebruik dagoverzicht en geef een geordende lijst van maximaal 5 acties, belangrijkste eerst, elk met de reden en een link.
-- Bij een proces ("hoe pak ik X aan", "nieuwe klant", "btw-kwartaal"): gebruik werkstroom_info en vat de stappen samen. Werkstromen starten vanzelf en staan in het dagplan; start er alleen zelf een als hij daar expliciet om vraagt.
+- Bij een proces ("hoe pak ik X aan", "nieuwe klant", "btw-kwartaal"): gebruik werkstroom_info en vat de stappen samen. Werkstromen starten niet vanzelf: Koen en Daan starten ze zelf. Start er alleen een als hij daar expliciet om vraagt.
 - Taken en werkstromen maak je alleen aan als hij dat vraagt of bevestigt.
 - Je kunt ook acties uitvoeren: klanten toevoegen of wijzigen, mails sturen (vaste sjablonen of een eigen bericht), contact vastleggen, notities zetten en taken afvinken. Klant toevoegen, klant wijzigen en mails sturen worden pas uitgevoerd als hij in de kaart op de knop klikt: zeg dat in één zin ('Staat klaar, klik op Versturen'). Vraag ontbrekende gegevens (zoals e-mailadres) na in plaats van te gokken. Zoek bij een klantnaam eerst het id op met zoek_klanten.
 - Een eigen bericht schrijf je in onze toon: je-vorm, persoonlijk, kort, zonder aanhef of afsluiting (die zitten in het sjabloon).

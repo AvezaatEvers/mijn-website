@@ -50,14 +50,15 @@ function gesprekken(k) { return (k.tijdlijn || []).filter((t) => /gesprek|kennis
 function fase(k) { return k.voorstel ? "voorstel" : gesprekken(k) ? "gesprek" : (contacten(k).some((c) => c.richting === "wij") || (k.tijdlijn || []).some((t) => /gebeld|geappt|gemaild/.test(t.soort))) ? "contact" : "nieuw"; }
 function gelogd(k, type) { return (k.log || []).some((l) => l.type === type && l.ok && !l.test); }
 
-// ---------- Werkstromen automatisch starten en afsluiten ----------
+// ---------- Werkstromen bijhouden ----------
+// Werkstromen starten niet meer vanzelf: Koen en Daan starten ze zelf op de werkstromenpagina (of via de agent).
+// Wat hier blijft: stappen die aantoonbaar al gedaan zijn vanzelf afvinken, een saleswerkstroom sluiten als de lead
+// klant wordt of afvalt, en klaar zetten als alle stappen af zijn. "start" zoekt daarom alleen een lopende
+// werkstroom op (voor deze klant) en maakt er geen nieuwe meer.
 export function synchroniseer(klanten, runs, nu) {
   let veranderd = false;
-  const open = (sleutel) => runs.find((r) => r.sleutel === sleutel);
-  function start(procesId, sleutel, { klant = null, wie = "samen", begin = nu } = {}) {
-    if (open(sleutel)) return open(sleutel);
-    const r = { id: id(), sleutel, proces: procesId, klant, wie, gestart: begin + "T08:00:00.000Z", stappen: {}, klaarOp: null, auto: true };
-    runs.push(r); veranderd = true; return r;
+  function start(procesId, sleutel, { klant = null } = {}) {
+    return runs.find((r) => !r.klaarOp && (r.sleutel === sleutel || (!r.sleutel && r.proces === procesId && r.klant === klant))) || null;
   }
   function sluit(r, reden) { if (r && !r.klaarOp) { r.klaarOp = new Date().toISOString(); r.gesloten = reden; veranderd = true; } }
   function vink(r, i, als) { if (r && !r.klaarOp && als && !(r.stappen || {})[i]) { r.stappen[i] = { door: "auto", op: new Date().toISOString() }; veranderd = true; } }
@@ -73,7 +74,6 @@ export function synchroniseer(klanten, runs, nu) {
       const doel = f === "voorstel" ? "voorstel-opvolgen" : f === "nieuw" ? "nieuwe-lead" : "kennismaking";
       salesVan(k).filter((r) => r.proces !== doel).forEach((r) => sluit(r, "volgende fase"));
       const r = start(doel, doel + ":" + k.id + (doel === "voorstel-opvolgen" ? ":" + (k.voorstel.op || "").slice(0, 10) : ""), { klant: k.id, wie, begin: doel === "voorstel-opvolgen" ? (k.voorstel.op || nu).slice(0, 10) : nu });
-      if (r.wie !== wie) { r.wie = wie; veranderd = true; }
       if (doel === "nieuwe-lead") vink(r, 0, !!k.boekhouder);
     } else {
       salesVan(k).forEach((r) => sluit(r, k.status === "klant" ? "klant geworden" : "lead afgesloten"));
@@ -122,6 +122,10 @@ export function synchroniseer(klanten, runs, nu) {
   if (weekdag === 1) start("weekstart", "weekstart:" + nu);
   if (weekdag >= 1 && weekdag <= 5) { start("dagafsluiting", "afsluiting:koen:" + nu, { wie: "koen" }); start("dagafsluiting", "afsluiting:daan:" + nu, { wie: "daan" }); }
 
+  // Automatisch gestarte werkstromen waar niemand iets mee deed, gaan dicht (niet weg; ze tellen niet als afgerond)
+  runs.forEach((r) => {
+    if (r.auto && !r.klaarOp && !Object.values(r.stappen || {}).some((s) => s.door !== "auto")) sluit(r, "niet meer automatisch");
+  });
   // Oude ritme-runs van eerdere dagen opruimen
   runs.forEach((r) => {
     if (!r.klaarOp && r.auto && ["weekstart", "dagafsluiting"].includes(r.proces) && r.gestart.slice(0, 10) < nu) sluit(r, "verlopen");

@@ -1,0 +1,55 @@
+# Schermafbeeldingen van websitewijzigingen (oud en nieuw), voor de pagina Website in het dashboard.
+# Na elke push naar concept: per nieuwe commit de pagina's die er anders uit kunnen zien, op de computer en de telefoon.
+# Ze komen via /api/website-beelden in Netlify Blobs. Nodig: GitHub-secret WEBSITE_BEELD_SLEUTEL, met dezelfde
+# waarde als de omgevingsvariabele WEBSITE_BEELD_SLEUTEL in Netlify. Zie scripts/beelden/maak.mjs.
+name: Schermafbeeldingen van websitewijzigingen
+
+on:
+  push:
+    branches: [concept]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit (sha) om opnieuw te doen"
+        required: true
+
+concurrency:
+  group: website-beelden
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  beelden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Hulpmiddelen installeren
+        run: |
+          mkdir -p /tmp/gereedschap && cd /tmp/gereedschap
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.65.1 pixelmatch@8.0.0 pngjs@7.0.0 sharp@0.35.5 > /dev/null
+          npx playwright install --with-deps chromium
+          cp "$GITHUB_WORKSPACE"/scripts/beelden/*.mjs /tmp/gereedschap/
+
+      - name: Schermafbeeldingen maken en versturen
+        env:
+          BEELD_SLEUTEL: ${{ secrets.WEBSITE_BEELD_SLEUTEL }}
+          VOOR: ${{ github.event.before }}
+          NA: ${{ github.sha }}
+          HANDMATIG: ${{ github.event.inputs.commit }}
+        run: |
+          if [ -z "$BEELD_SLEUTEL" ]; then echo "::warning::Secret WEBSITE_BEELD_SLEUTEL ontbreekt; er wordt niets verstuurd."; exit 0; fi
+          if [ -n "$HANDMATIG" ]; then lijst="$HANDMATIG"
+          elif [ -z "$VOOR" ] || [ "$VOOR" = "0000000000000000000000000000000000000000" ] || ! git merge-base --is-ancestor "$VOOR" "$NA" 2>/dev/null; then lijst="$NA"
+          else lijst=$(git rev-list --reverse --max-count=10 "$VOOR..$NA"); fi
+          for c in $lijst; do node /tmp/gereedschap/maak.mjs "$c" || echo "::warning::Schermafbeeldingen voor $c mislukt"; done

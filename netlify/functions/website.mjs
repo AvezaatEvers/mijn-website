@@ -2,13 +2,14 @@
 //   GET  /intern/api/website                       aanpassingen (met review), reviews, bereikbaarheid en storingen
 //   GET  /intern/api/website/telling              aantal reviews dat op jou wacht, en of er nu een storing is (voor het menu)
 //   GET  /intern/api/website/samenvatting?id=SHA  korte samenvatting van één aanpassing
+//   GET  /intern/api/website/beeld?id=SHA&b=slug-variant-soort    schermafbeelding van een aanpassing (oud, nieuw of mini)
 //   POST /intern/api/website/review               { id, notitie }  op review zetten voor de ander
 //   POST /intern/api/website/review/reactie       { id, actie: akkoord | notitie | opnieuw | intrekken, tekst }
 import { getStore } from "@netlify/blobs";
 import { ingelogd, COOKIE } from "../intern-logica.js";
 import { log } from "../logboek.js";
 import { stuur } from "../push.js";
-import { wijzigingen, samenvatting, wijzig, REVIEWS, STATUS, leegStatus, statusVoorPagina, NAMEN, ander } from "../website.js";
+import { wijzigingen, samenvatting, wijzig, REVIEWS, STATUS, leegStatus, statusVoorPagina, NAMEN, ander, BEELDEN, BEELD } from "../website.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 function cookie(request, naam) {
@@ -25,15 +26,16 @@ export async function websiteApi(req, wie, store) {
   const pad = url.pathname.replace(/\/+$/, "");
 
   if (pad === "/intern/api/website" && req.method === "GET") {
-    const [{ items, fout }, reviews, status] = await Promise.all([
+    const [{ items, fout }, reviews, status, beelden] = await Promise.all([
       wijzigingen(store),
       store.get(REVIEWS, { type: "json" }).then((r) => r || {}).catch(() => ({})),
       store.get(STATUS, { type: "json" }).then((s) => s || leegStatus()).catch(() => leegStatus()),
+      store.get(BEELDEN, { type: "json" }).then((b) => b || {}).catch(() => ({})),
     ]);
     const plekVan = Object.fromEntries(items.map((w) => [w.id, w.plek]));
     return json({
       wie, fout,
-      items: items.map((w) => ({ ...w, review: reviews[w.id] || null })),
+      items: items.map((w) => ({ ...w, review: reviews[w.id] || null, beelden: beelden[w.id] || null })),
       // Ook reviews van aanpassingen die buiten de lijst vallen (ouder dan een maand)
       reviews: Object.values(reviews).map((r) => ({ ...r, plek: plekVan[r.id] || r.plek })).sort((a, b) => (a.bijgewerkt < b.bijgewerkt ? 1 : -1)),
       status: statusVoorPagina(status),
@@ -50,6 +52,14 @@ export async function websiteApi(req, wie, store) {
       review: r.filter((x) => (x.status === "open" && x.voor === wie) || (x.status === "aanpassen" && x.door === wie)).length,
       storing: !!(status && status.open),
     });
+  }
+
+  if (pad === "/intern/api/website/beeld" && req.method === "GET") {
+    const id = url.searchParams.get("id") || "", b = url.searchParams.get("b") || "";
+    if (!/^[0-9a-f]{40}$/.test(id) || !/^[a-z0-9-]{1,80}-(desktop|mobiel)-(oud|nieuw|mini)$/.test(b)) return json({ fout: "Onbekende afbeelding" }, 400);
+    const data = await store.get(BEELD + id + "/" + b + ".jpg", { type: "arrayBuffer" }).catch(() => null);
+    if (!data) return json({ fout: "Afbeelding niet gevonden" }, 404);
+    return new Response(data, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=604800, immutable" } });
   }
 
   if (pad === "/intern/api/website/samenvatting" && req.method === "GET") {

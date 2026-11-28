@@ -68,6 +68,31 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .chips span { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: #F1F2F5; color: var(--text); }
   .meta { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  /* Schermafbeeldingen: miniatuur in de lijst, vergelijking oud/nieuw in het detail */
+  .rij.met-mini { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .mini { width: 96px; height: 60px; border-radius: 8px; object-fit: cover; object-position: top; box-shadow: 0 0 0 1px var(--line); background: #F1F2F5; display: block; }
+  .mini-wrap { position: relative; }
+  .mini-wrap b { position: absolute; right: 4px; bottom: 4px; font-size: 10.5px; font-weight: 700; color: #fff; background: rgba(17, 24, 39, .72); padding: 1px 6px; border-radius: 6px; }
+  .bl { margin: 4px 0 14px; }
+  .bl-kop { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .bl-kop h3 { font-size: 14px; margin: 0 auto 0 0; color: var(--ink); }
+  .bl .seg button { font-size: 13px; padding: 5px 11px; }
+  .bl-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .bl-tabs button { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 8px; border: 0; background: #F1F2F5; color: var(--text); cursor: pointer; }
+  .bl-tabs button.is-aan { background: var(--tint); color: var(--accent); font-weight: 600; }
+  .bl-tabs em { font-style: normal; font-size: 11px; font-weight: 700; color: #1E7B34; margin-left: 4px; }
+  .bl-raam { max-height: 640px; overflow: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); background: #F6F6F8; overscroll-behavior: contain; }
+  .bl-raam.is-mobiel { max-width: 392px; margin: 0 auto; }
+  .vg { --pos: 50%; display: grid; position: relative; }
+  .vg img { grid-area: 1 / 1; width: 100%; display: block; }
+  .vg .vg-oud { clip-path: inset(0 calc(100% - var(--pos)) 0 0); background: #F6F6F8; }
+  .vg::after { content: ""; grid-area: 1 / 1; justify-self: start; margin-left: var(--pos); width: 2px; transform: translateX(-1px); background: var(--accent); box-shadow: 0 0 0 1px rgba(255, 255, 255, .7); pointer-events: none; }
+  .vg-balk { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .vg-balk input { flex: 1; accent-color: var(--accent); }
+  .bl-voet { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .bl-voet a { color: var(--accent); }
+  .bl-geen { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; }
+  @media (max-width: 600px) { .mini { width: 72px; height: 46px; } .bl-raam { max-height: 520px; } }
   .meta a { color: var(--muted); }
   .rv { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: rgba(255, 255, 255, .6); }
   .rv-kop { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
@@ -141,7 +166,7 @@
 <script>
 (function () {
   var NAAM = { koen: 'Koen', daan: 'Daan' };
-  var IK = null, data = null, plek = 'alle', dagen = 7, max = 20, open = {}, samen = {}, invoer = {};
+  var IK = null, data = null, plek = 'alle', dagen = 7, max = 20, open = {}, samen = {}, invoer = {}, beeldKeuze = {};
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function api(url, opt) {
     return fetch(url, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, opt || {}))
@@ -208,9 +233,9 @@
   }
   function rij(w) {
     return '<div class="item" id="w-' + w.sha + '" data-id="' + w.id + '">' +
-      '<button type="button" class="rij" data-open="' + w.id + '" aria-expanded="' + !!open[w.id] + '"><div><div class="titel"><span class="lbl ' + w.plek + '">' + (w.plek === 'live' ? 'Live' : 'Concept') + '</span>' + esc(w.tekst) + '</div>' +
+      '<button type="button" class="rij' + (miniatuur(w) ? ' met-mini' : '') + '" data-open="' + w.id + '" aria-expanded="' + !!open[w.id] + '"><div><div class="titel"><span class="lbl ' + w.plek + '">' + (w.plek === 'live' ? 'Live' : 'Concept') + '</span>' + esc(w.tekst) + '</div>' +
       '<small>' + (w.review ? rvLabel(w.review) : '') + (w.via === 'claude' ? 'Via Claude' : esc(w.door || '')) + (w.issues && w.issues.length ? ' · ' + esc(w.issues.join(', ')) : '') + '</small></div>' +
-      '<time>' + (w.op ? tijd(w.op) : '') + '</time></button>' +
+      miniatuur(w) + '<time>' + (w.op ? tijd(w.op) : '') + '</time></button>' +
       (open[w.id] ? '<div class="detail">' + detail(w) + '</div>' : '') + '</div>';
   }
   function detail(w) {
@@ -224,7 +249,43 @@
     h += '<div class="meta">' + (w.plek === 'concept' ? 'Staat nog op de conceptversie, niet live' : 'Staat live') + (w.op ? ' · ' + esc(wanneer(w.op)) : '') +
       (s && !s.fout ? ' · ' + s.bestanden + ' bestand' + (s.bestanden === 1 ? '' : 'en') + ', +' + s.plus + ' −' + s.min + (s.ai ? ' · samenvatting door AI' : '') : '') +
       ' · <a href="' + esc(w.url) + '" target="_blank" rel="noopener">Bekijk op GitHub (' + esc(w.sha) + ')</a></div>';
-    return h + reviewBlok(w);
+    return h + beeldBlok(w) + reviewBlok(w);
+  }
+
+  // ---------- Schermafbeeldingen ----------
+  function beeldUrl(w, slug, variant, soort) { return '/intern/api/website/beeld?id=' + w.id + '&b=' + encodeURIComponent(slug + '-' + variant + '-' + soort); }
+  function miniatuur(w) {
+    var ps = w.beelden && w.beelden.paginas || [], p = ps.filter(function (x) { return x.mini; })[0];
+    if (!p) return '';
+    return '<span class="mini-wrap"><img class="mini" loading="lazy" alt="" src="' + beeldUrl(w, p.slug, 'desktop', 'mini') + '">' + (ps.length > 1 ? '<b>' + ps.length + '</b>' : '') + '</span>';
+  }
+  function beeldBlok(w) {
+    var b = w.beelden;
+    if (!b) {
+      // Net gepusht: GitHub is er nog mee bezig (duurt een paar minuten)
+      return w.plek === 'concept' && w.op && Date.now() - Date.parse(w.op) < 20 * 60000 ? '<p class="bl-geen">Schermafbeeldingen worden gemaakt…</p>' : '';
+    }
+    if (!b.paginas.length) return b.gecontroleerd && b.gecontroleerd.length ? '<p class="bl-geen">Geen zichtbare verandering op ' + b.gecontroleerd.map(esc).join(', ') + '.</p>' : '';
+    var k = beeldKeuze[w.id] || (beeldKeuze[w.id] = { p: 0, v: null, modus: 'vergelijk', pos: 50 });
+    var p = b.paginas[Math.min(k.p, b.paginas.length - 1)];
+    var vs = ['desktop', 'mobiel'].filter(function (v) { return p.varianten[v] && p.varianten[v].verschil; });
+    if (!vs.length) return '';
+    var v = vs.indexOf(k.v) >= 0 ? k.v : vs[0], info = p.varianten[v], heeftOud = info.oud;
+    var modus = heeftOud ? k.modus : 'nieuw';
+    var nieuwSrc = beeldUrl(w, p.slug, v, 'nieuw'), oudSrc = heeftOud ? beeldUrl(w, p.slug, v, 'oud') : '';
+    var h = '<div class="bl" data-bl="' + w.id + '"><div class="bl-kop"><h3>Zo ziet het eruit</h3>';
+    if (vs.length > 1) h += '<div class="seg">' + vs.map(function (x) { return '<button type="button" data-bl-v="' + x + '" class="' + (x === v ? 'is-aan' : '') + '">' + (x === 'desktop' ? 'Computer' : 'Telefoon') + '</button>'; }).join('') + '</div>';
+    if (heeftOud) h += '<div class="seg">' + [['vergelijk', 'Vergelijk'], ['oud', 'Oud'], ['nieuw', 'Nieuw']].map(function (m) { return '<button type="button" data-bl-m="' + m[0] + '" class="' + (m[0] === modus ? 'is-aan' : '') + '">' + m[1] + '</button>'; }).join('') + '</div>';
+    h += '</div>';
+    if (b.paginas.length > 1) h += '<div class="bl-tabs">' + b.paginas.map(function (x, i) { return '<button type="button" data-bl-p="' + i + '" class="' + (x === p ? 'is-aan' : '') + '">' + esc(x.naam) + (x.nieuw ? '<em>nieuw</em>' : '') + '</button>'; }).join('') + '</div>';
+    h += '<div class="bl-raam' + (v === 'mobiel' ? ' is-mobiel' : '') + '">';
+    if (modus === 'vergelijk') h += '<div class="vg" style="--pos:' + k.pos + '%"><img src="' + nieuwSrc + '" alt="Nieuw: ' + esc(p.naam) + '"><img class="vg-oud" src="' + oudSrc + '" alt="Oud: ' + esc(p.naam) + '"></div>';
+    else h += '<img style="width:100%;display:block" src="' + (modus === 'oud' ? oudSrc : nieuwSrc) + '" alt="' + (modus === 'oud' ? 'Oud' : 'Nieuw') + ': ' + esc(p.naam) + '">';
+    h += '</div>';
+    if (modus === 'vergelijk') h += '<div class="vg-balk"><span>Oud</span><input type="range" min="0" max="100" value="' + k.pos + '" data-bl-pos aria-label="Schuif tussen oud en nieuw"><span>Nieuw</span></div>';
+    h += '<div class="bl-voet"><span>' + (b.paginas.length === 1 ? esc(p.naam) + (p.nieuw ? ' (nieuwe pagina)' : '') + ' · ' : '') + 'Met voorbeeldgegevens</span>' +
+      '<span><a href="' + (modus === 'oud' ? oudSrc : nieuwSrc) + '" target="_blank" rel="noopener">Open groot</a></span></div></div>';
+    return h;
   }
   function notities(r) {
     return (r.notities || []).map(function (n) {
@@ -310,7 +371,19 @@
     document.querySelectorAll('#' + welk + ' button').forEach(function (b) { b.classList.toggle('is-aan', String(b.dataset[welk === 'plek' ? 'p' : 'd']) === String(waarde)); });
   }
 
-  document.addEventListener('input', function (e) { var t = e.target.closest('[data-invoer]'); if (t) invoer[t.dataset.invoer] = t.value; });
+  document.addEventListener('input', function (e) {
+    var t = e.target.closest('[data-invoer]'); if (t) invoer[t.dataset.invoer] = t.value;
+    var sch = e.target.closest('[data-bl-pos]');
+    if (sch) { var bl = sch.closest('[data-bl]'), vg = bl.querySelector('.vg'); beeldKeuze[bl.dataset.bl].pos = +sch.value; if (vg) vg.style.setProperty('--pos', sch.value + '%'); }
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-bl-v],[data-bl-m],[data-bl-p]'); if (!t) return;
+    var k = beeldKeuze[t.closest('[data-bl]').dataset.bl];
+    if (t.dataset.blV) k.v = t.dataset.blV;
+    if (t.dataset.blM) k.modus = t.dataset.blM;
+    if (t.dataset.blP) { k.p = +t.dataset.blP; k.v = null; }
+    teken();
+  });
   document.addEventListener('click', function (e) {
     var seg = e.target.closest('#plek [data-p], #dagen [data-d]');
     if (seg) { if (seg.dataset.p) zetSeg('plek', seg.dataset.p); else zetSeg('dagen', +seg.dataset.d); max = 20; tekenLijst(); return; }

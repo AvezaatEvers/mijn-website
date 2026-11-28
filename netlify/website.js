@@ -286,3 +286,39 @@ export function statusVoorPagina(s) {
     storingen: s.storingen.filter((x) => Date.parse(x.start) > nu - 60 * 864e5),
   };
 }
+
+// ---------- Schermafbeeldingen van aanpassingen (oud en nieuw) ----------
+// Gemaakt door GitHub Actions (scripts/beelden/maak.mjs) en hierheen gestuurd via functions/website-beelden.mjs.
+// Per aanpassing een overzicht in BEELDEN ({ sha: { op, gecontroleerd, paginas } }) en de afbeeldingen zelf onder
+// BEELD + sha + "/" + slug-variant-soort.jpg. We bewaren de laatste 150 aanpassingen.
+export const BEELDEN = "website-beelden";
+export const BEELD = "website-beeld/";
+const MAX_BEELDEN = 150;
+export const geldigBeeld = (sha, slug, variant, soort) =>
+  /^[0-9a-f]{40}$/.test(sha) && /^[a-z0-9-]{1,80}$/.test(slug) && ["desktop", "mobiel"].includes(variant) && ["oud", "nieuw", "mini"].includes(soort);
+
+export async function bewaarOverzicht(store, sha, body) {
+  const schoonPad = (p) => String(p || "").slice(0, 200);
+  const paginas = (Array.isArray(body.paginas) ? body.paginas : []).slice(0, 8).map((p) => ({
+    pad: schoonPad(p.pad), naam: String(p.naam || "").slice(0, 120), slug: /^[a-z0-9-]{1,80}$/.test(p.slug) ? p.slug : "pagina",
+    nieuw: !!p.nieuw, mini: !!p.mini,
+    varianten: Object.fromEntries(["desktop", "mobiel"].filter((v) => p.varianten && p.varianten[v]).map((v) => {
+      const x = p.varianten[v];
+      return [v, { verschil: !!x.verschil, oud: !!x.oud, breedte: Number(x.breedte) || 0, hoogte: Number(x.hoogte) || 0 }];
+    })),
+  }));
+  let weg = [];
+  await wijzig(store, BEELDEN, () => ({}), (m) => {
+    m[sha] = { op: Date.now(), gecontroleerd: (Array.isArray(body.gecontroleerd) ? body.gecontroleerd : []).slice(0, 8).map(schoonPad), paginas };
+    const oud = Object.keys(m).sort((a, b) => m[b].op - m[a].op).slice(MAX_BEELDEN);
+    oud.forEach((k) => delete m[k]);
+    weg = oud;
+  });
+  // Afbeeldingen van verwijderde aanpassingen opruimen
+  for (const k of weg) {
+    try {
+      const { blobs } = await store.list({ prefix: BEELD + k + "/" });
+      await Promise.all(blobs.map((b) => store.delete(b.key)));
+    } catch (e) { console.error("Beelden opruimen:", e.message); }
+  }
+}

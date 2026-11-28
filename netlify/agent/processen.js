@@ -104,6 +104,7 @@ export const PROCESSEN = [
       { t: "Banktransacties ophalen", u: "Controleer of de bankkoppeling werkt en alle transacties binnen zijn.", vraag: "Hoe werkt het importeren en automatisch boeken van banktransacties?" },
       { t: "Automatisch gematchte posten nalopen", u: "Klopt de koppeling met de juiste factuur? Kleine betalingsverschillen wegboeken." },
       { t: "Overige transacties boeken", u: "Kostenrekening en btw-code kiezen. Maak regels voor terugkerende posten." },
+      { t: "Wwft-signaalcheck", u: "Iets opvallends? Grote contante stortingen, leningen van onbekende partijen, betalingen van of naar het buitenland zonder duidelijke reden, omzet die niet bij de onderneming past. Zie je iets, volg dan de meldprocedure: noteer het in het meldregister en bespreek het binnen een week samen." },
       { t: "Ontbrekende bonnetjes verzamelen", u: "Bundel alle vragen in één bericht aan de klant, niet per bon een appje." },
       { t: "Privé en zakelijk scheiden", u: "Privé-uitgaven als privé-opname. Bij veel privéposten: tip om een aparte rekening te nemen.", vraag: "Hoe boek ik privé-uitgaven via de zakelijke rekening?" },
       { t: "Open posten controleren", u: "Facturen over de vervaldatum? Laat de klant weten wie nog moet betalen.", vraag: "Een klant van mijn klant betaalt niet, wat zijn de stappen?" },

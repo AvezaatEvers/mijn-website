@@ -155,9 +155,9 @@ async function geminiSamenvatting(w, bestanden) {
     const stuk = `\n### ${b.filename} (${b.status}, +${b.additions} -${b.deletions})\n${(b.patch || "(geen tekstverschil)").slice(0, ruimte)}`;
     wijziging += stuk; ruimte -= stuk.length;
   }
-  const vraag = `Je helpt Koen en Daan, de eigenaren van boekhoudkantoor Avezaat & Evers. Ze zijn niet technisch.
-Vat deze wijziging aan hun website samen in het Nederlands, in 2 tot 4 korte zinnen, zonder opsomming.
-Zeg wat er verandert en waar (welke pagina, mail of welk deel van het dashboard), en wat een bezoeker, klant of zijzelf ervan merken.
+  const vraag = `Vat een wijziging aan de website en het interne dashboard van boekhoudkantoor Avezaat & Evers samen. De lezers zijn de eigenaren zelf (Koen en Daan); ze zijn niet technisch.
+Schrijf in het Nederlands, in 2 tot 4 korte zinnen, zonder opsomming. Begin direct met wat er verandert: geen aanhef, geen begroeting en spreek niemand aan (dus niet "Beste Koen en Daan", "Hoi", "Jullie" of hun namen als aanspreking).
+Zeg wat er verandert en waar (welke pagina, mail of welk deel van het dashboard), en wat een bezoeker, klant of het team ervan merkt.
 Noem geen bestandsnamen, code of technische termen. ${w.plek === "concept" ? "De wijziging staat nog op de conceptversie en is nog niet live: schrijf 'wordt' (wat er gaat veranderen)." : "De wijziging staat live."}
 
 Titel: ${w.tekst}
@@ -177,7 +177,9 @@ ${w.uitleg ? "Toelichting: " + w.uitleg + "\n" : ""}Wijziging:${wijziging}`;
       if (!r.ok) { console.error("Samenvatting:", model, r.status); continue; }
       const j = await r.json();
       const tekst = ((j.candidates || [])[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
-      if (tekst) return tekst.slice(0, 1200);
+      // Vangnet: een aanhef aan het begin ("Beste Koen en Daan," / "Hoi Daan en Koen!") toch weghalen
+      const zonder = tekst.replace(/^\s*(beste|hoi|hallo|hey|dag|goedemorgen|goedemiddag)\b[^,.!:\n]{0,40}[,.!:]\s*/i, "").trim();
+      if (zonder) return (zonder.charAt(0).toUpperCase() + zonder.slice(1)).slice(0, 1200);
     } catch (e) {
       console.error("Samenvatting:", model, e.name === "AbortError" ? "te traag" : e.message);
     } finally { clearTimeout(klok); }
@@ -190,7 +192,8 @@ export async function samenvatting(store, id, w) {
   const bewaard = await store.get(SAMENVATTING + id, { type: "json" }).catch(() => null);
   // Een AI-samenvatting van een conceptwijziging blijft kloppen als hij live gaat, op de werkwoordstijd na: dan opnieuw
   if (bewaard) {
-    if (bewaard.ai && (!w || bewaard.plek === w.plek)) return bewaard;
+    // versie 2: zonder aanhef; oudere AI-samenvattingen (met "Beste Koen en Daan") opnieuw maken
+    if (bewaard.ai && bewaard.versie === 2 && (!w || bewaard.plek === w.plek)) return bewaard;
     if (!bewaard.ai && Date.now() - bewaard.op < 10 * 60 * 1000) return bewaard; // zonder AI: over 10 minuten opnieuw proberen
   }
   const c = await gh("/commits/" + id);
@@ -199,7 +202,7 @@ export async function samenvatting(store, id, w) {
   const onderdelen = [...new Set(bestanden.map((b) => onderdeel(b.filename)))];
   const ai = await geminiSamenvatting(info, bestanden);
   const uit = {
-    op: Date.now(), plek: info.plek, ai: !!ai,
+    op: Date.now(), plek: info.plek, ai: !!ai, versie: 2,
     tekst: ai || (info.uitleg || ""),
     onderdelen,
     bestanden: bestanden.length,

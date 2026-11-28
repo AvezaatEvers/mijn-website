@@ -92,7 +92,14 @@
   .bl-voet { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
   .bl-voet a { color: var(--accent); }
   .bl-geen { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; }
-  @media (max-width: 600px) { .mini { width: 72px; height: 46px; } .bl-raam { max-height: 520px; } }
+  @media (max-width: 600px) {
+    .mini { width: 72px; height: 46px; }
+    .bl-raam { max-height: 62vh; }
+    .vg-balk { gap: 12px; }
+    .vg-balk input { height: 34px; }
+    .bl .seg button { padding: 8px 12px; font-size: 14px; }
+    .bl-tabs button { padding: 8px 11px; }
+  }
   .meta a { color: var(--muted); }
   .rv { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: rgba(255, 255, 255, .6); }
   .rv-kop { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
@@ -270,7 +277,9 @@
     var p = b.paginas[Math.min(k.p, b.paginas.length - 1)];
     var vs = ['desktop', 'mobiel'].filter(function (v) { return p.varianten[v] && p.varianten[v].verschil; });
     if (!vs.length) return '';
-    var v = vs.indexOf(k.v) >= 0 ? k.v : vs[0], info = p.varianten[v], heeftOud = info.oud;
+    // Op de telefoon (webapp) standaard de telefoonversie: de computerversie is daar te klein om te lezen
+    var voorkeur = window.matchMedia('(max-width: 600px)').matches && vs.indexOf('mobiel') >= 0 ? 'mobiel' : vs[0];
+    var v = vs.indexOf(k.v) >= 0 ? k.v : voorkeur, info = p.varianten[v], heeftOud = info.oud;
     var modus = heeftOud ? k.modus : 'nieuw';
     var nieuwSrc = beeldUrl(w, p.slug, v, 'nieuw'), oudSrc = heeftOud ? beeldUrl(w, p.slug, v, 'oud') : '';
     var h = '<div class="bl" data-bl="' + w.id + '"><div class="bl-kop"><h3>Zo ziet het eruit</h3>';

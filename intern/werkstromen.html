@@ -90,7 +90,7 @@
   .wd-kop .x { position: absolute; right: 16px; top: 16px; width: 36px; height: 36px; border-radius: 10px; border: 0; background: rgba(120, 120, 128, .12); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
   .wd-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
   .wd-meta span { font-size: 12.5px; color: var(--text); background: rgba(120, 120, 128, .1); border-radius: 7px; padding: 4px 9px; }
-  .wd-voort { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .wd-voort, body.app .wd-doos .wd-voort { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; height: auto; background: none; border-radius: 0; overflow: visible; box-shadow: none; }
   .wd-voort .wk-balk { height: 8px; }
   .wd-body { padding: 18px 24px 24px; flex: 1; }
   .stp { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; padding: 0 0 18px; }
@@ -108,6 +108,25 @@
   .stp .door { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
   .stp .knoppen { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .stp .knoppen a, .stp .knoppen button { font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--tint); border: 0; border-radius: 8px; padding: 6px 11px; cursor: pointer; text-decoration: none; }
+  .stp.klaar:not(.is-open) p, .stp.klaar:not(.is-open) .knoppen { display: none; }
+  .stp.klaar { padding-bottom: 14px; }
+  .stp h3[data-uit] { cursor: pointer; }
+  .stp h3[data-uit]::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-right: 1.6px solid var(--muted); border-bottom: 1.6px solid var(--muted); transform: rotate(45deg); vertical-align: 3px; transition: transform .15s; }
+  .stp.is-open h3[data-uit]::after { transform: rotate(-135deg); vertical-align: -1px; }
+  .stp.klaar .door { margin: 0 0 4px; }
+  .stp.nu { background: rgba(58, 111, 230, .05); margin: 0 -12px 8px; padding: 12px 12px 14px; border-radius: 14px; }
+  .stp.nu::before { top: 44px; left: 25px; }
+  .stp .knoppen .hoofd { color: #fff; background: var(--accent); }
+  .stp .knoppen .stp-ag { color: var(--accent); background: var(--vlak, #fff); box-shadow: inset 0 0 0 1px rgba(58, 111, 230, .35); }
+  .stp .knoppen .stp-ag::before { content: "✦ "; }
+  .wd-klant { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: rgba(120, 120, 128, .08); min-height: 20px; }
+  .wd-kn { margin-right: auto; min-width: 0; }
+  .wd-kn b { display: block; font-size: 14px; color: var(--ink); }
+  .wd-kop .wd-kn small { display: block; font-size: 12.5px; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .wd-klant a { font-size: 13px; font-weight: 600; color: var(--accent); background: var(--vlak, #fff); padding: 6px 10px; border-radius: 8px; text-decoration: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+  .wd-loopt { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .wd-loopt button { font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); background: var(--tint); border: 0; border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+  .wd-loopt em { font-style: normal; color: var(--muted); margin-left: 2px; font-variant-numeric: tabular-nums; }
   .wd-voet { position: sticky; bottom: 0; background: var(--vlak, #fff); border-top: 1px solid var(--line); padding: 14px 24px calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
   .wd-voet label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); flex: 1 1 160px; min-width: 0; }
   .wd-voet select { font: inherit; font-size: 14.5px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--vlak, #fff); color: var(--ink); min-width: 0; width: 100%; }
@@ -220,36 +239,61 @@
       }).join('');
     }
 
-    function openDetail(p, run) {
+    var klantenLijst = null;
+    function klanten() { if (!klantenLijst) klantenLijst = AE.herlaadKlanten().then(function (kl) { return Array.isArray(kl) ? kl : []; }).catch(function () { return []; }); return klantenLijst; }
+    function waNummer(t) { t = String(t || '').replace(/\D/g, '').replace(/^00/, ''); if (/^0/.test(t)) t = '31' + t.slice(1); return t.length >= 10 ? t : ''; }
+
+    function openDetail(p, run, behoud) {
+      var sc = behoud ? doos.scrollTop : 0;
       huidig = { p: p, run: run || null };
-      var klaar = run ? p.stappen.filter(function (_, i) { return (run.stappen || {})[i]; }).length : 0, eerste = -1;
-      if (run && !run.klaarOp) p.stappen.some(function (_, i) { if (!(run.stappen || {})[i]) { eerste = i; return true; } });
+      var st = (run && run.stappen) || {};
+      var klaar = run ? p.stappen.filter(function (_, i) { return st[i]; }).length : 0, eerste = -1;
+      if (run && !run.klaarOp) p.stappen.some(function (_, i) { if (!st[i]) { eerste = i; return true; } });
       var pct = Math.round(klaar / p.stappen.length * 100);
+      var lopendVoor = run ? [] : data.lopend.filter(function (w) { return w.proces === p.id; });
       doos.innerHTML = '<div class="wd-kop"><button class="x" type="button" data-sluit aria-label="Sluiten">&times;</button>' +
         '<small>' + (run ? (run.klaarOp ? 'Afgeronde werkstroom' : 'Lopende werkstroom') : 'Proces') + '</small>' +
         '<h2 id="wd-titel">' + esc(p.titel) + (run && run.klantNaam ? ' · ' + esc(run.klantNaam) : '') + '</h2><p>' + esc(p.doel) + '</p>' +
         '<div class="wd-meta"><span>' + esc(p.wanneer) + '</span><span>' + esc(p.duur) + '</span>' + (run ? '<span>Voor ' + esc(NAAM[run.wie] || run.wie) + '</span><span>Gestart ' + esc(datum(run.gestart)) + '</span>' : '<span>' + p.stappen.length + ' stappen</span>') + '</div>' +
-        (run ? '<div class="wd-voort"><span class="wk-balk"><i style="width:' + pct + '%"></i></span>' + klaar + ' van ' + p.stappen.length + ' klaar</div>' : '') + '</div>' +
+        (run ? '<div class="wd-voort"><span class="wk-balk"><i style="width:' + pct + '%"></i></span>' + klaar + ' van ' + p.stappen.length + ' klaar</div>' : '') +
+        (run && run.klant ? '<div class="wd-klant" id="wd-klantbalk"></div>' : '') +
+        (lopendVoor.length ? '<div class="wd-loopt"><span>Loopt nu' + (p.perKlant ? ' voor' : '') + ':</span>' + lopendVoor.map(function (w) { return '<button type="button" data-run="' + esc(w.id) + '">' + esc(w.klantNaam || NAAM[w.wie] || 'Algemeen') + ' <em>' + w.klaar + '/' + w.totaal + '</em></button>'; }).join('') + '</div>' : '') +
+        '</div>' +
         '<div class="wd-body">' + (run && run.klaarOp ? '<div class="klaar-banner">Afgerond op ' + esc(datum(run.klaarOp)) + '. Alle stappen zijn gedaan.</div>' : '') +
         p.stappen.map(function (s, i) {
-          var gedaan = run && (run.stappen || {})[i];
-          return '<div class="stp' + (gedaan ? ' klaar' : '') + (i === eerste ? ' nu' : '') + '">' +
+          var gedaan = run && st[i], nu = i === eerste;
+          var vraag = s.vraag ? s.vraag + (run && run.klantNaam ? ' (klant: ' + run.klantNaam + ')' : '') : '';
+          var knoppen = (nu ? '<button type="button" class="hoofd" data-stap="' + i + '">Afvinken</button>' : '') +
+            (s.link ? '<a href="' + esc(s.link) + (run && run.klant && s.link === '/voorstel.html' ? '?klant=' + encodeURIComponent(run.klant) : '') + '">Openen</a>' : '') +
+            (s.actie === 'contact' ? '<button type="button" data-contact="' + (run && run.klant ? esc(run.klant) : '') + '">Contact vastleggen</button>' : '') +
+            (vraag ? '<button type="button" class="stp-ag" data-vraag="' + esc(vraag) + '">Vraag de agent</button>' : '');
+          return '<div class="stp' + (gedaan ? ' klaar' : '') + (nu ? ' nu' : '') + '">' +
             '<button class="nr" type="button" ' + (run ? 'data-stap="' + i + '" aria-label="Stap ' + (i + 1) + (gedaan ? ' weer openzetten' : ' afvinken') + '" title="' + (gedaan ? 'Weer openzetten' : 'Afvinken') + '"' : 'tabindex="-1" aria-hidden="true"') + '>' + (gedaan ? '✓' : i + 1) + '</button>' +
-            '<div><h3>' + esc(s.t) + '</h3><p>' + esc(s.u) + '</p>' +
+            '<div><h3' + (gedaan ? ' data-uit tabindex="0" role="button" aria-expanded="false" title="Toon uitleg"' : '') + '>' + esc(s.t) + '</h3>' +
             (gedaan ? '<div class="door">' + (gedaan.door === 'auto' ? 'Vanzelf afgevinkt' : 'Afgevinkt door ' + esc(NAAM[gedaan.door] || gedaan.door)) + ' op ' + esc(datum(gedaan.op)) + '</div>' : '') +
-            (s.link || s.actie === 'contact' ? '<div class="knoppen">' + (s.link ? '<a href="' + esc(s.link) + (run && run.klant && s.link === '/voorstel.html' ? '?klant=' + encodeURIComponent(run.klant) : '') + '">Openen</a>' : '') +
-              (s.actie === 'contact' ? '<button type="button" data-contact="' + (run && run.klant ? esc(run.klant) : '') + '">Contact vastleggen</button>' : '') + '</div>' : '') +
+            '<p>' + esc(s.u) + '</p>' + (knoppen ? '<div class="knoppen">' + knoppen + '</div>' : '') +
             '</div></div>';
         }).join('') + '</div>' +
         '<div class="wd-voet">' + (run
-          ? (run.klant ? '<a class="db-knop is-rand" href="/intern/klant.html?id=' + encodeURIComponent(run.klant) + '">Open klant</a>' : '') + '<button class="weg" type="button" id="wd-stop">Werkstroom verwijderen</button>'
+          ? '<button class="weg" type="button" id="wd-stop">Werkstroom verwijderen</button>'
           : (p.perKlant ? '<label>Klant<select id="wd-klant"><option value="">Kies een klant…</option></select></label>' : '') +
             '<label>Voor<select id="wd-wie"><option value="koen">Koen</option><option value="daan">Daan</option><option value="samen">Koen en Daan</option></select></label>' +
             '<button class="db-knop" type="button" id="wd-start">Werkstroom starten</button><div class="wd-fout" id="wd-fout" role="alert"></div>') + '</div>';
       wd.classList.add('open');
+      if (behoud) doos.scrollTop = sc; else { doos.scrollTop = 0; var nuEl = doos.querySelector('.stp.nu'); if (nuEl && klaar > 2) nuEl.scrollIntoView({ block: 'center' }); }
       history.replaceState(null, '', run ? '?run=' + run.id : '?p=' + p.id);
       var ws = document.getElementById('wd-wie'); if (ws && ik) ws.value = ik;
-      if (!run && p.perKlant) AE.herlaadKlanten().then(function (kl) {
+      if (run && run.klant) klanten().then(function (kl) {
+        var k = kl.filter(function (x) { return x.id === run.klant; })[0], balk = document.getElementById('wd-klantbalk');
+        if (!balk || !huidig || huidig.run !== run) return;
+        var wa = k ? waNummer(k.telefoon) : '';
+        balk.innerHTML = '<span class="wd-kn"><b>' + esc(k ? (k.naam || '') : run.klantNaam || '') + '</b>' + (k && k.bedrijf && k.bedrijf !== k.naam ? '<small>' + esc(k.bedrijf) + '</small>' : '') + '</span>' +
+          (k && k.telefoon ? '<a href="tel:' + esc(String(k.telefoon).replace(/[^\d+]/g, '')) + '">Bellen</a>' : '') +
+          (wa ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+          (k && k.email ? '<a href="mailto:' + esc(k.email) + '">Mail</a>' : '') +
+          '<a href="/intern/klant.html?id=' + encodeURIComponent(run.klant) + '">Klantkaart</a>';
+      });
+      if (!run && p.perKlant) klanten().then(function (kl) {
         var s = document.getElementById('wd-klant'); if (!s) return;
         kl.filter(function (k) { return k.status === 'klant' || k.status === 'prospect'; }).sort(function (a, b) { return (a.bedrijf || a.naam).localeCompare(b.bedrijf || b.naam, 'nl'); })
           .forEach(function (k) { var o = document.createElement('option'); o.value = k.id; o.textContent = (k.bedrijf || k.naam) + (k.status === 'prospect' ? ' (lead)' : ''); s.appendChild(o); });
@@ -266,14 +310,25 @@
       var p = e.target.closest('[data-p]'); if (p) { openDetail(proc(p.dataset.p)); return; }
       if (e.target.closest('[data-sluit]') || e.target === wd) { sluit(); return; }
       var ct = e.target.closest('[data-contact]'); if (ct && AE.openContact) { AE.openContact(ct.dataset.contact || ''); return; }
+      var uit = e.target.closest('[data-uit]');
+      if (uit) { var blok = uit.closest('.stp'); blok.classList.toggle('is-open'); uit.setAttribute('aria-expanded', String(blok.classList.contains('is-open'))); return; }
+      var vr = e.target.closest('[data-vraag]'); if (vr && AE.agent) { AE.agent.open(vr.dataset.vraag); return; }
       var st = e.target.closest('[data-stap]');
       if (st && huidig && huidig.run) {
-        var i = +st.dataset.stap, aan = !(huidig.run.stappen || {})[i];
-        st.disabled = true;
-        AE.api('/intern/api/werkstroom', { method: 'PATCH', body: JSON.stringify({ id: huidig.run.id, stap: i, klaar: aan }) }).then(function (run) {
-          if (run.klaarOp && !huidig.run.klaarOp) AE.meld(run.titel + ' afgerond');
-          laad().then(function () { openDetail(huidig.p, vindRun(run.id) || run); });
-        }).catch(function () { st.disabled = false; });
+        // Direct tonen, daarna opslaan; lukt opslaan niet, dan terugzetten
+        var i = +st.dataset.stap, run = huidig.run, aan = !(run.stappen || {})[i], oud = JSON.stringify(run.stappen || {});
+        run.stappen = run.stappen || {};
+        if (aan) run.stappen[i] = { door: ik || 'koen', op: new Date().toISOString() }; else delete run.stappen[i];
+        run.klaar = huidig.p.stappen.filter(function (_, j) { return run.stappen[j]; }).length;
+        openDetail(huidig.p, run, true);
+        AE.api('/intern/api/werkstroom', { method: 'PATCH', body: JSON.stringify({ id: run.id, stap: i, klaar: aan }) }).then(function (r2) {
+          if (r2.klaarOp && !run.klaarOp) AE.meld(r2.titel + ' afgerond');
+          laad().then(function () { if (huidig && huidig.run && huidig.run.id === r2.id) openDetail(huidig.p, vindRun(r2.id) || r2, true); });
+        }).catch(function (e2) {
+          run.stappen = JSON.parse(oud); run.klaar = huidig.p.stappen.filter(function (_, j) { return run.stappen[j]; }).length;
+          if (huidig && huidig.run === run) openDetail(huidig.p, run, true);
+          AE.meld('Opslaan lukte niet: ' + e2.message);
+        });
         return;
       }
       if (e.target.id === 'wd-start' && huidig) {
@@ -290,6 +345,7 @@
         AE.api('/intern/api/werkstroom?id=' + encodeURIComponent(huidig.run.id), { method: 'DELETE' }).then(function () { sluit(); laad(); });
       }
     });
+    document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-uit]')) { e.preventDefault(); e.target.click(); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && wd.classList.contains('open') && !document.body.classList.contains('ag-open')) sluit(); });
     document.addEventListener('ae:agent-actie', laad);
 

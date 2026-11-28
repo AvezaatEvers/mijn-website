@@ -39,6 +39,7 @@
   .uren { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; height: 34px; }
   .uren i { border-radius: 4px; background: #E5E7EB; }
   .uren i.ok { background: #34C759; } .uren i.half { background: #FFB020; } .uren i.uit { background: #E5484D; }
+  .uren-uitleg { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .uren-as { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
   .bal { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
   .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: #E8E8ED; }
@@ -51,7 +52,7 @@
   .item.flits { animation: flits 1.6s ease-out; }
   @keyframes flits { from { background: rgba(38, 69, 143, .12); } to { background: transparent; } }
   .rij { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 6px; width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-  .rij:hover .titel { color: var(--accent); }
+  @media (hover: hover) { .rij:hover .titel { color: var(--accent); } }
   .rij .titel { font-size: 14.5px; color: var(--ink); line-height: 1.4; overflow-wrap: anywhere; }
   .rij small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
   .rij time { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -89,13 +90,22 @@
   .rkaart .titel { font-size: 14.5px; color: var(--ink); line-height: 1.4; }
   .rkaart small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rkaart .pijl { color: var(--muted); }
-  .storing { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 6px; border-bottom: 1px solid var(--line); }
+  .storing { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 6px; border-bottom: 1px solid var(--line); }
   .storing:last-child { border-bottom: 0; }
   .storing i { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: #E5484D; }
   .storing i.klaar { background: #9CA3AF; } .storing i.concept { background: #FFB020; }
   .storing .titel { font-size: 14.5px; color: var(--ink); }
   .storing small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
   .storing time { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  @media (max-width: 560px) {
+    .tellers { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tellers div { padding: 11px 13px; }
+    .tellers b { font-size: 19px; }
+    .tellers div:last-child:nth-child(odd) { grid-column: span 2; }
+    .kop2 { margin-top: 24px; }
+    .acties button { flex: 1 1 auto; padding: 11px 14px; }
+    .rij, .rkaart, .storing { padding-left: 2px; padding-right: 2px; }
+  }
 </style>
 </head>
 <body>
@@ -114,7 +124,7 @@
   <section>
     <div class="kop2" id="storingen"><h2>Bereikbaarheid en storingen</h2><span>De live site wordt elke 10 minuten gecontroleerd</span></div>
     <div class="tellers" id="tellers"></div>
-    <div class="db-kaart pad"><div class="uren" id="uren"></div><div class="uren-as"><span>24 uur geleden</span><span>Groen = bereikbaar · Rood = storing · Grijs = geen meting</span><span>Nu</span></div></div>
+    <div class="db-kaart pad"><div class="uren" id="uren"></div><div class="uren-as"><span>24 uur geleden</span><span>Nu</span></div><div class="uren-uitleg">Groen = bereikbaar · Oranje = soms niet · Rood = storing · Grijs = geen meting</div></div>
     <div class="db-kaart"><div id="storing-lijst" style="padding:4px 10px"></div></div>
   </section>
   <section>
@@ -180,7 +190,7 @@
       var titel = deploy ? x.tekst.split(': ')[0] : 'Site niet bereikbaar';
       var info = deploy ? x.tekst.split(': ').slice(1).join(': ') : x.tekst;
       var looptijd = deploy ? '' : x.eind ? ' tot ' + tijd(x.eind) + ' (' + duur(Date.parse(x.eind) - Date.parse(x.start)) + ')' : ' · nog bezig';
-      return '<div class="storing"><i class="' + (deploy ? (x.live ? '' : 'concept') : x.eind ? 'klaar' : '') + '"></i><div><div class="titel">' + esc(titel) + '</div><small>' + esc(hoofd(dagLabel(x.start))) + ' ' + tijd(x.start) + esc(looptijd) + (info ? ' · ' + esc(info) : '') + '</small></div><time>' + tijd(x.start) + '</time></div>';
+      return '<div class="storing"><i class="' + (deploy ? (x.live ? '' : 'concept') : x.eind ? 'klaar' : '') + '"></i><div><div class="titel">' + esc(titel) + '</div><small>' + esc(hoofd(dagLabel(x.start))) + ' ' + tijd(x.start) + esc(looptijd) + (info ? ' · ' + esc(info) : '') + '</small></div></div>';
     }).join('');
   }
 
@@ -350,6 +360,7 @@
   window.addEventListener('hashchange', function () { if (data) vanHash(); });
   laad().then(function () { if (data) vanHash(); });
   // Elke minuut verversen (status en reviews), alleen als de pagina zichtbaar is en niemand aan het typen is
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && data) laad(); });
   setInterval(function () {
     if (document.hidden) return;
     var a = document.activeElement; if (a && a.tagName === 'TEXTAREA') return;

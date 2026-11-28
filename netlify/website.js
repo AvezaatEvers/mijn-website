@@ -84,7 +84,9 @@ async function haalOp() {
     const cmp = await gh("/compare/main...concept");
     concept = (cmp.commits || []).slice().reverse();
   } catch (e) {
-    console.error("Website: compare mislukt:", e.message); // bijv. als concept (nog) niet bestaat
+    // Alleen doorgaan zonder conceptlijst als de branch concept niet bestaat (404); anders (bijv. GitHub-limiet)
+    // liever de laatst bekende lijst tonen dan een lijst waarin de conceptwijzigingen ontbreken
+    if (!/GitHub 404/.test(e.message)) throw e;
   }
   return [...concept.map((c) => regel(c, "concept")), ...live.map((c) => regel(c, "live"))]
     .filter((x) => x.op)
@@ -96,14 +98,19 @@ export async function wijzigingen(store) {
   try { bewaard = await store.get(LIJST, { type: "json" }); } catch {}
   // Oudere opslag (van het eerste Activiteit-blok) had geen id: dan opnieuw ophalen
   if (bewaard && bewaard.items && bewaard.items.length && !bewaard.items[0].id) bewaard = null;
-  let items = bewaard && bewaard.items, fout = null;
+  let items = bewaard && bewaard.items, fout = (bewaard && bewaard.fout) || null;
   if (!bewaard || Date.now() - bewaard.op > VERS) {
+    fout = null;
     try {
       items = await haalOp();
       await store.setJSON(LIJST, { op: Date.now(), items }).catch(() => {});
     } catch (e) {
       console.error("Website-wijzigingen:", e.message);
-      fout = "GitHub is nu niet bereikbaar" + (items ? "; dit is de laatst bekende lijst." : ".");
+      const limiet = /GitHub (403|429)/.test(e.message);
+      fout = (limiet ? "GitHub laat even geen opvragingen toe (limiet bereikt" + (process.env.GITHUB_TOKEN ? ")" : "; zet GITHUB_TOKEN in Netlify)") : "GitHub is nu niet bereikbaar") +
+        (items && items.length ? ". Dit is de laatst bekende lijst." : ". Probeer het later nog eens.");
+      // Niet bij elke paginaweergave opnieuw proberen: pas over 3 minuten weer (een limiet wordt anders alleen maar erger)
+      await store.setJSON(LIJST, { op: Date.now(), items: items || [], fout }).catch(() => {});
     }
   }
   return { items: items || [], fout };

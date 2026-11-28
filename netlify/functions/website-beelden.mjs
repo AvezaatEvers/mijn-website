@@ -1,10 +1,42 @@
 // Ontvangt de schermafbeeldingen die GitHub Actions maakt bij een websitewijziging (scripts/beelden/maak.mjs).
-// Alleen met de juiste sleutel: header x-beeld-sleutel = WEBSITE_BEELD_SLEUTEL (in Netlify én als GitHub-secret).
+// Wie mag versturen: de workflow website-beelden.yml van AvezaatEvers/mijn-website. Die stuurt een door GitHub
+// ondertekend bewijs mee (OIDC-token, "Authorization: Bearer …"); wij controleren de handtekening met de openbare
+// sleutels van GitHub. Er is dus geen gedeelde sleutel nodig. Als reserve werkt ook header x-beeld-sleutel =
+// WEBSITE_BEELD_SLEUTEL (als die in Netlify staat).
 //   POST /api/website-beelden { sha, slug, variant, soort, data }   één afbeelding (JPEG, base64)
 //   POST /api/website-beelden { sha, klaar: true, gecontroleerd, paginas }   het overzicht, als alles binnen is
 import { getStore } from "@netlify/blobs";
 import crypto from "node:crypto";
 import { BEELD, geldigBeeld, bewaarOverzicht } from "../website.js";
+
+const REPO = "AvezaatEvers/mijn-website";
+const UITGEVER = "https://token.actions.githubusercontent.com";
+export const DOELGROEP = "avezaatenevers-beelden";
+let sleutels = null, sleutelsOp = 0;
+async function githubSleutels(vers) {
+  if (!vers && sleutels && Date.now() - sleutelsOp < 3600e3) return sleutels;
+  const r = await fetch(UITGEVER + "/.well-known/jwks", { signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error("GitHub-sleutels niet op te halen (" + r.status + ")");
+  sleutels = (await r.json()).keys || []; sleutelsOp = Date.now();
+  return sleutels;
+}
+const b64 = (s) => Buffer.from(s.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+// Klopt het bewijs, en komt het van onze eigen workflow?
+async function vanGithub(token) {
+  const delen = String(token || "").split(".");
+  if (delen.length !== 3) return false;
+  let kop, claims;
+  try { kop = JSON.parse(b64(delen[0]).toString()); claims = JSON.parse(b64(delen[1]).toString()); } catch { return false; }
+  if (kop.alg !== "RS256" || !kop.kid) return false;
+  let jwk = (await githubSleutels()).find((k) => k.kid === kop.kid);
+  if (!jwk) jwk = (await githubSleutels(true)).find((k) => k.kid === kop.kid);
+  if (!jwk) return false;
+  const geldig = crypto.verify("RSA-SHA256", Buffer.from(delen[0] + "." + delen[1]), crypto.createPublicKey({ key: jwk, format: "jwk" }), b64(delen[2]));
+  if (!geldig) return false;
+  const nu = Date.now() / 1000;
+  return claims.iss === UITGEVER && claims.aud === DOELGROEP && claims.repository === REPO && claims.exp > nu && (claims.nbf || 0) <= nu + 60 &&
+    String(claims.job_workflow_ref || claims.workflow_ref || "").startsWith(REPO + "/.github/workflows/website-beelden.yml@");
+}
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 function zelfde(a, b) {
@@ -15,8 +47,11 @@ function zelfde(a, b) {
 export default async (req) => {
   if (req.method !== "POST") return json({ fout: "Alleen POST" }, 405);
   const sleutel = String(process.env.WEBSITE_BEELD_SLEUTEL || "").trim();
-  if (!sleutel) return json({ fout: "WEBSITE_BEELD_SLEUTEL staat niet in Netlify" }, 503);
-  if (!zelfde(req.headers.get("x-beeld-sleutel") || "", sleutel)) return json({ fout: "Verkeerde sleutel" }, 401);
+  const bewijs = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  let mag = false;
+  if (bewijs) { try { mag = await vanGithub(bewijs); } catch (e) { console.error("Beelden:", e.message); return json({ fout: "GitHub-controle lukt nu niet" }, 503); } }
+  if (!mag && sleutel && req.headers.get("x-beeld-sleutel")) mag = zelfde(req.headers.get("x-beeld-sleutel"), sleutel);
+  if (!mag) return json({ fout: "Geen toegang" }, 401);
   const body = await req.json().catch(() => null);
   if (!body || !/^[0-9a-f]{40}$/.test(body.sha || "")) return json({ fout: "Onbekende aanpassing" }, 400);
   const store = getStore({ name: "intern", consistency: "strong" });

@@ -5,7 +5,7 @@
 // 2. Zet de versie van vóór en ná de commit neer en serveert ze lokaal, met vaste voorbeeldgegevens (server.mjs).
 // 3. Maakt van elke pagina een schermafbeelding (computer 1280 breed, telefoon 390 breed) en vergelijkt oud en nieuw.
 // 4. Stuurt alleen de pagina's die er echt anders uitzien naar het dashboard (/api/website-beelden, met sleutel).
-// Zonder BEELD_SLEUTEL slaat het script alles op in ./beelden-uit (handig om lokaal te testen).
+// Buiten GitHub Actions (zonder bewijs of BEELD_SLEUTEL) slaat het script alles op in ./beelden-uit (om lokaal te testen).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -107,8 +107,15 @@ async function verschilt(a, b, PNG, pixelmatch) {
 // ---------- Versturen ----------
 const DOELEN = (process.env.BEELD_URL || "https://avezaatenevers.nl/api/website-beelden,https://concept--preeminent-baklava-40debb.netlify.app/api/website-beelden").split(",").map((x) => x.trim()).filter(Boolean);
 const SLEUTEL = process.env.BEELD_SLEUTEL || "";
+// In GitHub Actions (met permissions id-token: write) vragen we per verzoek een vers, door GitHub ondertekend bewijs op
+const OIDC_URL = process.env.ACTIONS_ID_TOKEN_REQUEST_URL, OIDC_TOKEN = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+async function bewijs() {
+  const r = await fetch(OIDC_URL + "&audience=avezaatenevers-beelden", { headers: { Authorization: "bearer " + OIDC_TOKEN } });
+  if (!r.ok) throw new Error("GitHub-bewijs niet gekregen (" + r.status + ")");
+  return (await r.json()).value;
+}
 async function stuur(body) {
-  if (!SLEUTEL) {
+  if (!SLEUTEL && !OIDC_URL) {
     fs.mkdirSync("beelden-uit", { recursive: true });
     if (body.data) fs.writeFileSync(path.join("beelden-uit", `${body.slug}-${body.variant}-${body.soort}.jpg`), Buffer.from(body.data, "base64"));
     else fs.writeFileSync(path.join("beelden-uit", "index.json"), JSON.stringify(body, null, 2));
@@ -121,10 +128,12 @@ async function stuur(body) {
     for (const doel of DOELEN) {
       for (let poging = 0; poging < 3; poging++) {
         try {
-          const r = await fetch(doel, { method: "POST", headers: { "content-type": "application/json", "x-beeld-sleutel": SLEUTEL }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
+          const headers = { "content-type": "application/json" };
+          if (OIDC_URL) headers.authorization = "Bearer " + (await bewijs()); else headers["x-beeld-sleutel"] = SLEUTEL;
+          const r = await fetch(doel, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
           if (r.ok) return;
           laatste = doel + " " + r.status + " " + (await r.text()).slice(0, 200);
-          if (r.status === 401) throw new Error("Verkeerde sleutel: WEBSITE_BEELD_SLEUTEL in GitHub en Netlify moet gelijk zijn");
+          if (r.status === 401) throw new Error("Verkeerde sleutel: geen toegang tot /api/website-beelden");
           if (r.status === 404 || r.status === 503) { wachten = true; break; } // functie of sleutel nog niet actief: volgend adres
         } catch (e) { if (/Verkeerde sleutel/.test(e.message)) throw e; laatste = doel + " " + e.message; }
         await new Promise((ok) => setTimeout(ok, 2000 * (poging + 1)));

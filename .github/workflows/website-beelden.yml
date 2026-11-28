@@ -1,7 +1,7 @@
 # Schermafbeeldingen van websitewijzigingen (oud en nieuw), voor de pagina Website in het dashboard.
 # Na elke push naar concept: per nieuwe commit de pagina's die er anders uit kunnen zien, op de computer en de telefoon.
-# Ze komen via /api/website-beelden in Netlify Blobs. Nodig: GitHub-secret WEBSITE_BEELD_SLEUTEL, met dezelfde
-# waarde als de omgevingsvariabele WEBSITE_BEELD_SLEUTEL in Netlify. Zie scripts/beelden/maak.mjs.
+# Ze komen via /api/website-beelden in Netlify Blobs. Geen sleutel nodig: de workflow stuurt een door GitHub
+# ondertekend bewijs mee (id-token), dat de site controleert. Zie scripts/beelden/maak.mjs.
 name: Schermafbeeldingen van websitewijzigingen
 
 on:
@@ -19,6 +19,7 @@ concurrency:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   beelden:
@@ -43,12 +44,10 @@ jobs:
 
       - name: Schermafbeeldingen maken en versturen
         env:
-          BEELD_SLEUTEL: ${{ secrets.WEBSITE_BEELD_SLEUTEL }}
           VOOR: ${{ github.event.before }}
           NA: ${{ github.sha }}
           HANDMATIG: ${{ github.event.inputs.commit }}
         run: |
-          if [ -z "$BEELD_SLEUTEL" ]; then echo "::warning::Secret WEBSITE_BEELD_SLEUTEL ontbreekt; er wordt niets verstuurd."; exit 0; fi
           if [ -n "$HANDMATIG" ]; then lijst="$HANDMATIG"
           elif [ -z "$VOOR" ] || [ "$VOOR" = "0000000000000000000000000000000000000000" ] || ! git merge-base --is-ancestor "$VOOR" "$NA" 2>/dev/null; then lijst="$NA"
           else lijst=$(git rev-list --reverse --max-count=10 "$VOOR..$NA"); fi

@@ -131,6 +131,7 @@ export const PROCESSEN = [
       { t: "Concept naar de klant", u: "Laat zien wat hij moet betalen of terugkrijgt, en waarom. Wacht op akkoord." },
       { t: "Indienen en afvinken", u: "Na akkoord indienen en op de klantpagina afvinken. De NPS-mail gaat een week later." },
       { t: "Voorlopige aanslag volgend jaar", u: "Wijkt de winst flink af? Laat de voorlopige aanslag aanpassen." },
+      { t: "Wwft-heroverweging", u: "Kloppen de gegevens en de risicoklasse nog? Nieuwe PEP-status of sanctie? Noteer de heroverweging in het Wwft-dossier en zet de datum op de klantkaart onder Wwft." },
     ] },
   { id: "jaareinde", groep: "aangiftes", titel: "Jaareinde met klanten", duur: "Verspreid over december", wanneer: "Eind november en december",
     doel: "Klanten halen voor 31 december alle voordelen binnen.",
@@ -185,6 +186,7 @@ export const PROCESSEN = [
       { t: "Gegevens overdragen", u: "Jaarcijfers en eindbalans naar de klant of de nieuwe boekhouder." },
       { t: "Toegang en machtiging intrekken", u: "Koppeling in MoneyMonk en de machtiging bij de Belastingdienst." },
       { t: "Status op gestopt", u: "Dan stoppen alle automatische mails.", link: "/intern/klanten.html" },
+      { t: "Wwft-dossier afsluiten", u: "Noteer de einddatum in het Wwft-dossier. We bewaren het tot 5 jaar na het einde en vernietigen het daarna." },
     ] },
 
   // ---------- Eigen bedrijf ----------

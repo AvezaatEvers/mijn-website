@@ -277,6 +277,8 @@ function velden(body, k) {
       kor: "kor" in pr ? !!pr.kor : !!oud.kor, icp: "icp" in pr ? !!pr.icp : !!oud.icp,
       partner: "partner" in pr ? !!pr.partner : !!oud.partner, urencriterium: "urencriterium" in pr ? !!pr.urencriterium : !!oud.urencriterium,
       branche: "branche" in pr ? schoon(pr.branche).slice(0, 60) : (oud.branche || ""),
+      wwftKlasse: "wwftKlasse" in pr ? (["laag", "gemiddeld", "hoog"].includes(pr.wwftKlasse) ? pr.wwftKlasse : "") : (oud.wwftKlasse || ""),
+      wwftDatum: "wwftDatum" in pr ? datum(pr.wwftDatum) : (oud.wwftDatum || ""),
     };
   }
   if ("tevreden" in body) k.tevreden = !!body.tevreden;

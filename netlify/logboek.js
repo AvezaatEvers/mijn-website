@@ -92,5 +92,7 @@ export function klantVerschil(oud, nieuw) {
   for (const [v, lbl] of [["kor", "KOR"], ["icp", "ICP"], ["partner", "partner"], ["urencriterium", "urencriterium"]])
     if (!!po[v] !== !!pn[v]) pijl(lbl, jn(po[v]), jn(pn[v]));
   if ((po.branche || "") !== (pn.branche || "")) pijl("branche", po.branche || "geen", pn.branche || "geen");
+  if ((po.wwftKlasse || "") !== (pn.wwftKlasse || "")) pijl("Wwft-risicoklasse", po.wwftKlasse || "niet bepaald", pn.wwftKlasse || "niet bepaald");
+  if ((po.wwftDatum || "") !== (pn.wwftDatum || "")) pijl("Wwft laatst beoordeeld", po.wwftDatum || "geen", pn.wwftDatum || "geen");
   return uit;
 }

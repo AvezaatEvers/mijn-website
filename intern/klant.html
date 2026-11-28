@@ -99,6 +99,14 @@
           <div class="vinken" id="ib"></div>
           <p class="db-noot">KOR haalt de klant uit de kwartaalmails. ICP en fiscaal partner passen de tekst van de mails aan. <a href="/intern/ib-werkblad.html">IB-werkblad</a></p>
         </div>
+        <div class="db-kaart">
+          <h2>Wwft</h2>
+          <div class="rij-inline"><label for="wwft-klasse" style="font-size:14px">Risicoklasse</label>
+            <select id="wwft-klasse"><option value="">Nog niet bepaald</option><option value="laag">Laag</option><option value="gemiddeld">Gemiddeld</option><option value="hoog">Hoog</option></select></div>
+          <div class="rij-inline" style="margin-top:14px"><label for="wwft-datum" style="font-size:14px">Laatst beoordeeld</label>
+            <input id="wwft-datum" type="date"></div>
+          <p class="db-noot">Heroverwegen bij de IB-aangifte, bij hoog risico minimaal jaarlijks. Het Wwft-dossier zelf, met de kopie van het identiteitsbewijs, staat in de beveiligde opslag en niet hier. <a href="/intern/downloads/wwft-dossier-sjabloon.docx">Sjabloon dossier</a></p>
+        </div>
       </div>
     </section>
 
@@ -262,6 +270,8 @@
     // Profiel
     document.querySelectorAll('#profiel [data-p]').forEach(function (i) { i.checked = !!pr[i.dataset.p]; });
     document.getElementById('branche').value = pr.branche || '';
+    document.getElementById('wwft-klasse').value = pr.wwftKlasse || '';
+    document.getElementById('wwft-datum').value = pr.wwftDatum || '';
     document.getElementById('tevreden').checked = !!k.tevreden;
     var jr = new Date().getFullYear();
     document.getElementById('ib').innerHTML = [jr - 1, jr - 2].map(function (j) {
@@ -425,6 +435,8 @@
     var p = {}; p[e.target.dataset.p] = e.target.checked; patch('/intern/api/klant', { profiel: p });
   });
   document.getElementById('branche').addEventListener('change', function () { patch('/intern/api/klant', { profiel: { branche: this.value } }); });
+  document.getElementById('wwft-klasse').addEventListener('change', function () { patch('/intern/api/klant', { profiel: { wwftKlasse: this.value } }); });
+  document.getElementById('wwft-datum').addEventListener('change', function () { patch('/intern/api/klant', { profiel: { wwftDatum: this.value } }); });
   document.getElementById('tevreden').addEventListener('change', function () { patch('/intern/api/klant', { tevreden: this.checked }); });
   document.getElementById('ib').addEventListener('change', function (e) { patch('/intern/api/klant/ib', { jaar: e.target.dataset.ib, aan: e.target.checked }); });
 

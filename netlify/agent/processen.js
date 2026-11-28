@@ -80,7 +80,7 @@ export const PROCESSEN = [
       { t: "Klantgegevens compleet", u: "Status klant, startdatum, boekhouder, telefoon en e-mail. Daarmee worden de automatische mails ingepland." },
       { t: "Fiscaal profiel invullen", u: "KOR, ICP, fiscaal partner, urencriterium en branche. Dit stuurt de tekst van de mails." },
       { t: "Welkomstmail sturen", u: "Via de klantpagina. Daarin staan de eerste stappen voor de klant." },
-      { t: "Wwft-cliëntenonderzoek", u: "Videogesprek: identiteitsbewijs naast het gezicht. Kopie identiteitsbewijs (BSN afgeschermd) en recent KvK-uittreksel ontvangen, sanctielijsten checken, PEP, doel en aard vastleggen, risicoklasse bepalen. Vul het Wwft-dossier van de klant in. Pas daarna verder met MoneyMonk." },
+      { t: "Wwft-cliëntenonderzoek", u: "Videogesprek: identiteitsbewijs naast het gezicht. Kopie identiteitsbewijs (BSN afgeschermd) en recent KvK-uittreksel ontvangen, sanctielijsten checken, PEP, doel en aard vastleggen, risicoklasse bepalen. Download het sjabloon, vul het Wwft-dossier in en bewaar het in de beveiligde map van de klant. Pas daarna verder met MoneyMonk.", link: "/intern/downloads/wwft-dossier-sjabloon.docx" },
       { t: "MoneyMonk inrichten", u: "Account aanmaken of overnemen, ons koppelen als boekhouder, zakelijke bankrekening koppelen.", vraag: "Hoe werkt een klant met MoneyMonk en wat moet hij zelf doen?" },
       { t: "Machtiging Belastingdienst", u: "Regel de machtiging om namens de klant btw- en IB-aangifte te doen. Zonder machtiging kunnen we niet indienen." },
       { t: "Verwerkersovereenkomst", u: "Laat de verwerkersovereenkomst accepteren; die hoort bij de algemene voorwaarden.", link: "/verwerkersovereenkomst" },

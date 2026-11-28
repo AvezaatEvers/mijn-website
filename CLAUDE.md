@@ -16,6 +16,8 @@ Website van Avezaat & Evers (statische HTML, gehost op Netlify).
 - Na wijzigingen aan `assets/style.css` of `assets/*.js`: het versienummer (`?v=N`) in alle HTML-bestanden ophogen, anders tonen browsers de oude opmaak.
 - De site is sinds 27 oktober 2026 live en open. Alleen `/intern/`, `/voorstel(.html)` en `/handtekening(.html)` zijn afgeschermd (ook zonder .html, want Netlify serveert die adressen ook) via `netlify/edge-functions/intern.js`.
 
+- Het dashboard toont onder Activiteit een blok "Website": de commits van de afgelopen maand uit GitHub, met het label Live (op `main`) of Concept (op `concept`, nog niet op `main`). Code: `netlify/website-wijzigingen.js`, endpoint `/intern/api/website`, 3 minuten gecachet in Blobs (`website-wijzigingen`). Optioneel `GITHUB_TOKEN` in Netlify voor een hogere GitHub-limiet. Schrijf commitberichten daarom kort en begrijpelijk in het Nederlands: ze staan letterlijk in het dashboard.
+
 ## Zoekmachines (IndexNow)
 
 - Na elke geslaagde productiedeploy meldt `netlify/functions/deploy-succeeded.mjs` de gewijzigde pagina's bij Bing via IndexNow. Sleutelbestand: `/f42ea39f717d4a22b4a55ec378b1aa2e.txt` (niet verwijderen).

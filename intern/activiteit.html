@@ -42,6 +42,15 @@
   .via { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; margin-left: 6px; vertical-align: 1px; }
   .via.claude { background: #F6EEE6; color: #A0522D; }
   .via.agent { background: var(--tint); color: var(--accent); }
+  .kop2 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 28px 4px 10px; }
+  .kop2 h2 { font-size: 20px; margin: 0; letter-spacing: -.02em; }
+  .kop2 span { font-size: 13px; color: var(--muted); }
+  .plek { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; margin-right: 6px; vertical-align: 1px; }
+  .plek.live { background: #E6F4EA; color: #1E7B34; }
+  .plek.concept { background: #FFF4E0; color: #A15C00; }
+  .rij .web { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #E8E8ED; color: var(--muted); }
+  .rij .web svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .rij small a { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -56,6 +65,8 @@
   </div>
   <div class="tellers" id="tellers"></div>
   <div class="db-kaart"><div id="lijst"><p class="kl-leeg">Laden…</p></div></div>
+  <div class="kop2"><h2>Website</h2><span>Elke wijziging aan de site, met of hij nog in concept staat of al live is</span></div>
+  <div class="db-kaart"><div id="web"><p class="kl-leeg">Laden…</p></div></div>
 </main>
 <script src="/intern/app.js?v=14"></script>
 <script>
@@ -89,7 +100,34 @@
     });
     document.getElementById('lijst').innerHTML = html + '</div>';
   }
+  var web = null, webFout = null;
+  var WEB_ICOON = '<span class="web"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></span>';
+  function tekenWeb() {
+    var doel = document.getElementById('web');
+    if (!web) { doel.innerHTML = '<p class="kl-leeg">' + (webFout || 'Laden…') + '</p>'; return; }
+    var vanafDag = new Date(); vanafDag.setHours(0, 0, 0, 0);
+    var lijst = dagen === 1 ? web.filter(function (a) { return new Date(a.op) >= vanafDag; }) : web;
+    var html = webFout ? '<p class="kl-leeg">' + esc(webFout) + '</p>' : '';
+    if (!lijst.length) { doel.innerHTML = html + '<p class="kl-leeg">Geen wijzigingen aan de website in deze periode.</p>'; return; }
+    var vorige = '';
+    lijst.forEach(function (a) {
+      var dl = dagLabel(a.op);
+      if (dl !== vorige) { html += (vorige ? '</div>' : '') + '<p class="dag">' + esc(dl.charAt(0).toUpperCase() + dl.slice(1)) + '</p><div>'; vorige = dl; }
+      html += '<div class="rij">' + WEB_ICOON + '<div class="wat">' +
+        '<span class="plek ' + a.plek + '">' + (a.plek === 'live' ? 'Live' : 'Concept') + '</span>' + esc(a.tekst) +
+        '<small>' + (a.via === 'claude' ? 'Via Claude' : esc(a.door || '')) + (a.issues && a.issues.length ? ' · ' + esc(a.issues.join(', ')) : '') +
+        ' · <a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.sha) + '</a></small></div>' +
+        '<time>' + new Date(a.op).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) + '</time></div>';
+    });
+    doel.innerHTML = html + '</div>';
+  }
+  function laadWeb() {
+    fetch('/intern/api/website?dagen=' + Math.max(dagen, 1), { credentials: 'same-origin' }).then(function (r) { return r.json(); })
+      .then(function (r) { web = r.items || []; webFout = r.fout || null; tekenWeb(); })
+      .catch(function () { web = null; webFout = 'Laden mislukt.'; tekenWeb(); });
+  }
   function laad() {
+    laadWeb();
     fetch('/intern/api/activiteit?wie=' + wie + '&dagen=' + Math.max(dagen, 1), { credentials: 'same-origin' }).then(function (r) { return r.json(); })
       .then(function (r) { items = r.items || []; teken(); })
       .catch(function () { document.getElementById('lijst').innerHTML = '<p class="kl-leeg">Laden mislukt.</p>'; });

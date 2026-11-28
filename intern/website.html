@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/intern/app.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/app/intern-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="A&amp;E">
+<meta name="theme-color" content="#F6F6F8">
+<title>Website | Avezaat &amp; Evers intern</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=140">
+<link rel="stylesheet" href="/intern/klanten.css?v=7">
+<link rel="stylesheet" href="/intern/app.css?v=8">
+<style>
+  .hk { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .hk h1 { font-size: clamp(28px, 3.6vw, 40px); margin: 0; letter-spacing: -.03em; }
+  .hk p { margin: 4px 0 0; color: var(--muted); }
+  .hk .knoppen { display: flex; gap: 8px; flex-wrap: wrap; }
+  .kop2 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 30px 4px 10px; scroll-margin-top: 80px; }
+  .kop2 h2 { font-size: 20px; margin: 0; letter-spacing: -.02em; }
+  .kop2 span { font-size: 13px; color: var(--muted); }
+  .status { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--vlak, #fff); font-size: 15px; }
+  .status .stip { width: 12px; height: 12px; border-radius: 50%; flex: none; background: #9CA3AF; }
+  .status.ok .stip { background: #22C55E; box-shadow: 0 0 0 4px rgba(34, 197, 94, .18); }
+  .status.fout { border-color: #F5C2C4; background: #FEF2F2; }
+  .status.fout .stip { background: #E5484D; box-shadow: 0 0 0 4px rgba(229, 72, 77, .18); }
+  .status small { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
+  .tellers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .tellers div { background: var(--vlak, #fff); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .tellers span { font-size: 12.5px; color: var(--muted); }
+  .tellers b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .pad { padding: 16px 18px; margin-bottom: 12px; }
+  .uren { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; height: 34px; }
+  .uren i { border-radius: 4px; background: #E5E7EB; }
+  .uren i.ok { background: #34C759; } .uren i.half { background: #FFB020; } .uren i.uit { background: #E5484D; }
+  .uren-as { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .bal { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: #E8E8ED; }
+  .seg button { font: inherit; font-size: 14px; font-weight: 500; padding: 7px 14px; border: 0; border-radius: 9px; background: none; color: var(--ink); cursor: pointer; }
+  .seg button.is-aan { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); font-weight: 600; }
+  .dag { font-size: 13px; font-weight: 600; color: var(--muted); margin: 18px 4px 6px; }
+  .dag:first-child { margin-top: 4px; }
+  .item { border-bottom: 1px solid var(--line); scroll-margin-top: 90px; }
+  .item:last-child { border-bottom: 0; }
+  .item.flits { animation: flits 1.6s ease-out; }
+  @keyframes flits { from { background: rgba(38, 69, 143, .12); } to { background: transparent; } }
+  .rij { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 6px; width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .rij:hover .titel { color: var(--accent); }
+  .rij .titel { font-size: 14.5px; color: var(--ink); line-height: 1.4; overflow-wrap: anywhere; }
+  .rij small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .rij time { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lbl { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; margin-right: 6px; vertical-align: 1px; white-space: nowrap; }
+  .lbl.live { background: #E6F4EA; color: #1E7B34; }
+  .lbl.concept { background: #FFF4E0; color: #A15C00; }
+  .lbl.open { background: var(--tint); color: var(--accent); }
+  .lbl.aanpassen { background: #FDECEC; color: #B42318; }
+  .lbl.akkoord { background: #E6F4EA; color: #1E7B34; }
+  .detail { padding: 2px 6px 16px; }
+  .samen { font-size: 14.5px; line-height: 1.55; color: var(--ink); margin: 0 0 10px; white-space: pre-wrap; }
+  .samen.laad { color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chips span { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: #F1F2F5; color: var(--text); }
+  .meta { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .meta a { color: var(--muted); }
+  .rv { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: rgba(255, 255, 255, .6); }
+  .rv-kop { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .notitie { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; margin: 10px 0; }
+  .notitie img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+  .notitie p { margin: 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .notitie small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 1px; }
+  .rv textarea { width: 100%; box-sizing: border-box; min-height: 70px; font: inherit; font-size: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); resize: vertical; margin: 6px 0 8px; }
+  .rv textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .acties { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .acties button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 10px; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .acties button.hoofd { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .acties button.groen { background: #1E7B34; border-color: #1E7B34; color: #fff; }
+  .acties button.stil { border-color: transparent; background: none; color: var(--muted); font-weight: 500; }
+  .acties button:disabled { opacity: .55; cursor: default; }
+  .acties .fout { color: #B42318; font-size: 13px; }
+  .rkaart { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .rkaart:last-child { border-bottom: 0; }
+  .rkaart img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+  .rkaart .titel { font-size: 14.5px; color: var(--ink); line-height: 1.4; }
+  .rkaart small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rkaart .pijl { color: var(--muted); }
+  .storing { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 6px; border-bottom: 1px solid var(--line); }
+  .storing:last-child { border-bottom: 0; }
+  .storing i { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: #E5484D; }
+  .storing i.klaar { background: #9CA3AF; } .storing i.concept { background: #FFB020; }
+  .storing .titel { font-size: 14.5px; color: var(--ink); }
+  .storing small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+  .storing time { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="db">
+  <div class="hk">
+    <div><h1>Website</h1><p>Bereikbaarheid, storingen en elke aanpassing aan de site. Klik op een aanpassing voor een samenvatting.</p></div>
+    <div class="knoppen"><a class="db-knop is-rand" href="https://concept--preeminent-baklava-40debb.netlify.app" target="_blank" rel="noopener">Conceptversie</a><a class="db-knop is-rand" href="https://avezaatenevers.nl" target="_blank" rel="noopener">Live site</a></div>
+  </div>
+  <div class="status" id="status"><span class="stip"></span><div>Laden…</div></div>
+
+  <section id="review-sectie" hidden>
+    <div class="kop2"><h2>Op review</h2><span id="review-uitleg"></span></div>
+    <div class="db-kaart"><div id="reviews"></div></div>
+  </section>
+
+  <section>
+    <div class="kop2" id="storingen"><h2>Bereikbaarheid en storingen</h2><span>De live site wordt elke 10 minuten gecontroleerd</span></div>
+    <div class="tellers" id="tellers"></div>
+    <div class="db-kaart pad"><div class="uren" id="uren"></div><div class="uren-as"><span>24 uur geleden</span><span>Groen = bereikbaar · Rood = storing · Grijs = geen meting</span><span>Nu</span></div></div>
+    <div class="db-kaart"><div id="storing-lijst" style="padding:4px 10px"></div></div>
+  </section>
+  <section>
+    <div class="kop2"><h2>Aanpassingen</h2><span>Concept = nog niet live · Live = staat op de site</span></div>
+    <div class="bal">
+      <div class="seg" id="plek"><button type="button" data-p="alle" class="is-aan">Alles</button><button type="button" data-p="concept">Concept</button><button type="button" data-p="live">Live</button></div>
+      <div class="seg" id="dagen"><button type="button" data-d="1">Vandaag</button><button type="button" data-d="7" class="is-aan">Week</button><button type="button" data-d="31">Maand</button></div>
+    </div>
+    <div class="db-kaart"><div id="lijst" style="padding:4px 10px"><p class="kl-leeg">Laden…</p></div></div>
+  </section>
+
+</main>
+<script src="/intern/app.js?v=15"></script>
+<script>
+(function () {
+  var NAAM = { koen: 'Koen', daan: 'Daan' };
+  var IK = null, data = null, plek = 'alle', dagen = 7, max = 20, open = {}, samen = {}, invoer = {};
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function api(url, opt) {
+    return fetch(url, Object.assign({ credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }, opt || {}))
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401) location.reload(); if (!r.ok) throw new Error(j.fout || 'Er ging iets mis'); return j; }); });
+  }
+  var ander = function (w) { return w === 'koen' ? 'daan' : 'koen'; };
+  function dagLabel(d) {
+    var v = new Date(); v.setHours(0, 0, 0, 0); var x = new Date(d); x.setHours(0, 0, 0, 0);
+    var n = Math.round((v - x) / 864e5);
+    var t = n === 0 ? 'vandaag' : n === 1 ? 'gisteren' : x.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+    return t;
+  }
+  var tijd = function (d) { return new Date(d).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }); };
+  var wanneer = function (d) { return dagLabel(d) + ' ' + tijd(d); };
+  function duur(ms) { var m = Math.max(1, Math.round(ms / 60000)); if (m < 60) return m + ' min'; var u = Math.floor(m / 60), r = m % 60; return u + ' uur' + (r ? ' ' + r + ' min' : ''); }
+  var hoofd = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+
+  // ---------- Status, bereikbaarheid, storingen ----------
+  function tekenStatus() {
+    var s = data.status, el = document.getElementById('status');
+    if (s.open) {
+      el.className = 'status fout';
+      el.innerHTML = '<span class="stip"></span><div><strong>Storing: de live site is niet bereikbaar</strong><small>Sinds ' + esc(wanneer(s.open.start)) + ' (' + duur(Date.now() - Date.parse(s.open.start)) + ') · ' + esc(s.open.tekst) + '</small></div>';
+    } else if (s.laatste) {
+      el.className = 'status ok';
+      el.innerHTML = '<span class="stip"></span><div><strong>De live site is bereikbaar</strong><small>Laatste controle ' + esc(wanneer(s.laatste.op)) + ' · laadtijd ' + s.laatste.ms + ' ms' + (s.live ? ' · laatst live gezet ' + esc(wanneer(s.live.op)) : '') + '</small></div>';
+    } else {
+      el.className = 'status';
+      el.innerHTML = '<span class="stip"></span><div><strong>Nog geen metingen</strong><small>De controle start zodra deze pagina live staat, daarna elke 10 minuten.</small></div>';
+    }
+    var pct = function (x) { return x == null ? '–' : String(x).replace('.', ',') + '%'; };
+    document.getElementById('tellers').innerHTML =
+      '<div><span>Bereikbaar, 24 uur</span><b>' + pct(s.dag.uptime) + '</b></div>' +
+      '<div><span>Bereikbaar, 7 dagen</span><b>' + pct(s.week.uptime) + '</b></div>' +
+      '<div><span>Bereikbaar, 30 dagen</span><b>' + pct(s.maand.uptime) + '</b></div>' +
+      '<div><span>Laadtijd, gemiddeld</span><b>' + (s.week.ms == null ? '–' : s.week.ms + ' ms') + '</b></div>' +
+      '<div><span>Storingen, 30 dagen</span><b>' + s.storingen.filter(function (x) { return Date.parse(x.start) > Date.now() - 30 * 864e5; }).length + '</b></div>';
+    document.getElementById('uren').innerHTML = s.uren.map(function (u) {
+      var k = !u.n ? '' : u.ok === u.n ? 'ok' : u.ok / u.n >= .5 ? 'half' : 'uit';
+      var t = new Date(u.uur).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) + ': ' + (!u.n ? 'geen meting' : u.ok + ' van ' + u.n + ' controles goed');
+      return '<i class="' + k + '" title="' + esc(t) + '"></i>';
+    }).join('');
+    var lijst = s.storingen;
+    document.getElementById('storing-lijst').innerHTML = !lijst.length ? '<p class="kl-leeg">Geen storingen in de afgelopen 60 dagen.</p>' : lijst.map(function (x) {
+      var deploy = x.soort === 'deploy';
+      var titel = deploy ? x.tekst.split(': ')[0] : 'Site niet bereikbaar';
+      var info = deploy ? x.tekst.split(': ').slice(1).join(': ') : x.tekst;
+      var looptijd = deploy ? '' : x.eind ? ' tot ' + tijd(x.eind) + ' (' + duur(Date.parse(x.eind) - Date.parse(x.start)) + ')' : ' · nog bezig';
+      return '<div class="storing"><i class="' + (deploy ? (x.live ? '' : 'concept') : x.eind ? 'klaar' : '') + '"></i><div><div class="titel">' + esc(titel) + '</div><small>' + esc(hoofd(dagLabel(x.start))) + ' ' + tijd(x.start) + esc(looptijd) + (info ? ' · ' + esc(info) : '') + '</small></div><time>' + tijd(x.start) + '</time></div>';
+    }).join('');
+  }
+
+  // ---------- Aanpassingen ----------
+  function zoek(id) {
+    for (var i = 0; i < data.items.length; i++) if (data.items[i].id === id) return data.items[i];
+    for (var j = 0; j < data.reviews.length; j++) if (data.reviews[j].id === id) { var r = data.reviews[j]; return { id: r.id, sha: r.sha, tekst: r.tekst, plek: r.plek, op: r.op, issues: [], url: 'https://github.com/AvezaatEvers/mijn-website/commit/' + r.id, review: r, oud: true }; }
+    return null;
+  }
+  function rvLabel(r) {
+    if (!r) return '';
+    if (r.status === 'akkoord') return '<span class="lbl akkoord">Geaccepteerd door ' + NAAM[r.voor] + '</span>';
+    if (r.status === 'aanpassen') return '<span class="lbl aanpassen">' + NAAM[r.voor] + ' wil een aanpassing</span>';
+    return '<span class="lbl open">Wacht op review van ' + NAAM[r.voor] + '</span>';
+  }
+  function rij(w) {
+    return '<div class="item" id="w-' + w.sha + '" data-id="' + w.id + '">' +
+      '<button type="button" class="rij" data-open="' + w.id + '" aria-expanded="' + !!open[w.id] + '"><div><div class="titel"><span class="lbl ' + w.plek + '">' + (w.plek === 'live' ? 'Live' : 'Concept') + '</span>' + esc(w.tekst) + '</div>' +
+      '<small>' + (w.review ? rvLabel(w.review) : '') + (w.via === 'claude' ? 'Via Claude' : esc(w.door || '')) + (w.issues && w.issues.length ? ' · ' + esc(w.issues.join(', ')) : '') + '</small></div>' +
+      '<time>' + (w.op ? tijd(w.op) : '') + '</time></button>' +
+      (open[w.id] ? '<div class="detail">' + detail(w) + '</div>' : '') + '</div>';
+  }
+  function detail(w) {
+    var s = samen[w.id], h = '';
+    if (!s) h += '<p class="samen laad">Samenvatting maken…</p>';
+    else if (s.fout) h += '<p class="samen laad">' + esc(s.fout) + '</p>';
+    else {
+      h += '<p class="samen">' + esc(s.tekst || (w.plek === 'concept' ? 'Deze aanpassing wordt: ' : 'Deze aanpassing: ') + w.tekst) + '</p>';
+      if (s.onderdelen && s.onderdelen.length) h += '<div class="chips">' + s.onderdelen.map(function (o) { return '<span>' + esc(o) + '</span>'; }).join('') + '</div>';
+    }
+    h += '<div class="meta">' + (w.plek === 'concept' ? 'Staat nog op de conceptversie, niet live' : 'Staat live') + (w.op ? ' · ' + esc(wanneer(w.op)) : '') +
+      (s && !s.fout ? ' · ' + s.bestanden + ' bestand' + (s.bestanden === 1 ? '' : 'en') + ', +' + s.plus + ' −' + s.min + (s.ai ? ' · samenvatting door AI' : '') : '') +
+      ' · <a href="' + esc(w.url) + '" target="_blank" rel="noopener">Bekijk op GitHub (' + esc(w.sha) + ')</a></div>';
+    return h + reviewBlok(w);
+  }
+  function notities(r) {
+    return (r.notities || []).map(function (n) {
+      var wat = n.soort === 'akkoord' ? ' accepteerde' : n.soort === 'vraag' ? ' vroeg' : '';
+      return '<div class="notitie"><img src="/assets/img/mail/' + n.wie + '.jpg" alt=""><div><small>' + NAAM[n.wie] + wat + ' · ' + esc(wanneer(n.op)) + '</small><p>' + esc(n.tekst) + '</p></div></div>';
+    }).join('');
+  }
+  function reviewBlok(w) {
+    var r = w.review, id = w.id, v = esc(invoer[id] || '');
+    var veld = function (ph) { return '<textarea data-invoer="' + id + '" placeholder="' + esc(ph) + '">' + v + '</textarea>'; };
+    var fout = '<span class="fout" data-fout="' + id + '"></span>';
+    if (!r) return '<div class="rv"><div class="rv-kop">Laten nakijken door ' + NAAM[ander(IK)] + '?</div>' + veld('Waar moet ' + NAAM[ander(IK)] + ' op letten? (optioneel)') +
+      '<div class="acties"><button type="button" class="hoofd" data-doe="review" data-id="' + id + '">Op review zetten voor ' + NAAM[ander(IK)] + '</button>' + fout + '</div></div>';
+    var h = '<div class="rv"><div class="rv-kop">' + rvLabel(r) + '<span style="font-weight:400;color:var(--muted);font-size:13px">' + NAAM[r.door] + ' zette dit op review · ' + esc(wanneer(r.op)) + '</span></div>' + notities(r);
+    if (r.voor === IK && r.status !== 'akkoord') {
+      h += veld('Notitie: wat moet er beter? Of een opmerking bij je akkoord.') + '<div class="acties"><button type="button" class="groen" data-doe="akkoord" data-id="' + id + '">Accepteren</button><button type="button" data-doe="notitie" data-id="' + id + '">Notitie sturen ter verbetering</button>' + fout + '</div>';
+    } else if (r.door === IK && r.status !== 'akkoord') {
+      h += veld('Reageer of leg uit wat je hebt aangepast') + '<div class="acties">' + (r.status === 'aanpassen' ? '<button type="button" class="hoofd" data-doe="opnieuw" data-id="' + id + '">Aangepast, opnieuw laten nakijken</button>' : '') +
+        '<button type="button" data-doe="notitie" data-id="' + id + '">Reactie sturen</button><button type="button" class="stil" data-doe="intrekken" data-id="' + id + '">Review intrekken</button>' + fout + '</div>';
+    } else if (r.status === 'akkoord') {
+      h += '<div class="acties"><button type="button" class="stil" data-doe="review" data-id="' + id + '">Opnieuw op review zetten voor ' + NAAM[ander(IK)] + '</button>' + fout + '</div>';
+    }
+    return h + '</div>';
+  }
+  function tekenLijst() {
+    var vanaf = new Date(); vanaf.setHours(0, 0, 0, 0);
+    var grens = dagen === 1 ? vanaf.getTime() : Date.now() - dagen * 864e5;
+    var lijst = data.items.filter(function (w) { return (plek === 'alle' || w.plek === plek) && Date.parse(w.op) >= grens; });
+    var html = data.fout ? '<p class="kl-leeg">' + esc(data.fout) + '</p>' : '';
+    if (!lijst.length) { document.getElementById('lijst').innerHTML = html + '<p class="kl-leeg">Geen aanpassingen in deze periode.</p>'; return; }
+    var vorige = '', meer = lijst.length - max;
+    lijst.slice(0, max).forEach(function (w) {
+      var dl = hoofd(dagLabel(w.op));
+      if (dl !== vorige) { html += (vorige ? '</div>' : '') + '<p class="dag">' + esc(dl) + '</p><div>'; vorige = dl; }
+      html += rij(w);
+    });
+    document.getElementById('lijst').innerHTML = html + '</div>' + (meer > 0 ? '<div class="acties" style="padding:10px 6px 14px"><button type="button" data-meer>Toon meer (' + meer + ')</button></div>' : '');
+  }
+  function tekenReviews() {
+    var lijst = data.reviews.filter(function (r) { return r.status !== 'akkoord' || Date.parse(r.bijgewerkt) > Date.now() - 3 * 864e5; });
+    var sectie = document.getElementById('review-sectie');
+    sectie.hidden = !lijst.length;
+    if (!lijst.length) return;
+    var voorMij = lijst.filter(function (r) { return (r.status === 'open' && r.voor === IK) || (r.status === 'aanpassen' && r.door === IK); }).length;
+    document.getElementById('review-uitleg').textContent = voorMij ? voorMij + ' wacht' + (voorMij === 1 ? '' : 'en') + ' op jou' : 'Niets wacht op jou';
+    document.getElementById('reviews').innerHTML = lijst.map(function (r) {
+      var laatste = (r.notities || [])[r.notities.length - 1];
+      var w = zoek(r.id), wieFoto = r.status === 'open' ? r.door : r.voor;
+      if (w && w.oud) {
+        // Valt buiten de lijst met aanpassingen (ouder dan een maand): hier openklappen
+        return '<div class="item" id="w-' + w.sha + '" data-id="' + w.id + '"><div class="rkaart" data-open="' + w.id + '"><img src="/assets/img/mail/' + wieFoto + '.jpg" alt=""><div><div class="titel">' + rvLabel(r) + esc(r.tekst) + '</div><small>' + (laatste ? NAAM[laatste.wie] + ': ' + esc(laatste.tekst) : 'Geen notitie') + '</small></div><span class="pijl">›</span></div>' + (open[w.id] ? '<div class="detail">' + detail(w) + '</div>' : '') + '</div>';
+      }
+      return '<div class="rkaart" data-ga="' + r.id + '"><img src="/assets/img/mail/' + wieFoto + '.jpg" alt=""><div><div class="titel">' + rvLabel(r) + esc(r.tekst) + '</div><small>' + (laatste ? NAAM[laatste.wie] + ': ' + esc(laatste.tekst) : NAAM[r.door] + ' · ' + esc(wanneer(r.op))) + '</small></div><span class="pijl">›</span></div>';
+    }).join('');
+  }
+  function teken() { tekenStatus(); tekenReviews(); tekenLijst(); }
+
+  function laadSamenvatting(id) {
+    if (samen[id] && !samen[id].fout) return;
+    samen[id] = null;
+    api('/intern/api/website/samenvatting?id=' + encodeURIComponent(id)).then(function (s) { samen[id] = s; })
+      .catch(function (e) { samen[id] = { fout: e.message }; })
+      .then(function () { if (open[id]) teken(); });
+  }
+  function openen(id, scroll) {
+    open[id] = true; laadSamenvatting(id); teken();
+    var el = document.querySelector('.item[data-id="' + id + '"]');
+    if (el && scroll) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flits'); }
+  }
+  // Naar een aanpassing (vanuit een melding of de reviewlijst): filters zo zetten dat hij zichtbaar is
+  function gaNaar(id) {
+    var w = zoek(id); if (!w) return;
+    if (!w.oud) {
+      if (plek !== 'alle' && plek !== w.plek) zetSeg('plek', 'alle');
+      var grens = dagen === 1 ? new Date().setHours(0, 0, 0, 0) : Date.now() - dagen * 864e5;
+      if (Date.parse(w.op) < grens) zetSeg('dagen', 31);
+    }
+    if (!w.oud) max = Math.max(max, data.items.indexOf(w) + 5);
+    openen(id, true);
+  }
+  function zetSeg(welk, waarde) {
+    if (welk === 'plek') plek = waarde; else dagen = waarde;
+    document.querySelectorAll('#' + welk + ' button').forEach(function (b) { b.classList.toggle('is-aan', String(b.dataset[welk === 'plek' ? 'p' : 'd']) === String(waarde)); });
+  }
+
+  document.addEventListener('input', function (e) { var t = e.target.closest('[data-invoer]'); if (t) invoer[t.dataset.invoer] = t.value; });
+  document.addEventListener('click', function (e) {
+    var seg = e.target.closest('#plek [data-p], #dagen [data-d]');
+    if (seg) { if (seg.dataset.p) zetSeg('plek', seg.dataset.p); else zetSeg('dagen', +seg.dataset.d); max = 20; tekenLijst(); return; }
+    if (e.target.closest('[data-meer]')) { max += 30; tekenLijst(); return; }
+    var ga = e.target.closest('[data-ga]'); if (ga) { gaNaar(ga.dataset.ga); return; }
+    var o = e.target.closest('[data-open]');
+    if (o) { var id = o.dataset.open; if (open[id]) { delete open[id]; teken(); } else openen(id); return; }
+    var d = e.target.closest('[data-doe]'); if (d) doe(d.dataset.doe, d.dataset.id, d);
+  });
+  function doe(actie, id, knop) {
+    var tekst = (invoer[id] || '').trim(), foutEl = document.querySelector('[data-fout="' + id + '"]');
+    if (actie === 'notitie' && !tekst) { if (foutEl) foutEl.textContent = 'Schrijf eerst je notitie.'; var t = document.querySelector('[data-invoer="' + id + '"]'); if (t) t.focus(); return; }
+    if (actie === 'intrekken' && !confirmKlik(knop)) return;
+    knop.disabled = true;
+    var verzoek = actie === 'review'
+      ? api('/intern/api/website/review', { method: 'POST', body: JSON.stringify({ id: id, notitie: tekst }) })
+      : api('/intern/api/website/review/reactie', { method: 'POST', body: JSON.stringify({ id: id, actie: actie, tekst: tekst }) });
+    verzoek.then(function () {
+      invoer[id] = '';
+      var naar = NAAM[ander(IK)];
+      window.AE && window.AE.meld({ review: 'Op review gezet, ' + naar + ' krijgt een melding', akkoord: 'Geaccepteerd, ' + naar + ' krijgt een melding', notitie: 'Notitie verstuurd naar ' + naar, opnieuw: naar + ' kijkt opnieuw', intrekken: 'Review ingetrokken' }[actie]);
+      window.AE && window.AE.telWebsite && window.AE.telWebsite();
+      return laad();
+    }).catch(function (e2) { knop.disabled = false; if (foutEl) foutEl.textContent = e2.message; });
+  }
+  // Intrekken: eerst een tweede klik als bevestiging (geen browservenster)
+  function confirmKlik(knop) {
+    if (knop.dataset.zeker) return true;
+    knop.dataset.zeker = '1'; knop.textContent = 'Zeker weten? Klik nog eens';
+    setTimeout(function () { if (knop.isConnected) { delete knop.dataset.zeker; knop.textContent = 'Review intrekken'; } }, 4000);
+    return false;
+  }
+
+  function vanHash() {
+    var h = location.hash;
+    if (/^#w-[0-9a-f]{7}$/.test(h)) {
+      var sha = h.slice(3), w = data.items.filter(function (x) { return x.sha === sha; })[0] || data.reviews.filter(function (x) { return x.sha === sha; })[0];
+      if (w) gaNaar(w.id);
+    } else if (h === '#storingen') {
+      var el = document.getElementById('storingen'); if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+  function laad() {
+    return api('/intern/api/website').then(function (r) { data = r; IK = r.wie; teken(); })
+      .catch(function (e) { document.getElementById('lijst').innerHTML = '<p class="kl-leeg">Laden mislukt: ' + esc(e.message) + '</p>'; });
+  }
+  window.addEventListener('hashchange', function () { if (data) vanHash(); });
+  laad().then(function () { if (data) vanHash(); });
+  // Elke minuut verversen (status en reviews), alleen als de pagina zichtbaar is en niemand aan het typen is
+  setInterval(function () {
+    if (document.hidden) return;
+    var a = document.activeElement; if (a && a.tagName === 'TEXTAREA') return;
+    laad();
+  }, 60000);
+})();
+</script>
+</body>
+</html>

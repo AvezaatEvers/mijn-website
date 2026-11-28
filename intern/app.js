@@ -24,7 +24,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var pad = location.pathname.replace(/index\.html$/, '');
   var NAV = [
-    ['Werk', [['/intern/', 'Vandaag', 'home'], ['/intern/klanten.html', 'Klanten en leads', 'klanten', 'tel-leads'], ['/intern/kwartaal.html', 'Kwartaalbord', 'kwartaal'], ['/intern/beschikbaarheid.html', 'Kennismakingen', 'agenda'], ['/intern/inzichten.html', 'Contact en NPS', 'inzicht'], ['/intern/werkstromen.html', 'Werkstromen', 'flow'], ['/intern/activiteit.html', 'Activiteit', 'act'], ['/intern/meldingen.html', 'Meldingen', 'bel']]],
+    ['Werk', [['/intern/', 'Vandaag', 'home'], ['/intern/klanten.html', 'Klanten en leads', 'klanten', 'tel-leads'], ['/intern/kwartaal.html', 'Kwartaalbord', 'kwartaal'], ['/intern/beschikbaarheid.html', 'Kennismakingen', 'agenda'], ['/intern/inzichten.html', 'Contact en NPS', 'inzicht'], ['/intern/werkstromen.html', 'Werkstromen', 'flow'], ['/intern/activiteit.html', 'Activiteit', 'act'], ['/intern/website.html', 'Website', 'site', 'tel-website'], ['/intern/meldingen.html', 'Meldingen', 'bel']]],
     ['Maken', [['/voorstel.html', 'Voorstel', 'voorstel'], ['/intern/mails/', 'Mailsjablonen', 'mail'], ['/intern/tools.html', 'Presenteren en tools', 'tools']]]
   ];
 
@@ -63,7 +63,25 @@
   document.body.appendChild(tab);
 
   // Webapp: service worker voor installeren en pushmeldingen
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/intern/sw.js', { scope: '/intern/' }).catch(function () {});
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/intern/sw.js', { scope: '/intern/' }).catch(function () {});
+    // Klik op een melding terwijl de app open is: de service worker vraagt ons naar de juiste pagina te gaan
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.type === 'ga-naar' && typeof d.url === 'string' && d.url.indexOf('/intern') === 0 && d.url !== location.pathname + location.search + location.hash) location.href = d.url;
+    });
+  }
+  // Klik op een melding terwijl de app dicht was: dan start hij op de beginpagina. Het doel staat klaar in de cache.
+  if (window.caches) caches.open('ae-melding').then(function (c) {
+    return c.match('/intern/__melding-doel').then(function (r) {
+      if (!r) return;
+      return r.json().then(function (d) {
+        return c.delete('/intern/__melding-doel').then(function () {
+          if (d && typeof d.url === 'string' && d.url.indexOf('/intern') === 0 && Date.now() - d.op < 2 * 60 * 1000 && d.url !== location.pathname + location.search + location.hash) location.replace(d.url);
+        });
+      });
+    });
+  }).catch(function () {});
   document.getElementById('tb-menu').addEventListener('click', function (e) { e.stopPropagation(); document.body.classList.toggle('zij-open'); });
 
   // ---------- API ----------
@@ -83,6 +101,14 @@
     var n = lijst.filter(function (k) { return k.status === 'prospect'; }).length, t = document.getElementById('tel-leads');
     if (t && n) { t.hidden = false; t.textContent = n; }
   }).catch(function () {});
+  // Website: reviews die op jou wachten, of een rood uitroepteken bij een storing
+  function telWebsite() {
+    api('/intern/api/website/telling').then(function (r) {
+      var t = document.getElementById('tel-website'); if (!t) return;
+      t.hidden = !(r.review || r.storing); t.textContent = r.storing ? '!' : r.review; t.classList.toggle('rood', !!r.storing);
+    }).catch(function () {});
+  }
+  telWebsite();
 
   // ---------- Melding ----------
   var toast = document.createElement('div'); toast.className = 'toast'; toast.setAttribute('role', 'status'); document.body.appendChild(toast);
@@ -97,7 +123,7 @@
   var ACTIES = [
     { t: 'Vraag de agent', s: 'Agent', url: '/intern/agent.html' },
     { t: 'Vandaag', s: 'Pagina', url: '/intern/' },
-    { t: 'Activiteit: wie deed wat', s: 'Pagina', url: '/intern/activiteit.html' },
+    { t: 'Activiteit: wie deed wat', s: 'Pagina', url: '/intern/activiteit.html' }, { t: 'Website: aanpassingen, reviews en storingen', s: 'Pagina', url: '/intern/website.html' },
     { t: 'Kennismakingen: beschikbaarheid en afspraken', s: 'Pagina', url: '/intern/beschikbaarheid.html' },
     { t: 'Claude koppelen', s: 'Pagina', url: '/intern/claude.html' },
     { t: 'Contact vastleggen', s: 'Actie', doe: function () { openContact(); } },
@@ -243,5 +269,5 @@
   var js = document.createElement('script'); js.src = '/intern/agent.js?v=25'; js.defer = true;
   setTimeout(function () { document.body.appendChild(js); }, 0);
 
-  window.AE = { api: api, ik: function () { return ikBelofte; }, meld: meld, openContact: openContact, esc: esc, svg: svg, herlaadKlanten: function () { KLANTEN = null; return laadKlanten(); } };
+  window.AE = { api: api, telWebsite: telWebsite, ik: function () { return ikBelofte; }, meld: meld, openContact: openContact, esc: esc, svg: svg, herlaadKlanten: function () { KLANTEN = null; return laadKlanten(); } };
 })();

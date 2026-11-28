@@ -176,6 +176,8 @@ export async function verwerk(request, cookies, next, maakStore, env = () => und
   if (pad === "/intern/api/push" || pad.startsWith("/intern/api/push/")) return next();
   // Eigen planner (beschikbaarheid, afspraken, Google-koppeling): Node-functie netlify/functions/planner-intern.mjs, die de inlog ook controleert
   if (pad === "/intern/api/planner" || pad.startsWith("/intern/api/planner/")) return next();
+  // Website (wijzigingen, samenvattingen, reviews, storingen): Node-functie netlify/functions/website.mjs, die de inlog ook controleert
+  if (pad === "/intern/api/website" || pad.startsWith("/intern/api/website/")) return next();
 
   if (pad === "/intern/api/taken") {
     const store = maakStore();
@@ -224,7 +226,7 @@ export async function verwerk(request, cookies, next, maakStore, env = () => und
     return json(taken);
   }
 
-  if (pad.startsWith("/intern/api/agent") || pad.startsWith("/intern/api/werkstro") || pad === "/intern/api/kennis" || pad === "/intern/api/dagplan" || pad.startsWith("/intern/api/gesprek") || pad.startsWith("/intern/api/geheugen") || pad === "/intern/api/activiteit" || pad === "/intern/api/website" || pad === "/intern/api/claude-sleutel") {
+  if (pad.startsWith("/intern/api/agent") || pad.startsWith("/intern/api/werkstro") || pad === "/intern/api/kennis" || pad === "/intern/api/dagplan" || pad.startsWith("/intern/api/gesprek") || pad.startsWith("/intern/api/geheugen") || pad === "/intern/api/activiteit" || pad === "/intern/api/claude-sleutel") {
     // Het agentgesprek zelf draait in een gewone Netlify Function (netlify/functions/agent.mjs):
     // edge functions mogen maar 50 ms rekenen, te weinig voor een AI-gesprek met tools.
     if (pad === "/intern/api/agent" && request.method === "POST") return next();

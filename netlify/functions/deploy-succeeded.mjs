@@ -4,6 +4,7 @@
 // De sleutel is niet geheim; hij staat ook openbaar in /<sleutel>.txt in de root van de site.
 import { getStore } from "@netlify/blobs";
 import { log } from "../logboek.js";
+import { wijzig, STATUS, leegStatus } from "../website.js";
 
 const SITE = "https://avezaatenevers.nl";
 const SLEUTEL = "f42ea39f717d4a22b4a55ec378b1aa2e";
@@ -20,6 +21,8 @@ export default async (request) => {
   }
 
   const store = getStore({ name: "intern", consistency: "strong" });
+  // Voor de pagina Website: wanneer de site voor het laatst live is gezet
+  await wijzig(store, STATUS, leegStatus, (s) => { s.live = { op: new Date().toISOString(), commit: deploy.commit_ref || null }; }).catch((e) => console.error("Website-status:", e.message));
   const vorige = await store.get(BLOB); // null bij de eerste keer: dan alles melden
 
   const res = await fetch(`${SITE}/sitemap.xml`, { headers: { "Cache-Control": "no-cache" } });

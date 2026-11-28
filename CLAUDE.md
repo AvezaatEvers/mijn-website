@@ -16,7 +16,14 @@ Website van Avezaat & Evers (statische HTML, gehost op Netlify).
 - Na wijzigingen aan `assets/style.css` of `assets/*.js`: het versienummer (`?v=N`) in alle HTML-bestanden ophogen, anders tonen browsers de oude opmaak.
 - De site is sinds 27 oktober 2026 live en open. Alleen `/intern/`, `/voorstel(.html)` en `/handtekening(.html)` zijn afgeschermd (ook zonder .html, want Netlify serveert die adressen ook) via `netlify/edge-functions/intern.js`.
 
-- Het dashboard toont onder Activiteit een blok "Website": de commits van de afgelopen maand uit GitHub, met het label Live (op `main`) of Concept (op `concept`, nog niet op `main`). Code: `netlify/website-wijzigingen.js`, endpoint `/intern/api/website`, 3 minuten gecachet in Blobs (`website-wijzigingen`). Optioneel `GITHUB_TOKEN` in Netlify voor een hogere GitHub-limiet. Schrijf commitberichten daarom kort en begrijpelijk in het Nederlands: ze staan letterlijk in het dashboard.
+- Pushmeldingen: `url` in het bericht is de pagina die opent bij een klik. `intern/sw.js` bewaart dat doel ook in de cache `ae-melding`, en `intern/app.js` gaat er bij het starten alsnog heen (een webapp die dicht was, start op iPhone altijd op de beginpagina).
+
+## Website-pagina in het dashboard (/intern/website.html)
+
+- Aanpassingen: de commits van de afgelopen maand uit GitHub, met het label Live (op `main`) of Concept (op `concept`, nog niet op `main`). Klik = korte samenvatting in gewone taal, gemaakt door Gemini (`GEMINI_API_KEY`) en per commit bewaard in Blobs (`website-samenvatting/<sha>`); zonder Gemini alleen de onderdelen die veranderen. **Schrijf commitberichten kort en begrijpelijk in het Nederlands: ze staan letterlijk in het dashboard.**
+- Reviews: een aanpassing op review zetten voor de ander; die accepteert of stuurt een notitie ter verbetering. Pushmelding (soort `review`) met een link naar de aanpassing (`#w-<sha>`). Opslag: `website-reviews`.
+- Bereikbaarheid: `netlify/functions/website-check.mjs` haalt elke 10 minuten (alleen live) `/` en `/contact` op; een storing en het herstel komen als pushmelding (soort `storing`). Mislukte deploys (live en concept) legt `deploy-failed.mjs` vast. Opslag: `website-status`.
+- Code: `netlify/website.js` (logica) en `netlify/functions/website.mjs` (/intern/api/website/*). GitHub-lijst 3 minuten bewaard (`website-wijzigingen`); optioneel `GITHUB_TOKEN` voor een hogere limiet.
 
 ## Zoekmachines (IndexNow)
 

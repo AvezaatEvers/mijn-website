@@ -9,6 +9,8 @@ export const SOORTEN = {
   wacht: { naam: "Lead wacht te lang", uitleg: "Een nieuwe lead is na 2 uur nog niet opgepakt (geen contact vastgelegd)." },
   ochtend: { naam: "Dagstart", uitleg: "Elke werkdag om 8:30: even afstemmen wat jullie vandaag gaan doen." },
   agenda: { naam: "Agenda controleren", uitleg: "Elke maandag om 9:00: kloppen je vaste tijden en dichte dagen voor kennismakingen nog?" },
+  review: { naam: "Website-review", uitleg: "De ander zet een aanpassing aan de website voor je op review, of reageert op jouw review." },
+  storing: { naam: "Storing website", uitleg: "De website is niet bereikbaar (en weer bereikbaar), of publiceren is mislukt." },
 };
 export const MENSEN = ["koen", "daan"];
 

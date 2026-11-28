@@ -7,7 +7,6 @@ import { synchroniseer, dagplan, verwerkMissie, GIDS } from "./dagplan.js";
 import { TYPES, HANDMATIG } from "../klant-mails.js";
 import { KANALEN, ONDERWERPEN, SOORTEN, GEVOEL } from "../inzichten.js";
 import { log as logboekRegel, leesLogboek } from "../logboek.js";
-import { websiteWijzigingen } from "../website-wijzigingen.js";
 
 const WERK = "werkstromen";
 const NAMEN = { koen: "Koen", daan: "Daan" };
@@ -1062,10 +1061,6 @@ export async function agentApi(request, url, pad, wie, store, env, h) {
     const p = url.searchParams;
     const dagen = Math.min(90, Number(p.get("dagen")) || 14);
     return json({ items: activiteit(klanten, taken, runs, { wie: p.get("wie") || "alle", dagen, klant: p.get("klant") || null, max: 300, logboek: await leesLogboek(store, dagen) }) });
-  }
-  if (pad === "/intern/api/website") {
-    const dagen = Math.min(31, Number(url.searchParams.get("dagen")) || 7);
-    return json(await websiteWijzigingen(store, env, dagen));
   }
   if (pad === "/intern/api/claude-sleutel") return claudeSleutelApi(request, url, wie, store);
   if (pad === "/intern/api/werkstromen" || pad === "/intern/api/werkstroom") return werkstromenApi(request, url, pad, wie, store, h);

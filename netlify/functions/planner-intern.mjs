@@ -15,7 +15,7 @@ import { getStore } from "@netlify/blobs";
 import { createHmac } from "node:crypto";
 import { ingelogd, COOKIE } from "../intern-logica.js";
 import { log } from "../logboek.js";
-import { leesBeschikbaarheid, bewaarBeschikbaarheid, schoneBeschikbaarheid, leesAfspraken, vrijeTijden, annuleer, verzetDoorOns, planDoorOns, zetUitkomst, NAMEN, MENSEN, DUUR, MIN_UREN, vooruitDagen, feestdagen, lokaleDatum, plusDagen } from "./lib/planner.js";
+import { leesBeschikbaarheid, bewaarBeschikbaarheid, schoneBeschikbaarheid, leesAfspraken, vrijeTijden, annuleer, verzetDoorOns, planDoorOns, zetUitkomst, NAMEN, MENSEN, DUUR, minUrenVan, vooruitDagen, feestdagen, lokaleDatum, plusDagen } from "./lib/planner.js";
 import { naAfspraak, naUitkomst, klantVoor, beheerLink } from "./lib/planner-acties.js";
 import { googleIngesteld, leesGoogle, bewaarGoogle, googleAuthUrl, googleCode } from "./lib/google.js";
 import { ontdek, herontdek, versleutel, leesApple, bewaarApple, bezetVoor as appleBezet, bezetStatus, wisBezet } from "./lib/apple.js";
@@ -50,7 +50,7 @@ export default async (req) => {
     const vrij = vrijeTijden(b, lijst, new Date(), { bezet });
     return json({
       wie, beschikbaarheid: b,
-      regels: { duur: DUUR, vooruitWeken: vooruitDagen(b) / 7, minUren: MIN_UREN },
+      regels: { duur: DUUR, vooruitWeken: vooruitDagen(b) / 7, minUren: minUrenVan(b) },
       feestdagen: (() => { const v = lokaleDatum(), t = plusDagen(v, 180), j = +v.slice(0, 4); return [...feestdagen(j), ...feestdagen(j + 1)].filter((f) => f.datum >= v && f.datum <= t); })(),
       // Vrije momenten vanaf nu (zonder de 24-uursgrens voor klanten), als suggestie bij verzetten
       suggesties: vrijeTijden(b, lijst, new Date(), { bezet, minUren: 0 }).map((t) => ({ start: t.start, wie: t.wie })),
@@ -77,6 +77,7 @@ export default async (req) => {
     if (anders.length) await log(store, { wie, soort: "instelling", tekst: "Beschikbaarheid voor kennismakingen aangepast (" + anders.map((m) => NAMEN[m]).join(" en ") + ")" });
     if (oud.instellingen.feestdagen !== nieuw.instellingen.feestdagen) await log(store, { wie, soort: "instelling", tekst: nieuw.instellingen.feestdagen ? "Feestdagen gaan weer automatisch dicht voor kennismakingen" : "Feestdagen gaan niet meer automatisch dicht voor kennismakingen" });
     if (oud.instellingen.vooruitWeken !== nieuw.instellingen.vooruitWeken) await log(store, { wie, soort: "instelling", tekst: `Klanten kunnen nu ${nieuw.instellingen.vooruitWeken} ${nieuw.instellingen.vooruitWeken === 1 ? "week" : "weken"} vooruit een kennismaking boeken` });
+    if (oud.instellingen.minUren !== nieuw.instellingen.minUren) await log(store, { wie, soort: "instelling", tekst: `Klanten kunnen nu tot ${nieuw.instellingen.minUren} uur van tevoren een kennismaking boeken (was ${oud.instellingen.minUren} uur)` });
     return json({ ok: true, beschikbaarheid: nieuw });
   }
 

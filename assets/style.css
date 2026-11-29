@@ -1644,3 +1644,17 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .mm-bron { margin: 0; font-size: 12.5px; color: var(--muted); }
 .mm-bron a { color: inherit; text-decoration: underline; }
 @media (max-width: 700px) { .mm-quotes { grid-template-columns: 1fr; } .mm-quotes figure + figure { display: none; } }
+/* Grote beoordeling onder de foto van de app */
+.app-visual { display: flex; flex-direction: column; align-items: center; }
+.mm-groot { display: grid; justify-items: center; gap: 10px; margin-top: 30px; text-align: center; }
+.mm-sterren { position: relative; font-size: 34px; line-height: 1; letter-spacing: 4px; }
+.mm-sterren .leeg { color: #D9DEE8; }
+.mm-sterren .vol { position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap; color: #F5A623; }
+.mm-cijfers { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13.5px; line-height: 1.25; text-align: left; }
+.mm-cijfers strong { font-size: 30px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
+.mm-cijfers > div { display: flex; align-items: center; gap: 10px; }
+.mm-cijfers i { width: 1px; height: 30px; background: var(--line); margin: 0 6px; }
+@media (max-width: 700px) { .mm-cijfers { flex-direction: column; gap: 6px; } .mm-cijfers i { display: none; } .mm-cijfers strong { font-size: 26px; } .mm-sterren { font-size: 30px; } }
+.home-app .app-visual::after { display: none; }
+.home-app .app-phone { filter: drop-shadow(0 26px 22px rgba(17, 24, 39, .16)); }
+.home .mm-groot { align-self: center; }

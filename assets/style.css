@@ -1630,3 +1630,17 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 /* Bedankpagina: echte portretten van Koen en Daan */
 .bd-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .bd-duo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: var(--radius); display: block; }
+
+/* Homepage: beoordelingen van de MoneyMonk-app (duidelijk over de app, niet over ons) */
+.mm-reviews { display: grid; gap: 12px; margin-top: 4px; padding-top: 18px; border-top: 1px solid var(--line); }
+.mm-score { margin: 0; font-size: 15px; color: var(--text); }
+.mm-score strong { color: var(--ink); font-weight: 600; }
+.mm-score i { font-style: normal; color: var(--muted); margin: 0 4px; }
+.mm-ster { color: #F5A623; font-size: 17px; }
+.mm-quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mm-quotes figure { margin: 0; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.mm-quotes blockquote { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.mm-quotes figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.mm-bron { margin: 0; font-size: 12.5px; color: var(--muted); }
+.mm-bron a { color: inherit; text-decoration: underline; }
+@media (max-width: 700px) { .mm-quotes { grid-template-columns: 1fr; } .mm-quotes figure + figure { display: none; } }

@@ -20,7 +20,7 @@ export const PROCESSEN = [
       { t: "Lees de briefing", u: "Vandaag toont de leads, klanten met aandacht en deadlines. Begin bij 'Doe dit eerst'.", link: "/intern/" },
       { t: "Inbox en WhatsApp door", u: "Beantwoord vragen die binnen 5 minuten kunnen meteen. De rest wordt een taak met datum." },
       { t: "Leg nieuw klantcontact vast", u: "Elk gesprek, appje of mail van een klant: even vastleggen. Dat voedt de inzichten en de NPS-adviezen.", actie: "contact" },
-      { t: "Bel of app warme leads", u: "Een lead die te lang wacht, koelt af. Reageer binnen één werkdag.", link: "/intern/klanten.html?status=prospect" },
+      { t: "Bel of app warme leads", u: "Een lead die te lang wacht, koelt af. Reageer binnen 2 uur.", link: "/intern/klanten.html?status=prospect" },
       { t: "Plan je boekhoudblokken", u: "Kies welke klanten je vandaag verwerkt. Doe het werk in blokken, niet tussen de bedrijven door." },
     ] },
   { id: "dagafsluiting", groep: "ritme", titel: "Dagafsluiting", duur: "10 min", wanneer: "Elke werkdag, aan het eind",
@@ -28,7 +28,7 @@ export const PROCESSEN = [
     stappen: [
       { t: "Taken bijwerken", u: "Vink af wat klaar is en zet een datum op wat blijft liggen.", link: "/intern/" },
       { t: "Contact van vandaag compleet?", u: "Check of elk klantcontact van vandaag is vastgelegd, ook belletjes onderweg.", link: "/intern/inzichten.html" },
-      { t: "Openstaande klantvragen", u: "Niets langer dan één werkdag zonder antwoord. Geen antwoord klaar? Laat de klant weten wanneer wel." },
+      { t: "Openstaande klantvragen", u: "Niets langer dan 2 uur zonder antwoord. Geen antwoord klaar? Laat de klant weten wanneer wel." },
       { t: "Morgen klaarzetten", u: "Zet de belangrijkste taak voor morgen bovenaan." },
     ] },
   { id: "weekstart", groep: "ritme", titel: "Weekstart met Daan en Koen", duur: "30 min", wanneer: "Maandagochtend",
@@ -43,7 +43,7 @@ export const PROCESSEN = [
 
   // ---------- Sales ----------
   { id: "nieuwe-lead", groep: "sales", titel: "Nieuwe lead opvolgen", duur: "20 min", wanneer: "Zodra er een aanvraag binnenkomt", perKlant: true,
-    doel: "Binnen één werkdag persoonlijk contact en een kennismaking in de agenda.",
+    doel: "Binnen 2 uur persoonlijk contact en een kennismaking in de agenda.",
     stappen: [
       { t: "Lead claimen", u: "Zet jezelf als boekhouder bij de lead, zodat de ander weet dat jij hem oppakt.", link: "/intern/klanten.html?status=prospect" },
       { t: "Even googelen", u: "Website, KvK, LinkedIn: wat doet de ondernemer, hoe lang bestaat het bedrijf, welke branche?" },
@@ -151,7 +151,7 @@ export const PROCESSEN = [
     stappen: [
       { t: "Vastleggen", u: "Kanaal, onderwerp en soort. Was de vraag te voorkomen met betere uitleg?", actie: "contact" },
       { t: "Antwoord opzoeken", u: "Vraag de agent of zoek in de kennisbank. Twijfel je? Overleg met de ander.", vraag: "Zoek in de kennisbank een antwoord op de vraag van mijn klant." },
-      { t: "Binnen één werkdag antwoorden", u: "Kort en in je-vorm. Link naar een kennisbankartikel als dat er is." },
+      { t: "Binnen 2 uur antwoorden", u: "Kort en in je-vorm. Link naar een kennisbankartikel als dat er is." },
       { t: "Opgelost?", u: "Zet het contact op opgelost en noteer hoe de klant reageerde." },
     ] },
   { id: "klacht", groep: "aftersales", titel: "Klacht of lage NPS opvolgen", duur: "30 min", wanneer: "Bij een klacht of NPS van 6 of lager", perKlant: true,

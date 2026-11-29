@@ -143,5 +143,5 @@ export const KENNIS_BASIS = [
     tekst: "Op de 3e van de maand na het kwartaal gaat automatisch de kwartaalmail. Wie rond de 8e nog niet op 'Stukken binnen' staat op het kwartaalbord, krijgt een tweede herinnering. Na de 10e geldt de spoedtoeslag. Wij dienen in vóór de deadline aan het einde van de maand en de klant betaalt zelf de btw." },
   { id: "aez-toon", groep: "Avezaat & Evers", titel: "Onze toon richting klanten",
     tags: "toon schrijfstijl mail whatsapp communicatie",
-    tekst: "We schrijven persoonlijk, kort en duidelijk, in je-vorm. Geen vakjargon zonder uitleg, geen het woord 'dingen'. We zijn bereikbaar via WhatsApp en telefoon op 085 060 4363 en via info@avezaatenevers.nl. Reageer binnen één werkdag, bij een klacht of lage NPS binnen 48 uur met een belletje." },
+    tekst: "We schrijven persoonlijk, kort en duidelijk, in je-vorm. Geen vakjargon zonder uitleg, geen het woord 'dingen'. We zijn bereikbaar via WhatsApp en telefoon op 085 060 4363 en via info@avezaatenevers.nl. Reageer binnen 2 uur, bij een klacht of lage NPS binnen 48 uur met een belletje." },
 ];

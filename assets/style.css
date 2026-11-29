@@ -1708,3 +1708,61 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 @media (max-width: 700px) { .hb-score > span:last-of-type i:last-of-type { display: inline-block; } }
 /* Ruimte binnen de band zodat de schaduw onder de tegels niet wordt afgesneden (gaf een streepje) */
 .mm-band { padding: 6px 0 22px; margin-bottom: -22px; }
+
+/* Starterspagina */
+.st-hero .stack { gap: 18px; }
+.st-pill { background: var(--white); border: 1px solid var(--tint-border); }
+.st-hero h1 { font-size: clamp(36px, 4.6vw, 56px); }
+.st-accent { color: var(--accent); }
+.st-media { position: relative; padding: 26px 0 30px 34px; }
+.st-media::before { content: ''; position: absolute; right: -18px; top: 0; width: 72%; height: 82%; border-radius: 28px; background: linear-gradient(160deg, #DCE5FA 0%, #EEF2F8 100%); }
+.st-foto { position: relative; width: 100%; max-width: 470px; margin-left: auto; aspect-ratio: 4 / 4.4; object-fit: cover; object-position: 50% 30%; border-radius: 22px; box-shadow: 0 30px 60px -30px rgba(17, 24, 39, .45); }
+.st-melding { top: 0; left: auto; right: 22px; transform: none; box-shadow: 0 14px 30px -12px rgba(17, 24, 39, .3); }
+.st-deadline { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--white); border-radius: 14px; color: var(--ink); text-decoration: none; box-shadow: 0 18px 40px -16px rgba(17, 24, 39, .35); border: 1px solid var(--line); }
+.st-deadline:hover { color: var(--ink); border-color: var(--accent); }
+.st-deadline > svg { flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 10px; background: var(--tint); color: var(--accent); }
+.st-deadline small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.st-deadline b { font-size: 16px; }
+.st-deadline em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--tint); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.st-deadline em:empty { display: none; }
+
+.st-tijdlijn { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; position: relative; }
+.st-tijdlijn::before { content: ''; position: absolute; left: 24px; right: 24px; top: 23px; height: 2px; background: var(--tint-border); }
+.st-tijdlijn li { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.st-nr { width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--white); font-weight: 700; font-size: 18px; display: grid; place-items: center; box-shadow: 0 0 0 6px var(--tint); margin-bottom: 10px; }
+.st-tijdlijn em { font-style: normal; font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+.st-tijdlijn h3 { font-size: 20px; }
+.st-tijdlijn p { color: var(--text); font-size: 15.5px; line-height: 1.55; }
+
+.st-quote { aspect-ratio: auto; flex: none; max-width: 420px; gap: 10px; }
+.st-quote blockquote { font-size: 16px; font-weight: 500; }
+.st-quote figcaption { display: block; font-size: 12.5px; }
+.st-quote figcaption a { color: inherit; }
+
+.st-tips { gap: 14px; background: var(--tint); border-color: var(--tint-border); }
+.st-tips-kop { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; color: var(--ink); }
+.st-tips-kop svg { flex: none; width: 38px; height: 38px; padding: 8px; border-radius: 10px; background: var(--white); color: var(--accent); }
+.st-tips ul { margin: 0; padding-left: 20px; color: var(--text); display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+.st-tips-link { font-weight: 600; }
+
+@media (max-width: 900px) {
+  .st-tijdlijn { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .st-tijdlijn::before { display: none; }
+  .st-tijdlijn li:not(:last-child)::before { content: ''; position: absolute; left: 23px; top: 48px; bottom: 0; width: 2px; background: var(--tint-border); }
+  .st-tijdlijn li { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 18px; row-gap: 4px; padding-bottom: 26px; }
+  .st-tijdlijn li:last-child { padding-bottom: 0; }
+  .st-nr { grid-row: span 3; margin: 0; }
+  .st-tijdlijn em, .st-tijdlijn h3, .st-tijdlijn p { grid-column: 2; }
+  .st-media { max-width: 520px; width: 100%; margin: 0 auto; }
+}
+@media (max-width: 700px) {
+  .st-hero h1 { font-size: clamp(32px, 8.6vw, 40px); }
+  .st-media { padding: 22px 0 0 0; }
+  .st-media::before { right: -8px; width: 80%; }
+  .st-foto { max-width: none; aspect-ratio: 1 / 1; object-position: 50% 62%; border-radius: 16px; }
+  .st-melding { right: 12px; }
+  .st-deadline { position: relative; margin: -18px 12px 0; padding: 12px 14px; }
+  .st-deadline em { margin-left: auto; }
+  .st-tijdlijn h3 { font-size: 18px; }
+  .st-tijdlijn p { font-size: 15px; }
+}

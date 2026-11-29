@@ -563,6 +563,7 @@ sup a { text-decoration: none; font-weight: 600; padding: 0 2px; }
   .trust strong { font-weight: 600; }
 }
 @media (min-width: 1000px) { .trust li > span { white-space: nowrap; } }
+@media (min-width: 761px) { .trust ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 56px; } }
 
 /* Zo werkt het: scrollverhaal op desktop (kop blijft staan, stappen lichten op) */
 .werk-btn { display: none; }

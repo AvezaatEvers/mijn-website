@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#26458F">
-<link rel="stylesheet" href="/assets/style.css?v=144">
+<link rel="stylesheet" href="/assets/style.css?v=145">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","@id":"https://avezaatenevers.nl/#website","name":"Avezaat & Evers","alternateName":"Avezaat en Evers","url":"https://avezaatenevers.nl/","inLanguage":"nl-NL","publisher":{"@id":"https://avezaatenevers.nl/#organisatie"}}
 </script>
@@ -273,7 +273,7 @@
       <img class="app-phone" src="/assets/img/moneymonk-app.webp" alt="Het dashboard van de MoneyMonk-app met omzet, btw en bankkoppeling" width="640" height="1134" loading="lazy">
       <div class="mm-groot" aria-label="De MoneyMonk-app: 4,6 van de 5 sterren in de App Store, 795 beoordelingen, meer dan 50.000 downloads">
         <div class="mm-sterren" aria-hidden="true"><span class="leeg">★★★★★</span><span class="vol" style="width:92%">★★★★★</span></div>
-        <div class="mm-cijfers"><div><strong>4,6</strong><span>795 beoordelingen<br>in de App Store</span></div><i aria-hidden="true"></i><div><strong>50.000+</strong><span>downloads</span></div></div>
+        <div class="mm-cijfers"><div><strong>4,6</strong><span>795 beoordelingen<br>in de App Store</span></div><i aria-hidden="true"></i><div><strong>50.000+</strong><span>downloads<br>van de app</span></div></div>
       </div>
       <div class="mm-badge mm-erkend">
         <img src="/assets/img/moneymonk-erkend-adviseur.png" alt="Erkend Adviseur MoneyMonk" width="801" height="240">
@@ -290,11 +290,18 @@
         <li class="desk-only"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#26458F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span><strong>Facturen maken als je wilt.</strong> Netjes in je eigen stijl.</span></li>
       </ul>
       <div class="mm-reviews">
-        <div class="mm-quotes">
-          <figure><blockquote>“Overzichtelijk, uren en ritten goed te registreren, bankkoppeling werkt goed.”</blockquote><figcaption>Dansliefhebber</figcaption></figure>
-          <figure><blockquote>“BTW, een eitje. Ik zou niet anders meer willen en kunnen.”</blockquote><figcaption>Inge uit Amsterdam</figcaption></figure>
+        <div class="mm-slider" aria-roledescription="carrousel" aria-label="Reviews van MoneyMonk">
+          <div class="mm-baan" id="mm-baan">
+            <figure class="mm-kaart"><blockquote lang="en">“The app is intuitive, easy to use and it handles everything you need for your business.”</blockquote><div class="mm-k-ster" aria-label="5 van 5 sterren">★★★★★</div><figcaption><strong>Raluca Poiana</strong> · februari 2026 · via Trustpilot</figcaption></figure>
+            <figure class="mm-kaart"><blockquote lang="en">“Really easy to use the tool to keep my business finance in order.”</blockquote><div class="mm-k-ster" aria-label="5 van 5 sterren">★★★★★</div><figcaption><strong>Maybe Gil</strong> · mei 2025 · via Trustpilot</figcaption></figure>
+            <figure class="mm-kaart"><blockquote lang="en">“Great tool for a ZZP'er. Functionality wise MoneyMonk is awesome.”</blockquote><div class="mm-k-ster" aria-label="5 van 5 sterren">★★★★★</div><figcaption><strong>Germano</strong> · november 2024 · via Trustpilot</figcaption></figure>
+            <figure class="mm-kaart"><blockquote lang="en">“I was impressed how it can do VAT return calculations in a breeze.”</blockquote><div class="mm-k-ster" aria-label="5 van 5 sterren">★★★★★</div><figcaption><strong>Alain Jove</strong> · mei 2022 · via Capterra</figcaption></figure>
+            <figure class="mm-kaart"><blockquote lang="en">“Very easy, intuitive, integrated Accounting solution.”</blockquote><div class="mm-k-ster" aria-label="5 van 5 sterren">★★★★★</div><figcaption><strong>David Quenet</strong> · augustus 2025 · via Trustpilot</figcaption></figure>
+            <figure class="mm-kaart"><blockquote lang="en">“As a new business owner, I am extremely happy with MoneyMonk's services!”</blockquote><div class="mm-k-ster" aria-label="5 van 5 sterren">★★★★★</div><figcaption><strong>Evi Communications</strong> · februari 2025 · via Trustpilot</figcaption></figure>
+          </div>
+          <div class="mm-punten" id="mm-punten" aria-hidden="true"></div>
         </div>
-        <p class="mm-bron">Beoordelingen van de MoneyMonk-app in de <a href="https://apps.apple.com/nl/app/moneymonk-online-boekhouden/id1069868581" target="_blank" rel="noopener">App Store</a>, november 2026.</p>
+        <p class="mm-bron">5-sterrenreviews van MoneyMonk op <a href="https://au.trustpilot.com/review/www.moneymonk.nl" target="_blank" rel="noopener">Trustpilot</a> (4,8 uit ruim 1.000 reviews) en <a href="https://www.capterra.nl/software/193434/moneymonk" target="_blank" rel="noopener">Capterra</a>. Score van de app in de <a href="https://apps.apple.com/nl/app/moneymonk-online-boekhouden/id1069868581" target="_blank" rel="noopener">App Store</a>, november 2026.</p>
       </div>
     </div>
   </div>
@@ -476,6 +483,23 @@
     if (Math.abs(dx) > 40) { e.preventDefault(); toon(nr + (dx < 0 ? 1 : -1), true); }
   });
   toon(0, false);
+})();
+</script>
+<script>
+(function () {
+  var baan = document.getElementById('mm-baan'), punten = document.getElementById('mm-punten');
+  if (!baan) return;
+  var kaarten = baan.children, n = kaarten.length, i = 0, timer = null;
+  var stil = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (var k = 0; k < n; k++) punten.appendChild(document.createElement('i'));
+  function zet(x) { for (var k = 0; k < n; k++) punten.children[k].classList.toggle('aan', k === x); }
+  function naar(x) { i = (x + n) % n; baan.scrollTo({ left: kaarten[i].offsetLeft - baan.offsetLeft, behavior: stil ? 'auto' : 'smooth' }); zet(i); }
+  function start() { if (stil) return; stop(); timer = setInterval(function () { naar(i + 1); }, 5000); }
+  function stop() { if (timer) clearInterval(timer); timer = null; }
+  baan.addEventListener('scroll', function () { var x = Math.round(baan.scrollLeft / (kaarten[0].offsetWidth + 12)); if (x !== i && x < n) { i = x; zet(i); } }, { passive: true });
+  ['mouseenter', 'touchstart', 'focusin'].forEach(function (e) { baan.addEventListener(e, stop, { passive: true }); });
+  ['mouseleave', 'touchend', 'focusout'].forEach(function (e) { baan.addEventListener(e, start, { passive: true }); });
+  zet(0); start();
 })();
 </script>
 <script src="/assets/main.js?v=126" defer></script>

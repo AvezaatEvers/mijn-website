@@ -1638,6 +1638,17 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .mm-score i { font-style: normal; color: var(--muted); margin: 0 4px; }
 .mm-ster { color: #F5A623; font-size: 17px; }
 .mm-quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mm-slider { display: grid; gap: 10px; }
+.mm-baan { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.mm-baan::-webkit-scrollbar { display: none; }
+.mm-kaart { flex: 0 0 100%; scroll-snap-align: start; margin: 0; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; }
+.mm-kaart blockquote { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink); }
+.mm-k-ster { color: #F5A623; font-size: 18px; letter-spacing: 3px; line-height: 1; }
+.mm-kaart figcaption { font-size: 13px; color: var(--muted); }
+.mm-kaart figcaption strong { color: var(--ink); font-weight: 600; }
+.mm-punten { display: flex; gap: 6px; justify-content: center; }
+.mm-punten i { width: 7px; height: 7px; border-radius: 50%; background: #D9DEE8; transition: background .2s, width .2s; }
+.mm-punten i.aan { background: #26458F; width: 18px; border-radius: 4px; }
 .mm-quotes figure { margin: 0; background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .mm-quotes blockquote { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
 .mm-quotes figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
@@ -1650,7 +1661,7 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .mm-sterren { position: relative; font-size: 34px; line-height: 1; letter-spacing: 4px; }
 .mm-sterren .leeg { color: #D9DEE8; }
 .mm-sterren .vol { position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap; color: #F5A623; }
-.mm-cijfers { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13.5px; line-height: 1.25; text-align: left; }
+.mm-cijfers { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 13.5px; line-height: 1.25; text-align: left; }
 .mm-cijfers strong { font-size: 30px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
 .mm-cijfers > div { display: flex; align-items: center; gap: 10px; }
 .mm-cijfers i { width: 1px; height: 30px; background: var(--line); margin: 0 6px; }

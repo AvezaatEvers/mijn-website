@@ -1706,3 +1706,5 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 @media (max-width: 700px) { .hb-score { margin-top: 12px; font-size: 13px; } .hb-score .mm-sterren { font-size: 18px; } .hb-score > span:last-child i:last-of-type { display: none; } .hb-score > span:last-child { line-height: 1.5; } }
 .hb-score small { flex-basis: 100%; font-size: 12.5px; color: var(--muted); margin-top: -2px; }
 @media (max-width: 700px) { .hb-score > span:last-of-type i:last-of-type { display: inline-block; } }
+/* Ruimte binnen de band zodat de schaduw onder de tegels niet wordt afgesneden (gaf een streepje) */
+.mm-band { padding: 6px 0 22px; margin-bottom: -22px; }

@@ -475,6 +475,24 @@
   toon(0, false);
 })();
 </script>
+<script>
+/* Reviewband: schuift eindeloos door. De review die links verdwijnt, gaat achteraan weer mee. */
+(function () {
+  var l = document.querySelector('.mm-loop'); if (!l) return;
+  l.style.animation = 'none';
+  var x = 0, vorige = null, snelheid = 0.028; // pixels per milliseconde
+  function stap(t) {
+    if (vorige !== null) {
+      x -= Math.min(t - vorige, 100) * snelheid;
+      var eerste = l.firstElementChild, breedte = eerste.getBoundingClientRect().width + (parseFloat(getComputedStyle(l).columnGap) || 16);
+      if (-x >= breedte) { l.appendChild(eerste); x += breedte; }
+      l.style.transform = 'translateX(' + x + 'px)';
+    }
+    vorige = t; requestAnimationFrame(stap);
+  }
+  requestAnimationFrame(stap);
+})();
+</script>
 <script src="/assets/main.js?v=126" defer></script>
 <script src="/assets/analytics.js?v=127" defer></script>
 </body>

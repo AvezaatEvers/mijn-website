@@ -1716,7 +1716,7 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .st-accent { color: var(--accent); }
 .st-media { position: relative; padding: 26px 0 30px 34px; }
 .st-media::before { content: ''; position: absolute; right: -18px; top: 0; width: 72%; height: 82%; border-radius: 28px; background: linear-gradient(160deg, #DCE5FA 0%, #EEF2F8 100%); }
-.st-foto { position: relative; width: 100%; max-width: 470px; margin-left: auto; aspect-ratio: 4 / 4.4; object-fit: cover; object-position: 50% 30%; border-radius: 22px; box-shadow: 0 30px 60px -30px rgba(17, 24, 39, .45); }
+.st-foto { position: relative; width: 100%; max-width: 470px; margin-left: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: 58% 40%; border-radius: 22px; box-shadow: 0 30px 60px -30px rgba(17, 24, 39, .45); }
 .st-melding { top: 0; left: auto; right: 22px; transform: none; box-shadow: 0 14px 30px -12px rgba(17, 24, 39, .3); }
 .st-deadline { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--white); border-radius: 14px; color: var(--ink); text-decoration: none; box-shadow: 0 18px 40px -16px rgba(17, 24, 39, .35); border: 1px solid var(--line); }
 .st-deadline:hover { color: var(--ink); border-color: var(--accent); }
@@ -1759,7 +1759,7 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
   .st-hero h1 { font-size: clamp(32px, 8.6vw, 40px); }
   .st-media { padding: 22px 0 0 0; }
   .st-media::before { right: -8px; width: 80%; }
-  .st-foto { max-width: none; aspect-ratio: 1 / 1; object-position: 50% 62%; border-radius: 16px; }
+  .st-foto { max-width: none; aspect-ratio: 1 / 1; object-position: 58% 40%; border-radius: 16px; }
   .st-melding { right: 12px; }
   .st-deadline { position: relative; margin: -18px 12px 0; padding: 12px 14px; }
   .st-deadline em { margin-left: auto; }

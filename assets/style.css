@@ -1684,3 +1684,13 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 @media (prefers-reduced-motion: reduce) { .mm-loop { animation: none; } .mm-band { overflow-x: auto; } }
 .home-app .app-grid > * { min-width: 0; }
 .mm-band { max-width: 100%; }
+/* Reviewband: meer lucht onder de opsomming, op mobiel onder de app, en ook bij 'minder beweging' gewoon doorlopen (rustiger) */
+.home-app .mm-band { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .mm-loop { animation: mm-loop 90s linear infinite; } .mm-band { overflow: hidden; } }
+@media (max-width: 700px) {
+  .home .home-app .app-grid > .stack { display: contents; }
+  .home .home-app .app-grid > .stack > * { margin: 0; }
+  .home .home-app .mm-na { order: 3; }
+  .home .home-app .app-grid { row-gap: 18px; }
+  .home .home-app .mm-band { margin-top: 0; }
+}

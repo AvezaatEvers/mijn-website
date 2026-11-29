@@ -1697,3 +1697,12 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 /* Reviewtegels zonder naam: kleiner, meer lucht onder de opsomming op desktop */
 .mm-tegel { flex-basis: 196px; padding: 20px; }
 @media (min-width: 701px) { .home-app .mm-band { margin-top: 30px; } }
+/* Hero: score van de MoneyMonk-app onder de foto */
+.home .hero-media { display: flex; flex-direction: column; }
+.hb-score { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; margin: 18px 0 0; font-size: 14.5px; color: var(--muted); text-align: center; }
+.hb-score .mm-sterren { font-size: 22px; letter-spacing: 2px; }
+.hb-score strong { color: var(--ink); font-weight: 700; }
+.hb-score i { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #C5CBD6; vertical-align: middle; margin: 0 6px; }
+@media (max-width: 700px) { .hb-score { margin-top: 12px; font-size: 13px; } .hb-score .mm-sterren { font-size: 18px; } .hb-score > span:last-child i:last-of-type { display: none; } .hb-score > span:last-child { line-height: 1.5; } }
+.hb-score small { flex-basis: 100%; font-size: 12.5px; color: var(--muted); margin-top: -2px; }
+@media (max-width: 700px) { .hb-score > span:last-of-type i:last-of-type { display: inline-block; } }

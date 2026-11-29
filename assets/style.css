@@ -1694,3 +1694,6 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
   .home .home-app .app-grid { row-gap: 18px; }
   .home .home-app .mm-band { margin-top: 0; }
 }
+/* Reviewtegels zonder naam: kleiner, meer lucht onder de opsomming op desktop */
+.mm-tegel { flex-basis: 196px; padding: 20px; }
+@media (min-width: 701px) { .home-app .mm-band { margin-top: 30px; } }

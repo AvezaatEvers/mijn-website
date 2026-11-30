@@ -47,11 +47,11 @@
   <div class="container pc-wrap">
     <div class="pc-kop">
       <h1>Wat kost jouw boekhouding?</h1>
-      <p class="lead">5 korte vragen. Je ziet je prijs meteen.</p>
+      <p class="lead">4 korte vragen. Je ziet je prijs meteen.</p>
     </div>
     <div class="pc-kaart" id="pc">
       <div class="pc-voortgang" aria-hidden="true"><span id="pc-balk"></span></div>
-      <div class="pc-nav"><button type="button" class="pc-terug" id="pc-terug" hidden>← Terug</button><span id="pc-teller">Vraag 1 van 5</span></div>
+      <div class="pc-nav"><button type="button" class="pc-terug" id="pc-terug" hidden>← Terug</button><span id="pc-teller">Vraag 1 van 4</span></div>
       <fieldset class="pc-stap" data-stap="1" data-key="situatie">
         <legend>Wat is je situatie?</legend>
         
@@ -77,17 +77,7 @@
           <button type="button" class="pc-opt" data-v="Anders"><strong>Iets anders</strong></button>
         </div>
       </fieldset>
-      <fieldset class="pc-stap" data-stap="3" data-key="transacties" hidden>
-        <legend>Hoeveel bij- en afschrijvingen heb je per maand?</legend>
-        <p class="pc-hint">Elke betaling op je zakelijke rekening telt als één.</p>
-        <div class="pc-opts">
-          <button type="button" class="pc-opt" data-v="<50"><strong>Minder dan 50</strong><small>De meeste zzp’ers</small></button>
-          <button type="button" class="pc-opt" data-v="50-150"><strong>50 tot 150</strong></button>
-          <button type="button" class="pc-opt" data-v=">150"><strong>Meer dan 150</strong><small>Bijvoorbeeld door een webshop of losse pinbetalingen</small></button>
-          <button type="button" class="pc-opt" data-v="?"><strong>Weet ik niet</strong></button>
-        </div>
-      </fieldset>
-      <fieldset class="pc-stap" data-stap="4" data-key="eu" hidden>
+      <fieldset class="pc-stap" data-stap="3" data-key="eu" hidden>
         <legend>Heb je klanten in andere EU-landen?</legend>
         <p class="pc-hint">Dan is vaak een ICP-aangifte nodig.</p>
         <div class="pc-opts pc-rij">
@@ -96,7 +86,7 @@
           <button type="button" class="pc-opt" data-v="?"><strong>Weet ik niet</strong></button>
         </div>
       </fieldset>
-      <fieldset class="pc-stap" data-stap="5" data-key="partner" hidden>
+      <fieldset class="pc-stap" data-stap="4" data-key="partner" hidden>
         <legend>Zullen we ook de aangifte van je fiscaal partner doen?</legend>
         <p class="pc-hint">Vaak slim, omdat je posten kunt verdelen.</p>
         <div class="pc-opts pc-rij">
@@ -118,7 +108,7 @@
           <p>Je vaste boekhouder neemt binnen 2 uur vrijblijvend contact met je op.</p>
           <input type="hidden" name="form-name" value="prijscheck">
           <p class="hidden"><label>Niet invullen: <input name="bot-field"></label></p>
-          <input type="hidden" name="situatie"><input type="hidden" name="branche"><input type="hidden" name="transacties"><input type="hidden" name="eu"><input type="hidden" name="partner"><input type="hidden" name="prijs">
+          <input type="hidden" name="situatie"><input type="hidden" name="branche"><input type="hidden" name="eu"><input type="hidden" name="partner"><input type="hidden" name="prijs">
           <label>Naam<input type="text" name="naam" autocomplete="name" required></label>
           <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
           <label><span>Telefoon <span class="pc-opt-label">(optioneel)</span></span><input type="tel" name="telefoon" autocomplete="tel"></label>
@@ -216,20 +206,19 @@
     meet('Prijscheck stap', { stap: k < n ? k + 1 : 'uitkomst' });
   }
   function bereken() {
-    var pm = 80, regels = [['Vast pakket, alles inbegrepen', '€80 p/m'], ['Uren- en rittenregistratie in de app', 'inbegrepen']], opMaat = false;
-    if (ant.transacties === '>150') { opMaat = true; regels.splice(1, 0, ['Structureel meer dan 150 transacties', '+€15 per 50 extra']); }
+    var pm = 80, regels = [['Vast pakket, alles inbegrepen', '€80 p/m'], ['Uren- en rittenregistratie in de app', 'inbegrepen']];
     if (ant.eu === 'ja') { pm += 15; regels.push(['ICP-aangifte (klanten in de EU)', '€15 p/m']); }
     if (ant.eu === '?') regels.push(['Klanten in de EU? Dat zoeken we samen uit', 'eventueel €15 p/m']);
     if (ant.partner === 'ja') regels.push(['Aangifte fiscaal partner', '€150 per jaar']);
     if (ant.situatie === 'boekhouder') regels.push(['Overstappen, wij regelen de overdracht', '€149 eenmalig']);
     if (ant.situatie === 'achter') regels.push(['Achterstand inhalen, met vooraf een prijsafspraak', '€60 per uur']);
-    if (ant.transacties === '?') regels.push(['Aantal transacties checken we samen', 'tot 150 inbegrepen']);
-    document.getElementById('pc-bedrag').textContent = (opMaat ? 'vanaf ' : '') + eur(pm);
-    document.getElementById('pc-incl').textContent = opMaat ? 'Plus €15 per 50 transacties boven de 150. Je precieze aantal bekijken we samen.' : eur(pm * 1.21) + ' incl. btw, maandelijks opzegbaar';
+    if (ant.branche === 'Webshop') regels.push(['Grote webshop met heel veel losse betalingen?', 'evt. op maat']);
+    document.getElementById('pc-bedrag').textContent = eur(pm);
+    document.getElementById('pc-incl').textContent = eur(pm * 1.21) + ' incl. btw, maandelijks opzegbaar';
     document.getElementById('pc-regels').innerHTML = regels.map(function (r) { return '<li><span>' + r[0] + '</span><strong>' + r[1] + '</strong></li>'; }).join('') +
       (ant.situatie === 'boekhouder' ? '<li class="pc-tip">Overstappen per 1 januari? Dan is het gratis bij aanmelding t/m 15 december.</li>' : '');
     Object.keys(ant).forEach(function (k) { var v = uit.querySelector('input[name="' + k + '"]'); if (v) v.value = ant[k]; });
-    uit.querySelector('input[name="prijs"]').value = (opMaat ? 'vanaf ' : '') + eur(pm) + ' p/m' + (opMaat ? ' (+€15 per 50 transacties boven de 150)' : '');
+    uit.querySelector('input[name="prijs"]').value = eur(pm) + ' p/m';
   }
   kaart.addEventListener('click', function (e) {
     var b = e.target.closest('.pc-opt'); if (!b) return;

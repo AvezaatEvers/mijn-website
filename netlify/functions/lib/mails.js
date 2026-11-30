@@ -138,13 +138,13 @@ const JNW = { ja: 'Ja', nee: 'Nee', '?': 'Weet ik niet', geen: 'Geen fiscaal par
 
 function prijsRegels(d) {
   const r = [['Vast pakket, alles inbegrepen', '€80 p/m']];
+  if (d.transacties === '>150') r.push(['Structureel meer dan 150 transacties', '+€15 per 50 extra']);
   r.push(['Btw- en IB-aangifte, app en software', 'inbegrepen']);
   if (d.eu === 'ja') r.push(['ICP-aangifte (klanten in de EU)', '€15 p/m']);
   if (d.eu === '?') r.push(['Klanten in de EU? Zoeken we samen uit', 'evt. €15 p/m']);
   if (d.partner === 'ja') r.push(['Aangifte fiscaal partner', '€150 per jaar']);
   if (d.situatie === 'boekhouder') r.push(['Overstappen, wij regelen de overdracht', '€149 eenmalig']);
   if (d.situatie === 'achter') r.push(['Achterstand inhalen, prijs vooraf afgesproken', '€60 per uur']);
-  if (d.branche === 'Webshop') r.push(['Grote webshop met heel veel losse betalingen?', 'evt. op maat']);
   return r;
 }
 
@@ -175,7 +175,7 @@ const mails = {
   // 2. Uitkomst prijscheck (naar bezoeker)
   prijscheck(d, base = '') {
     const regels = prijsRegels(d);
-    const bedrag = esc(d.prijs || '€80 p/m');
+    const bedrag = esc(d.prijs || (d.transacties === '>150' ? 'vanaf €80 p/m' : '€80 p/m'));
     const inhoud = kop('Dit kost je boekhouding bij ons') +
       p(hoi(d.naam)) +
       p('Je deed net onze prijscheck. Hieronder staat de uitkomst, zodat je hem rustig terug kunt lezen.') +
@@ -265,7 +265,7 @@ ${tabel(regels)}`) +
       tussenkop('Altijd inbegrepen') +
       vinkjes([
         `Eén vaste boekhouder: ${sterk(wieKort)}, die jouw bedrijf kent`,
-        'Je complete boekhouding, onbeperkt aantal banktransacties',
+        'Je complete boekhouding, tot 150 banktransacties per maand',
         '4 btw-aangiftes per jaar, vooraf met je besproken',
         'Je aangifte inkomstenbelasting en je jaarcijfers',
         'MoneyMonk: software en app om je bonnetjes aan te leveren',

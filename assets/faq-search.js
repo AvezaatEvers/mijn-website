@@ -155,7 +155,7 @@
     { re: /(aan|ergens) ?vast|vast ?zit|zit .*vast|opzeg|stoppen|looptijd/, id: 'opzeggen', b: 6 },
     { re: /(hoeveel|wat) kost|^kosten$|^prijs|per maand/, id: 'wat-kost-het', b: 6 },
     { re: /kilometer|ritten|uren ?registratie|uren bijhouden/, id: 'uren-ritten', b: 6 },
-    { re: /webshop|veel transacties|maximum|meer dan 1[05]0|extra kosten|staffel/, id: 'meer-dan-150', b: 4 },
+    { re: /webshop|veel transacties|meer dan 1[05]0|extra kosten|staffel/, id: 'meer-dan-150', b: 4 },
     { re: /drukke maand|gemiddeld|structureel|elke maand tellen|seizoen/, id: 'structureel', b: 4 },
     { re: /te laat|deadline (gemist|vergeten)|niet op tijd/, id: 'te-laat', b: 5 },
     { re: /partner|vriendin|vriend |echtgeno|man |vrouw/, id: 'ib-partner', b: 4 },

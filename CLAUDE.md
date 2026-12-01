@@ -53,3 +53,13 @@ Website van Avezaat & Evers (statische HTML, gehost op Netlify).
 
 - Projectbeheer staat in Linear (team AVE). Klantwerk blijft in het interne dashboard, niet in Linear.
 - Hoort een wijziging bij een issue, zet het nummer in de commit, bijvoorbeeld `Fixes AVE-26`. GitHub koppelt de commit dan aan het issue.
+
+## Kennisbank uit het dashboard (zonder deploy)
+
+- Koen en Daan schrijven en publiceren artikelen op /intern/kennisbank.html (menu: Maken › Kennisbank). Publiceren kost geen Netlify-credits: er is geen deploy nodig.
+- Opslag in Blobs (store `intern`): `kennisbank/lijst` (korte lijst), `kennisbank/artikel/<id>` (concept, met de gepubliceerde versie in `.live`) en `kennisbank/foto/<id>-800|1600` (webp, in de browser verkleind).
+- Gedeelde logica (opmaak van blokken, SEO-controle, JSON-LD, kaart voor het overzicht) staat in `assets/kennisbank-kern.js`; de editor laadt hetzelfde bestand. Paginasjabloon: `assets/sjablonen/kennisbank-artikel.html` (header en footer gelijk houden met de andere pagina's; versienummers ophogen zoals overal).
+- Openbaar: `netlify/functions/kennisbank.mjs` (`/kennisbank/<slug>` met `preferStatic`, dus vaste artikelen gaan voor, en `/media/kennisbank/*`). Oude webadressen sturen met een 301 door. Pagina's staan 60 seconden in het CDN.
+- `netlify/edge-functions/kennisbank-lijst.js` zet gepubliceerde artikelen bovenaan het kennisbankoverzicht en in `sitemap.xml`. Bij publiceren meldt het dashboard het artikel bij Bing (IndexNow), alleen vanaf het live domein.
+- Dashboard-API: `netlify/kennisbank-intern.js` via `netlify/functions/kennisbank-intern.mjs` (/intern/api/kennisbank/*).
+- De vaste artikelen in `kennisbank/*.html` blijven gewoon in de code staan; ze zijn in de editor te kiezen bij "Lees ook", maar niet te bewerken. Let op: artikelen uit het dashboard zitten (nog) niet in de kennis van de agent (`kennis-site.js`).

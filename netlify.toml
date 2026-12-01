@@ -28,3 +28,9 @@
   [headers.values]
     Cache-Control = "no-cache"
     Service-Worker-Allowed = "/intern/"
+
+# Sjabloon voor kennisbankartikelen uit het dashboard: niet in Google
+[[headers]]
+  for = "/assets/sjablonen/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

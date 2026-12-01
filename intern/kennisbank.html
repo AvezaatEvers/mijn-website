@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/intern/app.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/app/intern-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="A&amp;E">
+<meta name="theme-color" content="#F6F6F8">
+<title>Kennisbank | Avezaat &amp; Evers intern</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=157">
+<link rel="stylesheet" href="/intern/klanten.css?v=7">
+<link rel="stylesheet" href="/intern/app.css?v=8">
+<style>
+  .hk { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .hk h1 { font-size: clamp(28px, 3.6vw, 40px); margin: 0; letter-spacing: -.03em; }
+  .hk p { margin: 4px 0 0; color: var(--muted); max-width: 640px; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: #E8E8ED; margin-bottom: 12px; }
+  .seg button { font: inherit; font-size: 14px; font-weight: 500; padding: 7px 14px; border: 0; border-radius: 9px; background: none; color: var(--ink); cursor: pointer; }
+  .seg button.is-aan { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); font-weight: 600; }
+  .lbl { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+  .lbl.live { background: #E6F4EA; color: #1E7B34; } .lbl.concept { background: #EEF2F8; color: var(--accent); } .lbl.wijz { background: #FFF4E5; color: #9A5B00; } .lbl.noindex { background: #F3F4F6; color: #4B5563; }
+  .art-rij { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 8px; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
+  .art-rij:last-child { border-bottom: 0; }
+  .art-rij strong { display: block; color: var(--ink); font-size: 15.5px; }
+  .art-rij small { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .art-rij .lbls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  @media (hover: hover) { .art-rij:hover strong { color: var(--accent); } }
+  .vaste { margin-top: 18px; font-size: 13.5px; color: var(--muted); }
+  .vaste summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  .vaste ul { margin: 8px 0 0; padding-left: 18px; }
+
+  /* Editor */
+  .ed-balk { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 0; margin: -12px 0 14px; background: var(--bg, #F6F6F8); border-bottom: 1px solid var(--line); }
+  .ed-balk .terug { font-weight: 600; text-decoration: none; color: var(--muted); font-size: 14px; }
+  .ed-balk .terug:hover { color: var(--accent); }
+  .ed-balk .status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-right: auto; }
+  .ed-balk .knoppen { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ed { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+  .doek { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 34px 40px 40px; min-width: 0; }
+  .doek textarea, .doek input[type=text], .zijk textarea, .zijk input[type=text], .zijk select { font: inherit; width: 100%; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ink); resize: none; padding: 6px 8px; }
+  .doek textarea:hover, .doek input[type=text]:hover { background: #F8F9FB; }
+  .doek textarea:focus, .doek input[type=text]:focus { outline: none; background: #F8F9FB; border-color: #D6DEEE; }
+  /* Het doek lijkt op de echte pagina: geen grijze velden, Poppins zoals op de site */
+  body.app .doek textarea, body.app .doek input[type=text] { background: transparent !important; font-family: 'Poppins', var(--sys); }
+  body.app .doek textarea:hover, body.app .doek input[type=text]:hover { background: #F8F9FB !important; }
+  body.app .doek textarea:focus, body.app .doek input[type=text]:focus { background: #F8F9FB !important; box-shadow: 0 0 0 2px #D6DEEE !important; }
+  body.app .doek .vak textarea, body.app .doek .vak input[type=text] { background: transparent !important; }
+  body.app .doek .rijtje input[type=text], body.app .doek .rijtje select { background: #fff !important; border: 1px solid var(--line); font-family: var(--sys); }
+  body.app .doek .t-html textarea { font-family: ui-monospace, Menlo, monospace; background: #F8F9FB !important; }
+  body.app .doek .t-tabel textarea { font-family: ui-monospace, Menlo, monospace; }
+  body.app .doek .held input[type=text] { background: rgba(255, 255, 255, .95) !important; }
+  .doek .ed-titel { font-weight: 700; }
+  .doek .blok.t-kop textarea { font-weight: 700; }
+  .doek .blok.t-faq .vraag, .doek .vak textarea[style*="font-weight"] { font-weight: 600; }
+  .ed-cat { font-size: 13px !important; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent) !important; width: 260px !important; }
+  .ed-titel { font-size: clamp(28px, 3.4vw, 40px) !important; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
+  .ed-intro { font-size: 19px !important; color: var(--text) !important; line-height: 1.55; }
+  .held { margin: 10px 0 24px; border: 2px dashed #D6DEEE; border-radius: 14px; min-height: 120px; display: grid; place-items: center; text-align: center; color: var(--muted); font-size: 14px; cursor: pointer; position: relative; overflow: hidden; }
+  .held.heeft { border-style: solid; border-color: var(--line); cursor: default; }
+  .held img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .held .held-acties { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+  .held input[type=text] { position: absolute; left: 10px; right: 10px; bottom: 10px; width: auto !important; background: rgba(255, 255, 255, .95) !important; border: 1px solid var(--line) !important; font-size: 13.5px; }
+  .blokken { display: flex; flex-direction: column; gap: 4px; }
+  .blok { position: relative; border: 1px solid transparent; border-radius: 12px; padding: 6px 8px 8px; transition: border-color .15s; }
+  .blok:hover, .blok:focus-within { border-color: #E3E8F2; }
+  .blok-kop { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #9AA3B2; margin-bottom: 2px; min-height: 26px; }
+  .blok-kop .acties { margin-left: auto; display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+  .blok:hover .blok-kop .acties, .blok:focus-within .blok-kop .acties { opacity: 1; }
+  .ik { font: inherit; font-size: 13px; width: 28px; height: 26px; display: inline-grid; place-items: center; border: 0; border-radius: 7px; background: none; color: #6B7280; cursor: pointer; text-transform: none; letter-spacing: 0; }
+  .ik:hover { background: #EEF2F8; color: var(--accent); }
+  .ik.tekst { width: auto; padding: 0 8px; font-weight: 600; }
+  .ik.rood:hover { background: #FEECEC; color: #C92A2A; }
+  .blok .opmaak { display: flex; gap: 2px; margin-left: 8px; }
+  .blok textarea { line-height: 1.6; font-size: 17px; color: var(--text); }
+  .blok.t-kop textarea { font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; }
+  .blok.t-kop.h3 textarea { font-size: 19px; }
+  .blok.t-tip .vak, .blok.t-letop .vak { background: var(--tint); border-radius: 12px; padding: 8px; }
+  .blok.t-letop .vak { background: #FFF7ED; }
+  .blok.t-cta .vak { background: var(--tint); border: 1px solid var(--tint-border); border-radius: 14px; padding: 10px; }
+  .blok.t-citaat .vak { border-left: 3px solid var(--accent); padding-left: 10px; }
+  .blok.t-citaat textarea.hoofd { font-size: 20px; color: var(--ink); }
+  .blok.t-faq .vak { border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
+  .blok.t-faq .vraag { font-weight: 600; color: var(--ink); }
+  .blok.t-html textarea { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: #F8F9FB; }
+  .blok.t-inhoud .vak { background: #F8F9FB; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; color: var(--muted); }
+  .blok.t-tabel .uitleg, .blok .uitleg { font-size: 12.5px; color: var(--muted); margin: 2px 8px 0; }
+  .blok .rijtje { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 8px 0; font-size: 13px; color: var(--muted); }
+  .blok .rijtje select, .blok .rijtje input[type=text] { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; width: auto; }
+  .blok .rijtje input[type=text] { flex: 1; min-width: 160px; }
+  .blok .fotovak { border: 2px dashed #D6DEEE; border-radius: 12px; padding: 22px; text-align: center; color: var(--muted); font-size: 14px; cursor: pointer; }
+  .blok .fotovak img { max-width: 100%; border-radius: 10px; display: block; margin: 0 auto; }
+  .blok .fotovak.heeft { border: 0; padding: 0; cursor: default; }
+  .tussen { display: flex; justify-content: center; height: 14px; position: relative; }
+  .tussen button { position: absolute; top: -6px; font: inherit; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; opacity: 0; transition: opacity .15s; }
+  .tussen:hover button, .tussen button:focus { opacity: 1; }
+  .toevoegen { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; padding: 14px; border: 1px dashed #D6DEEE; border-radius: 14px; }
+  .toevoegen span { width: 100%; font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+  .menu-blok { position: absolute; z-index: 30; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgba(17, 24, 39, .16); padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 340px; }
+  .soort { font: inherit; font-size: 13.5px; display: flex; gap: 8px; align-items: center; text-align: left; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: var(--ink); cursor: pointer; }
+  .soort:hover { background: #EEF2F8; }
+  .toevoegen .soort { border: 1px solid var(--line); background: #fff; padding: 6px 10px; }
+  .soort i { font-style: normal; width: 22px; text-align: center; color: var(--accent); font-weight: 700; }
+  .zijk { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow: auto; padding-bottom: 20px; }
+  .zk { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .zk h3 { font-size: 14px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+  .zk label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  .zk label:first-of-type { margin-top: 0; }
+  .zijk textarea, .zijk input[type=text], .zijk select { border: 1px solid var(--line); background: #fff; font-size: 14px; padding: 8px 10px; }
+  .zijk textarea:focus, .zijk input[type=text]:focus, .zijk select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .teller { font-size: 11.5px; color: var(--muted); font-weight: 500; float: right; }
+  .teller.rood { color: #C92A2A; } .teller.groen { color: #1E7B34; }
+  .slug { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .slug span { font-size: 12.5px; color: var(--muted); padding: 0 0 0 10px; white-space: nowrap; }
+  .slug input { border: 0 !important; padding-left: 2px !important; }
+  .google { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-family: arial, sans-serif; }
+  .google .g-url { font-size: 12px; color: #4D5156; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .google .g-titel { font-size: 18px; color: #1A0DAB; line-height: 1.3; margin: 3px 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+  .google .g-tekst { font-size: 13px; color: #4D5156; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .score { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .score b { font-size: 22px; letter-spacing: -.02em; }
+  .score .balk { flex: 1; height: 8px; border-radius: 99px; background: #EEF0F4; overflow: hidden; }
+  .score .balk i { display: block; height: 100%; border-radius: 99px; }
+  .checks { list-style: none; margin: 0; padding: 0; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+  .checks li { display: flex; gap: 8px; line-height: 1.4; }
+  .checks li::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; }
+  .checks .goed::before { background: #22C55E; } .checks .let::before { background: #F59E0B; } .checks .fout::before { background: #E5484D; } .checks .tip::before { background: #93A4C3; }
+  .checks .goed { color: var(--muted); }
+  .wie { display: flex; gap: 8px; }
+  .wie label { display: flex !important; gap: 6px; align-items: center; margin: 0 !important; font-size: 14px !important; color: var(--ink) !important; font-weight: 500 !important; border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
+  .wie img { width: 22px; height: 22px; border-radius: 50%; }
+  .schak { display: flex !important; gap: 8px; align-items: flex-start; font-weight: 500 !important; color: var(--text) !important; font-size: 13.5px !important; cursor: pointer; }
+  .schak input { margin-top: 3px; }
+  .conflict { background: #FFF4E5; border: 1px solid #FFD8A8; color: #7A4A00; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .vb { position: fixed; inset: 0; z-index: 90; background: rgba(17, 24, 39, .55); display: none; flex-direction: column; align-items: center; padding: 16px; }
+  .vb.open { display: flex; }
+  .vb-balk { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .vb-balk .seg { margin: 0; }
+  .vb iframe { flex: 1; width: 100%; max-width: 1280px; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); transition: max-width .2s; }
+  .vb.mobiel iframe { max-width: 390px; }
+  .hulp { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .hulp code { background: #F1F3F7; padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+  @media (max-width: 1100px) { .ed { grid-template-columns: minmax(0, 1fr); } .zijk { position: static; max-height: none; } }
+  @media (max-width: 640px) { .doek { padding: 20px 14px; border-radius: 14px; } .blok-kop .acties { opacity: 1; } .menu-blok { width: 300px; } }
+</style>
+</head>
+<body>
+<main class="db" id="app"><p class="kl-leeg">Laden…</p></main>
+<div class="vb" id="vb">
+  <div class="vb-balk"><div class="seg" id="vb-maat"><button type="button" data-m="computer" class="is-aan">Computer</button><button type="button" data-m="mobiel">Telefoon</button></div><button type="button" class="db-knop is-licht" id="vb-dicht">Sluiten</button></div>
+  <iframe id="vb-frame" title="Voorbeeld van het artikel"></iframe>
+</div>
+<script src="/intern/app.js?v=16"></script>
+<script type="module">
+import { seoCheck, paginaTitel, maakSlug, kaal, nieuwId, BLOKKEN, leestijd, woorden } from '/assets/kennisbank-kern.js?v=1';
+
+const AE = window.AE, esc = AE.esc;
+const app = document.getElementById('app');
+const NAAM = { koen: 'Koen', daan: 'Daan' };
+const SOORTEN = {
+  alinea: ['¶', 'Tekst'], kop: ['H', 'Tussenkop'], lijst: ['•', 'Lijst'], foto: ['▣', 'Foto'], tip: ['i', 'Tip'], letop: ['!', 'Let op'],
+  cta: ['→', 'Kennismaking'], tabel: ['▦', 'Tabel'], citaat: ['“', 'Citaat'], faq: ['?', 'Vraag en antwoord'], knop: ['⌁', 'Knop'], inhoud: ['☰', 'Inhoudsopgave'], html: ['</>', 'Eigen HTML'],
+};
+let data = null, filter = 'alle', art = null, basis = null, opslaanT = null, bezig = false, nogEens = false, conflict = null;
+
+function wanneer(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), v = new Date(); v.setHours(0, 0, 0, 0);
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  const n = Math.round((v - x) / 864e5);
+  const t = d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+  return (n === 0 ? 'vandaag' : n === 1 ? 'gisteren' : d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })) + ' ' + t;
+}
+const json = (url, method, body) => AE.api(url, { method, body: body ? JSON.stringify(body) : undefined });
+
+// ---------- Lijst ----------
+async function toonLijst() {
+  art = null; document.title = 'Kennisbank | Avezaat & Evers intern';
+  data = await json('/intern/api/kennisbank');
+  const items = data.items.filter((x) => filter === 'alle' || (filter === 'live' ? x.status === 'gepubliceerd' : x.status === 'concept' || x.wijzigingen));
+  const dyn = new Set(data.items.map((x) => '/kennisbank/' + x.slug));
+  const vast = data.alle.filter((x) => !dyn.has(x.href));
+  app.innerHTML = `
+    <div class="hk"><div><h1>Kennisbank</h1><p>Schrijf en publiceer artikelen direct op de site, zonder deploy. Ze verschijnen meteen in het kennisbankoverzicht, de sitemap en bij Bing.</p></div>
+      <div><button class="db-knop" id="nieuw" type="button">+ Nieuw artikel</button></div></div>
+    <div class="seg" id="filter">${[['alle', 'Alles'], ['live', 'Op de site'], ['concept', 'Concepten']].map(([k, t]) => `<button type="button" data-f="${k}" class="${filter === k ? 'is-aan' : ''}">${t}</button>`).join('')}</div>
+    <div class="db-kaart" style="padding:6px 14px">${items.length ? items.map(rij).join('') : '<p class="kl-leeg">Nog geen artikelen. Begin met “Nieuw artikel”.</p>'}</div>
+    <details class="vaste"><summary>${vast.length} vaste artikelen staan in de code</summary><p>Die zijn niet hier te bewerken, maar je kunt ze wel kiezen bij “Lees ook”.</p><ul>${vast.map((x) => `<li><a href="${esc(x.href)}" target="_blank" rel="noopener">${esc(x.titel)}</a></li>`).join('')}</ul></details>`;
+  document.getElementById('filter').onclick = (e) => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; toonLijst(); } };
+  document.getElementById('nieuw').onclick = async () => {
+    const titel = prompt('Titel van het nieuwe artikel?');
+    if (titel === null) return;
+    const a = await json('/intern/api/kennisbank/artikel', 'POST', { titel });
+    location.hash = 'a-' + a.id;
+  };
+}
+function rij(x) {
+  const lbl = x.status === 'gepubliceerd' ? '<span class="lbl live">Op de site</span>' : '<span class="lbl concept">Concept</span>';
+  return `<a class="art-rij" href="#a-${x.id}"><div><strong>${esc(x.status === 'gepubliceerd' ? x.titel : x.conceptTitel)}</strong><small>${x.categorie ? esc(x.categorie) + ' · ' : ''}/kennisbank/${esc(x.slug)} · aangepast ${esc(wanneer(x.gewijzigd))}${x.door ? ' door ' + NAAM[x.door] : ''}</small></div>
+    <div class="lbls">${lbl}${x.wijzigingen ? '<span class="lbl wijz">Wijzigingen niet gepubliceerd</span>' : ''}${x.noindex ? '<span class="lbl noindex">Niet in Google</span>' : ''}</div></a>`;
+}
+
+// ---------- Editor ----------
+async function openArtikel(id) {
+  app.innerHTML = '<p class="kl-leeg">Laden…</p>';
+  if (!data) data = await json('/intern/api/kennisbank');
+  art = await json('/intern/api/kennisbank/artikel?id=' + encodeURIComponent(id));
+  basis = art.gewijzigd; conflict = null;
+  tekenEditor();
+}
+
+function veld(pad, waarde, attrs = '') { return `<textarea rows="1" data-v="${pad}" ${attrs}>${esc(waarde || '')}</textarea>`; }
+function invoer(pad, waarde, attrs = '') { return `<input type="text" data-v="${pad}" value="${esc(waarde || '')}" ${attrs}>`; }
+const OPMAAK = '<span class="opmaak"><button type="button" class="ik tekst" data-opmaak="b" title="Vet (Ctrl+B)">B</button><button type="button" class="ik tekst" data-opmaak="i" title="Cursief (Ctrl+I)"><em>i</em></button><button type="button" class="ik tekst" data-opmaak="a" title="Link (Ctrl+K)">Link</button></span>';
+
+function blokHtml(b, i) {
+  const s = SOORTEN[b.type] || ['', b.type];
+  const p = 'blokken.' + i + '.';
+  let kop = s[1], extra = '', body = '';
+  switch (b.type) {
+    case 'alinea': extra = OPMAAK; body = veld(p + 'tekst', b.tekst, 'placeholder="Schrijf hier… Een witregel begint een nieuwe alinea."'); break;
+    case 'kop': kop = b.niveau === 3 ? 'Kleine kop (H3)' : 'Tussenkop (H2)'; extra = `<button type="button" class="ik tekst" data-niveau="${i}">${b.niveau === 3 ? 'Maak H2' : 'Maak H3'}</button>`; body = veld(p + 'tekst', b.tekst, 'placeholder="Tussenkop"'); break;
+    case 'lijst': extra = OPMAAK; body = veld(p + 'items', b.items, 'placeholder="Eén punt per regel"') + `<div class="rijtje">Stijl <select data-v="${p}stijl"><option value="punten">• Punten</option><option value="nummers" ${b.stijl === 'nummers' ? 'selected' : ''}>1. Nummers</option><option value="check" ${b.stijl === 'check' ? 'selected' : ''}>✓ Vinkjes</option></select></div>`; break;
+    case 'foto': body = `<div class="fotovak ${b.foto ? 'heeft' : ''}" data-foto="${i}">${b.foto ? `<img src="/media/kennisbank/${b.foto.id}-800.webp" alt="">` : 'Klik om een foto te kiezen (wordt automatisch verkleind)'}</div>
+      <div class="rijtje">Omschrijving ${invoer(p + 'alt', b.alt, 'placeholder="Wat staat er op de foto? (voor Google en schermlezers)"')}</div><div class="rijtje">Bijschrift ${invoer(p + 'bijschrift', b.bijschrift, 'placeholder="Optioneel"')}</div>${b.foto ? `<div class="rijtje"><button type="button" class="ik tekst" data-foto="${i}">Andere foto</button></div>` : ''}`; break;
+    case 'tip': case 'letop': extra = OPMAAK; body = `<div class="vak">${veld(p + 'titel', b.titel, 'placeholder="' + (b.type === 'tip' ? 'Tip:' : 'Let op:') + ' (vet begin, optioneel)" style="font-weight:600"')}${veld(p + 'tekst', b.tekst, 'placeholder="Tekst"')}</div>`; break;
+    case 'cta': body = `<div class="vak">${veld(p + 'titel', b.titel, 'placeholder="Liever je administratie uit handen?" style="font-weight:700;font-size:18px"')}${veld(p + 'tekst', b.tekst, 'placeholder="Wij doen je boekhouding en aangiftes voor €80 per maand, met een vaste boekhouder."')}<div class="uitleg">Met knop “Plan een gratis kennismaking” en de geld-terug-garantie. Laat leeg voor de standaardtekst.</div></div>`; break;
+    case 'tabel': body = veld(p + 'rijen', b.rijen, 'placeholder="Jaar | Bedrag | Opmerking&#10;2026 | € 1.200 | …" style="font-family:ui-monospace,Menlo,monospace;font-size:14px"') + `<div class="uitleg">Eén rij per regel, kolommen scheiden met <b>|</b>.</div><div class="rijtje"><label class="schak"><input type="checkbox" data-c="${p}kopRij" ${b.kopRij !== false ? 'checked' : ''}> Eerste rij is de kop</label></div><div class="rijtje">Bron of toelichting ${invoer(p + 'bijschrift', b.bijschrift, 'placeholder="Optioneel"')}</div>`; break;
+    case 'citaat': body = `<div class="vak">${veld(p + 'tekst', b.tekst, 'class="hoofd" placeholder="Citaat"')}${invoer(p + 'bron', b.bron, 'placeholder="Van wie? (optioneel)"')}</div>`; break;
+    case 'faq': extra = OPMAAK; body = `<div class="vak">${veld(p + 'vraag', b.vraag, 'class="vraag" placeholder="Vraag"')}${veld(p + 'antwoord', b.antwoord, 'placeholder="Antwoord"')}</div><div class="uitleg">Komt als uitklapvraag op de pagina en als FAQ-gegevens voor Google.</div>`; break;
+    case 'knop': body = `<div class="rijtje">Tekst ${invoer(p + 'tekst', b.tekst, 'placeholder="Bereken je prijs"')}</div><div class="rijtje">Link ${invoer(p + 'url', b.url, 'placeholder="/prijscheck"')}</div><div class="rijtje">Stijl <select data-v="${p}stijl"><option value="vol">Blauw</option><option value="rand" ${b.stijl === 'rand' ? 'selected' : ''}>Omrand</option></select></div>`; break;
+    case 'inhoud': body = `<div class="vak">${invoer(p + 'titel', b.titel, 'placeholder="In dit artikel" style="font-weight:600"')}<div>${(art.blokken || []).filter((x) => x.type === 'kop' && x.niveau !== 3 && x.tekst).map((x) => '· ' + esc(kaal(x.tekst))).join('<br>') || 'Wordt automatisch gevuld met de tussenkoppen (H2).'}</div></div>`; break;
+    case 'html': body = veld(p + 'html', b.html, 'placeholder="<div>…</div>"') + '<div class="uitleg">Voor iets wat er nog niet in zit, zoals een rekentool of een video. Wordt zo op de pagina gezet.</div>'; break;
+  }
+  return `<div class="blok t-${b.type}${b.type === 'kop' && b.niveau === 3 ? ' h3' : ''}" data-i="${i}">
+    <div class="blok-kop"><span>${esc(kop)}</span>${extra}<span class="acties">
+      <button type="button" class="ik" data-act="op" title="Omhoog">↑</button><button type="button" class="ik" data-act="neer" title="Omlaag">↓</button>
+      <button type="button" class="ik" data-act="kopie" title="Dupliceren">⧉</button><button type="button" class="ik rood" data-act="weg" title="Verwijderen">✕</button></span></div>
+    ${body}</div>`;
+}
+
+function opties(lijst, gekozen, leeg) { return `<option value="">${leeg}</option>` + lijst.map((x) => `<option value="${esc(x.href)}" ${x.href === gekozen ? 'selected' : ''}>${esc(x.titel)}</option>`).join(''); }
+
+function tekenEditor() {
+  const a = art;
+  document.title = (a.titel || 'Artikel') + ' | Kennisbank';
+  const alle = data.alle.filter((x) => x.href !== '/kennisbank/' + a.slug);
+  app.innerHTML = `
+  <div class="ed-balk">
+    <a class="terug" href="#">← Alle artikelen</a>
+    <div class="status" id="status"></div>
+    <div class="knoppen"><button type="button" class="db-knop is-rand" id="voorbeeld">Voorbeeld</button>${a.live ? `<a class="db-knop is-rand" href="/kennisbank/${esc(a.live.slug)}" target="_blank" rel="noopener">Bekijk op de site</a>` : ''}<button type="button" class="db-knop" id="publiceer">${a.live ? 'Wijzigingen publiceren' : 'Publiceren'}</button></div>
+  </div>
+  <div id="conflict"></div>
+  <div class="ed">
+    <div class="doek">
+      ${invoer('categorie', a.categorie, 'class="ed-cat" placeholder="CATEGORIE" list="cats"')}<datalist id="cats">${data.categorieen.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
+      ${veld('titel', a.titel, 'class="ed-titel" placeholder="Titel van het artikel (H1)"')}
+      ${veld('intro', a.intro, 'class="ed-intro" placeholder="Inleiding: in twee of drie zinnen waar het artikel over gaat. Komt groot onder de titel."')}
+      <div class="held ${a.foto ? 'heeft' : ''}" id="held">${a.foto ? `<img src="/media/kennisbank/${a.foto.id}-1600.webp" alt=""><div class="held-acties"><button type="button" class="db-knop is-licht is-klein" data-held="nieuw">Andere foto</button><button type="button" class="db-knop is-licht is-klein" data-held="weg">Weg</button></div>${invoer('fotoAlt', a.fotoAlt, 'placeholder="Omschrijving van de foto (alt-tekst)"')}` : '<div>Uitgelichte foto (optioneel)<br><small>Bovenaan het artikel en bij delen op sociale media. Liefst liggend.</small></div>'}</div>
+      <div class="blokken" id="blokken">${a.blokken.map((b, i) => (i ? `<div class="tussen"><button type="button" data-tussen="${i}">+ blok</button></div>` : '') + blokHtml(b, i)).join('')}</div>
+      <div class="toevoegen"><span>Blok toevoegen</span>${Object.entries(SOORTEN).map(([k, [ic, t]]) => `<button type="button" class="soort" data-nieuw="${k}"><i>${ic}</i>${t}</button>`).join('')}</div>
+      <p class="hulp">Opmaak in tekst: <code>**vet**</code>, <code>*cursief*</code>, <code>[linktekst](/tarieven)</code>. Interne links beginnen met <code>/</code>.</p>
+    </div>
+    <aside class="zijk">
+      <div class="zk"><h3>SEO-score <span class="teller" id="leestijd"></span></h3><div class="score" id="score"></div><ul class="checks" id="checks"></ul></div>
+      <div class="zk"><h3>Google</h3>
+        <label>Zoekwoord <span class="teller">waarop wil je gevonden worden?</span></label>${invoer('focus', a.focus, 'placeholder="bijv. zelfstandigenaftrek"')}
+        <label>Paginatitel <span class="teller" id="t-seo"></span></label>${invoer('seoTitel', a.seoTitel, 'placeholder="Leeg = titel van het artikel"')}
+        <label>Metabeschrijving <span class="teller" id="t-meta"></span></label>${veld('metaBeschrijving', a.metaBeschrijving, 'rows="3" placeholder="Wat lees je in dit artikel? 120 tot 155 tekens."')}
+        <label>Webadres</label><div class="slug"><span>/kennisbank/</span>${invoer('slug', a.slug)}</div>
+        ${a.live && a.live.slug !== a.slug ? '<p class="hulp">Het oude adres stuurt na publiceren automatisch door.</p>' : ''}
+        <div class="google" id="google"></div>
+      </div>
+      <div class="zk"><h3>Kennisbankoverzicht</h3>
+        <label>Samenvatting op de kaart <span class="teller" id="t-sam"></span></label>${veld('samenvatting', a.samenvatting, 'rows="3" placeholder="Eén of twee zinnen"')}
+        <label>Korte naam in het kruimelpad</label>${invoer('kruimel', a.kruimel, 'placeholder="Leeg = titel"')}
+      </div>
+      <div class="zk"><h3>Geschreven door</h3><div class="wie">${['koen', 'daan'].map((w) => `<label><input type="checkbox" data-auteur="${w}" ${(a.auteurs || []).includes(w) ? 'checked' : ''}><img src="/assets/img/${w}-160.webp?v=4" alt="">${NAAM[w]}</label>`).join('')}</div></div>
+      <div class="zk"><h3>Lees ook</h3><p class="hulp" style="margin:0 0 8px">Leeg = automatisch, eerst uit dezelfde categorie.</p>${[0, 1, 2].map((n) => `<select data-lees="${n}" style="margin-bottom:6px">${opties(alle, (a.leesOok || [])[n], 'Automatisch')}</select>`).join('')}</div>
+      <div class="zk"><h3>Afsluiter onderaan</h3>
+        <label>Kop</label>${invoer('voetTitel', a.voetTitel, 'placeholder="Je administratie uit handen?"')}
+        <label>Tekst</label>${veld('voetTekst', a.voetTekst, 'rows="2" placeholder="Een vaste boekhouder voor €80 per maand. Wij doen je boekhouding, btw en inkomstenbelasting."')}
+      </div>
+      <div class="zk"><h3>Delen op sociale media</h3><label>Titel bij delen</label>${invoer('ogTitel', a.ogTitel, 'placeholder="Leeg = paginatitel"')}</div>
+      <div class="zk"><h3>Zichtbaarheid</h3>
+        <label class="schak"><input type="checkbox" data-c="noindex" ${a.noindex ? 'checked' : ''}> Niet tonen in Google (wel op de site)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${a.live ? '<button type="button" class="db-knop is-licht is-klein" id="offline">Van de site halen</button>' : ''}<button type="button" class="db-knop is-rood is-klein" id="verwijder">Verwijderen</button></div>
+      </div>
+    </aside>
+  </div>`;
+  app.querySelectorAll('textarea').forEach(groei);
+  ververs();
+  status();
+}
+
+function groei(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+function zet(pad, waarde) {
+  const d = pad.split('.'); let o = art;
+  for (let i = 0; i < d.length - 1; i++) o = o[d[i]];
+  o[d[d.length - 1]] = waarde;
+}
+function wijzig() { status('wijzig'); clearTimeout(opslaanT); opslaanT = setTimeout(opslaan, 1200); ververs(); }
+
+async function opslaan(forceer) {
+  if (!art) return;
+  if (bezig) { nogEens = true; return; }
+  bezig = true; status('bezig');
+  try {
+    const r = await json('/intern/api/kennisbank/artikel', 'PUT', { artikel: art, basis, forceer: !!forceer });
+    basis = r.gewijzigd; art.gewijzigd = r.gewijzigd; art.door = data.wie; conflict = null;
+    document.getElementById('conflict').innerHTML = '';
+    status('klaar');
+  } catch (e) {
+    if (/intussen/.test(e.message)) {
+      conflict = e.message;
+      document.getElementById('conflict').innerHTML = `<div class="conflict">${esc(e.message)} <button type="button" class="db-knop is-licht is-klein" id="herlaad">Hun versie laden</button><button type="button" class="db-knop is-klein" id="forceer">Mijn versie bewaren</button></div>`;
+      document.getElementById('herlaad').onclick = () => openArtikel(art.id);
+      document.getElementById('forceer').onclick = () => opslaan(true);
+      status('fout');
+    } else { status('fout', e.message); }
+  } finally {
+    bezig = false;
+    if (nogEens) { nogEens = false; opslaan(); }
+  }
+}
+
+function status(s, fout) {
+  const el = document.getElementById('status'); if (!el) return;
+  const a = art;
+  const lbl = !a.live ? '<span class="lbl concept">Concept</span>' : heeftWijzigingen() ? '<span class="lbl wijz">Wijzigingen niet gepubliceerd</span>' : '<span class="lbl live">Op de site</span>';
+  const t = s === 'wijzig' ? 'Niet opgeslagen…' : s === 'bezig' ? 'Opslaan…' : s === 'fout' ? '<span style="color:#C92A2A">Niet opgeslagen' + (fout ? ': ' + esc(fout) : '') + '</span>' : 'Opgeslagen ' + esc(wanneer(a.gewijzigd)) + (a.door ? ' door ' + NAAM[a.door] : '');
+  el.innerHTML = lbl + '<span>' + t + '</span>';
+  const p = document.getElementById('publiceer');
+  if (p) p.disabled = !!a.live && !heeftWijzigingen();
+}
+const LIVE = ['slug', 'titel', 'kruimel', 'intro', 'seoTitel', 'ogTitel', 'metaBeschrijving', 'focus', 'samenvatting', 'categorie', 'foto', 'fotoAlt', 'auteurs', 'blokken', 'leesOok', 'voetTitel', 'voetTekst', 'noindex'];
+const norm = (o) => JSON.stringify(LIVE.map((k) => (o[k] === undefined || o[k] === '' ? null : o[k])));
+function heeftWijzigingen() { return !!art.live && norm(art) !== norm(art.live); }
+
+function ververs() {
+  const a = art;
+  const checks = seoCheck(a);
+  const telt = checks.filter((c) => c.niveau !== 'tip');
+  const goed = telt.filter((c) => c.niveau === 'goed').length;
+  const pct = telt.length ? Math.round((goed / telt.length) * 100) : 0;
+  const kleur = pct >= 80 ? '#22C55E' : pct >= 55 ? '#F59E0B' : '#E5484D';
+  document.getElementById('score').innerHTML = `<b style="color:${kleur}">${pct}</b><div class="balk"><i style="width:${pct}%;background:${kleur}"></i></div>`;
+  const volg = { fout: 0, let: 1, tip: 2, goed: 3 };
+  document.getElementById('checks').innerHTML = checks.slice().sort((x, y) => volg[x.niveau] - volg[y.niveau]).map((c) => `<li class="${c.niveau}">${esc(c.tekst)}</li>`).join('');
+  document.getElementById('leestijd').textContent = woorden(a) + ' woorden · ' + leestijd(a) + ' min';
+  const titel = paginaTitel(a), meta = a.metaBeschrijving || kaal(a.intro).slice(0, 155);
+  const tel = (id, n, min, max) => { const el = document.getElementById(id); el.textContent = n + ' tekens'; el.className = 'teller ' + (n === 0 ? '' : n < min || n > max ? 'rood' : 'groen'); };
+  tel('t-seo', titel.length, 30, 65); tel('t-meta', (a.metaBeschrijving || '').length, 110, 160); tel('t-sam', (a.samenvatting || '').length, 40, 160);
+  document.getElementById('google').innerHTML = `<div class="g-url">avezaatenevers.nl › kennisbank › ${esc(a.slug)}</div><div class="g-titel">${esc(titel)}</div><div class="g-tekst">${esc(meta || 'Google kiest zelf een stuk tekst als je geen metabeschrijving invult.')}</div>`;
+}
+
+// ---------- Gebeurtenissen ----------
+app.addEventListener('input', (e) => {
+  const t = e.target;
+  if (!art) return;
+  if (t.dataset.v) {
+    let w = t.value;
+    if (t.dataset.v === 'slug') { const s = maakSlug(w); if (s !== w && !/-$/.test(w)) { t.value = s; } w = s; }
+    // Webadres volgt de titel zolang het artikel nog niet op de site staat en het adres niet zelf is aangepast
+    const volgt = t.dataset.v === 'titel' && !art.live && art.slug === maakSlug(art.titel || '');
+    zet(t.dataset.v, w);
+    if (t.tagName === 'TEXTAREA') groei(t);
+    if (volgt && maakSlug(w)) { art.slug = maakSlug(w); const s = app.querySelector('[data-v="slug"]'); if (s) s.value = art.slug; }
+    if (/^blokken\.\d+\.tekst$/.test(t.dataset.v) && art.blokken.some((b) => b.type === 'inhoud')) clearTimeout(window.__inh), (window.__inh = setTimeout(() => { const y = scrollY; tekenEditor(); scrollTo(0, y); }, 1500));
+    wijzig();
+  }
+});
+app.addEventListener('change', (e) => {
+  const t = e.target; if (!art) return;
+  if (t.tagName === 'SELECT' && t.dataset.v) { zet(t.dataset.v, t.value); wijzig(); }
+  if (t.dataset.c) { zet(t.dataset.c, t.checked); wijzig(); }
+  if (t.dataset.auteur) { const s = new Set(art.auteurs || []); t.checked ? s.add(t.dataset.auteur) : s.delete(t.dataset.auteur); art.auteurs = ['koen', 'daan'].filter((x) => s.has(x)); wijzig(); }
+  if (t.dataset.lees != null) { const l = (art.leesOok || []).slice(); l[+t.dataset.lees] = t.value; art.leesOok = l.filter(Boolean); wijzig(); }
+});
+app.addEventListener('keydown', (e) => {
+  if (!(e.metaKey || e.ctrlKey) || e.target.tagName !== 'TEXTAREA') return;
+  const k = e.key.toLowerCase();
+  if (k === 'b' || k === 'i' || k === 'k') { e.preventDefault(); opmaak(e.target, k === 'k' ? 'a' : k); }
+  if (k === 's') { e.preventDefault(); clearTimeout(opslaanT); opslaan(); }
+});
+let laatsteVeld = null;
+app.addEventListener('focusin', (e) => { if (e.target.tagName === 'TEXTAREA') laatsteVeld = e.target; });
+
+function opmaak(t, soort) {
+  const [s, e] = [t.selectionStart, t.selectionEnd], sel = t.value.slice(s, e);
+  let nieuw;
+  if (soort === 'a') { const url = prompt('Link naar (bijv. /tarieven of https://www.belastingdienst.nl/…)', sel.startsWith('http') || sel.startsWith('/') ? sel : '/'); if (!url) return; nieuw = `[${sel || 'linktekst'}](${url})`; }
+  else { const m = soort === 'b' ? '**' : '*'; nieuw = m + (sel || (soort === 'b' ? 'vet' : 'cursief')) + m; }
+  t.setRangeText(nieuw, s, e, 'end'); t.focus();
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function nieuwBlok(type) {
+  const b = { id: nieuwId(), type };
+  if (type === 'kop') b.niveau = 2;
+  if (type === 'lijst') b.stijl = 'punten';
+  if (type === 'tabel') b.kopRij = true;
+  return b;
+}
+function voegToe(type, plek) {
+  const b = nieuwBlok(type);
+  art.blokken.splice(plek == null ? art.blokken.length : plek, 0, b);
+  tekenEditor(); wijzig();
+  const el = app.querySelector(`.blok[data-i="${art.blokken.indexOf(b)}"]`);
+  if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); const v = el.querySelector('textarea, input'); if (v) v.focus(); }
+  if (type === 'foto') kiesFoto((f) => { b.foto = f; tekenEditor(); wijzig(); });
+}
+
+let menu = null;
+function sluitMenu() { if (menu) { menu.remove(); menu = null; } }
+app.addEventListener('click', async (e) => {
+  const t = e.target.closest('button, a, [data-foto], #held');
+  if (!t || !art) return;
+  if (t.classList.contains('terug')) { e.preventDefault(); clearTimeout(opslaanT); if (bezig || document.querySelector('#status')?.textContent.includes('Niet opgeslagen')) await opslaan(); location.hash = ''; return; }
+  if (t.dataset.opmaak) { const blok = t.closest('.blok'); const veld = (laatsteVeld && blok.contains(laatsteVeld)) ? laatsteVeld : blok.querySelector('textarea'); opmaak(veld, t.dataset.opmaak); return; }
+  if (t.dataset.niveau != null) { const b = art.blokken[+t.dataset.niveau]; b.niveau = b.niveau === 3 ? 2 : 3; tekenEditor(); wijzig(); return; }
+  if (t.dataset.act) {
+    const i = +t.closest('.blok').dataset.i, bl = art.blokken;
+    if (t.dataset.act === 'op' && i > 0) [bl[i - 1], bl[i]] = [bl[i], bl[i - 1]];
+    if (t.dataset.act === 'neer' && i < bl.length - 1) [bl[i + 1], bl[i]] = [bl[i], bl[i + 1]];
+    if (t.dataset.act === 'kopie') bl.splice(i + 1, 0, { ...JSON.parse(JSON.stringify(bl[i])), id: nieuwId() });
+    if (t.dataset.act === 'weg') { const leeg = !Object.entries(bl[i]).some(([k, v]) => !['id', 'type', 'niveau', 'stijl', 'kopRij'].includes(k) && v); if (!leeg && !confirm('Dit blok verwijderen?')) return; bl.splice(i, 1); }
+    const y = scrollY; tekenEditor(); scrollTo(0, y); wijzig(); return;
+  }
+  if (t.dataset.nieuw) { voegToe(t.dataset.nieuw); return; }
+  if (t.dataset.tussen) {
+    e.stopPropagation(); sluitMenu();
+    menu = document.createElement('div'); menu.className = 'menu-blok';
+    menu.innerHTML = Object.entries(SOORTEN).map(([k, [ic, tt]]) => `<button type="button" class="soort" data-k="${k}"><i>${ic}</i>${tt}</button>`).join('');
+    const r = t.getBoundingClientRect();
+    menu.style.left = Math.max(8, r.left + r.width / 2 - 170 + scrollX) + 'px'; menu.style.top = r.bottom + 6 + scrollY + 'px';
+    document.body.appendChild(menu);
+    const plek = +t.dataset.tussen;
+    menu.onclick = (ev) => { const k = ev.target.closest('[data-k]'); if (k) { sluitMenu(); voegToe(k.dataset.k, plek); } };
+    return;
+  }
+  if (t.dataset.foto != null) { const b = art.blokken[+t.dataset.foto]; if (t.tagName === 'DIV' && b.foto) return; kiesFoto((f) => { b.foto = f; tekenEditor(); wijzig(); }); return; }
+  if (t.dataset.held === 'weg') { art.foto = null; tekenEditor(); wijzig(); return; }
+  if (t.dataset.held === 'nieuw' || (t.id === 'held' && !art.foto)) { kiesFoto((f) => { art.foto = f; tekenEditor(); wijzig(); }); return; }
+  if (t.id === 'voorbeeld') { voorbeeld(); return; }
+  if (t.id === 'publiceer') { publiceer(); return; }
+  if (t.id === 'offline') {
+    if (!confirm('Dit artikel van de site halen? Het blijft hier bewaard als concept.')) return;
+    await opslaan(); const r = await json('/intern/api/kennisbank/offline', 'POST', { id: art.id });
+    art = r.artikel; basis = art.gewijzigd; tekenEditor(); AE.meld('Van de site gehaald'); return;
+  }
+  if (t.id === 'verwijder') {
+    if (!confirm(art.live ? 'Dit artikel staat op de site. Helemaal verwijderen? Het adres geeft daarna een foutpagina.' : 'Dit concept verwijderen?')) return;
+    await json('/intern/api/kennisbank/artikel?id=' + art.id, 'DELETE'); AE.meld('Verwijderd'); art = null; location.hash = ''; return;
+  }
+});
+document.addEventListener('click', (e) => { if (menu && !menu.contains(e.target)) sluitMenu(); });
+
+async function publiceer() {
+  clearTimeout(opslaanT); await opslaan();
+  const fouten = seoCheck(art).filter((c) => c.niveau === 'fout');
+  if (fouten.length) { alert(fouten.map((c) => c.tekst).join('\n')); return; }
+  const aandacht = seoCheck(art).filter((c) => c.niveau === 'let').length;
+  if (!confirm((art.live ? 'De wijzigingen op de site zetten?' : 'Dit artikel op de site zetten?') + (aandacht ? `\n\nEr staan nog ${aandacht} aandachtspunten in de SEO-score. Je kunt die ook later oplossen.` : ''))) return;
+  const knop = document.getElementById('publiceer'); knop.disabled = true; knop.textContent = 'Publiceren…';
+  try {
+    const r = await json('/intern/api/kennisbank/publiceer', 'POST', { id: art.id });
+    art = r.artikel; basis = art.gewijzigd; tekenEditor();
+    AE.meld(r.gemeld ? 'Gepubliceerd en gemeld bij Bing' : 'Gepubliceerd: binnen een minuut overal zichtbaar');
+  } catch (e) { alert(e.message); knop.disabled = false; knop.textContent = art.live ? 'Wijzigingen publiceren' : 'Publiceren'; }
+}
+
+async function voorbeeld() {
+  const vb = document.getElementById('vb'), f = document.getElementById('vb-frame');
+  vb.classList.add('open'); f.srcdoc = '<p style="font-family:sans-serif;padding:24px;color:#6B7280">Voorbeeld laden…</p>';
+  const r = await fetch('/intern/api/kennisbank/voorbeeld', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ artikel: art }) });
+  f.srcdoc = await r.text();
+}
+document.getElementById('vb-dicht').onclick = () => document.getElementById('vb').classList.remove('open');
+document.getElementById('vb-maat').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#vb-maat button').forEach((x) => x.classList.toggle('is-aan', x === b)); document.getElementById('vb').classList.toggle('mobiel', b.dataset.m === 'mobiel'); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.getElementById('vb').classList.remove('open'); sluitMenu(); } });
+
+// ---------- Foto's: in de browser verkleinen naar webp (1600 en 800 breed) ----------
+function kiesFoto(klaar) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = async () => {
+    const bestand = inp.files[0]; if (!bestand) return;
+    AE.meld('Foto verkleinen en uploaden…');
+    try {
+      const bm = await createImageBitmap(bestand);
+      let id = null, maten = {};
+      for (const max of [1600, 800]) {
+        const s = Math.min(1, max / bm.width), w = Math.round(bm.width * s), h = Math.round(bm.height * s);
+        const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(bm, 0, 0, w, h);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/webp', max === 1600 ? 0.82 : 0.8));
+        if (!blob || blob.type !== 'image/webp') throw new Error('Deze browser kan geen webp maken. Probeer Chrome, Edge of een nieuwere Safari.');
+        const r = await fetch(`/intern/api/kennisbank/foto?maat=${max}&b=${w}&h=${h}${id ? '&id=' + id : ''}`, { method: 'POST', credentials: 'same-origin', body: blob });
+        const j = await r.json(); if (!r.ok) throw new Error(j.fout || 'Upload mislukt');
+        id = j.id; maten[max] = { b: w, h };
+      }
+      klaar({ id, b: maten[1600].b, h: maten[1600].h });
+    } catch (e) { alert(e.message); }
+  };
+  inp.click();
+}
+
+window.addEventListener('beforeunload', (e) => { if (art && (bezig || opslaanT && document.querySelector('#status')?.textContent.includes('Niet opgeslagen'))) { e.preventDefault(); e.returnValue = ''; } });
+async function route() {
+  sluitMenu();
+  const m = location.hash.match(/^#a-([a-z0-9]+)$/);
+  try { m ? await openArtikel(m[1]) : await toonLijst(); } catch (e) { app.innerHTML = `<p class="kl-leeg">${esc(e.message)}</p>`; }
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

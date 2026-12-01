@@ -71,8 +71,8 @@
   .ik:hover { background: var(--tint); color: var(--accent); }
   .ik.rood:hover { background: #FEECEC; color: #C92A2A; }
   .ur-leeg { text-align: center; padding: 40px 16px; color: var(--muted); }
-  /* Op de telefoon en in de webapp is de grafiek te klein om iets aan te hebben */
-  @media (max-width: 960px) { .grafiek { display: none; } }
+  /* Op de telefoon en in de webapp alleen de grafiek van de week: per maand of jaar zijn de staven te klein */
+  @media (max-width: 960px) { main[data-soort=maand] .grafiek, main[data-soort=jaar] .grafiek { display: none; } }
   @media (max-width: 900px) { .getallen { grid-template-columns: repeat(2, minmax(0, 1fr)); } .periode { margin-left: 0; } }
   @media (max-width: 640px) {
     .regel { grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-areas: "f t d" "f n a"; row-gap: 2px; }
@@ -127,6 +127,7 @@
   function mensen() { return wieF === 'samen' ? ['koen', 'daan'] : [wieF === 'ik' ? ik : wieF]; }
 
   function teken() {
+    document.querySelector('main').dataset.soort = soort;
     var p = periode(), wie = mensen(), alle = U.metOpen(data);
     document.getElementById('label').textContent = label(p);
     var vandaag = new Date(); vandaag.setHours(0, 0, 0, 0);

@@ -6,6 +6,13 @@
 
   // ---------- Hulpjes ----------
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  // "930", "9:30", "9" of "17.30" wordt "09:30" / "09:00" / "17:30"; ongeldig wordt null
+  function uur(w) {
+    var m = String(w || '').trim().match(/^(\d{1,2})(?:[:.]?(\d{2}))?$/);
+    if (!m) { var c = String(w || '').replace(/[^0-9]/g, ''); if (c.length === 3 || c.length === 4) m = [0, c.slice(0, c.length - 2), c.slice(-2)]; else return null; }
+    var h = +m[1], mi = m[2] == null ? 0 : +m[2];
+    return h < 24 && mi < 60 ? pad2(h) + ':' + pad2(mi) : null;
+  }
   function duur(ms, sec) {
     var s = Math.max(0, Math.floor(ms / 1000)), u = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
     return u + ':' + pad2(m) + (sec ? ':' + pad2(s % 60) : '');
@@ -90,8 +97,8 @@
     venster.innerHTML = '<div class="cm-doos ut-doos"><div class="cm-kop"><div><h2>' + (regel ? 'Uren aanpassen' : 'Uren toevoegen') + '</h2><p>' + (regel ? 'Pas de tijden of de notitie aan.' : 'Vergeten in te klokken, of vooruit plannen? Noteer je uren hier.') + '</p></div><button type="button" data-sluit aria-label="Sluiten">&times;</button></div>' +
       '<form class="cm-body ut-body" id="ut-form"><div class="ut-tijden">' +
       '<label class="cm-veld"><span>Datum</span><input type="date" id="ut-datum" required value="' + datumKey(s) + '"></label>' +
-      '<label class="cm-veld"><span>Van</span><input type="time" id="ut-van" required value="' + pad2(s.getHours()) + ':' + pad2(s.getMinutes()) + '"></label>' +
-      '<label class="cm-veld"><span>Tot</span><input type="time" id="ut-tot" required value="' + pad2(e.getHours()) + ':' + pad2(e.getMinutes()) + '"></label></div>' +
+      '<label class="cm-veld"><span>Van</span><input type="text" class="ut-uur" id="ut-van" required inputmode="numeric" maxlength="5" placeholder="09:00" autocomplete="off" value="' + pad2(s.getHours()) + ':' + pad2(s.getMinutes()) + '"></label>' +
+      '<label class="cm-veld"><span>Tot</span><input type="text" class="ut-uur" id="ut-tot" required inputmode="numeric" maxlength="5" placeholder="17:00" autocomplete="off" value="' + pad2(e.getHours()) + ':' + pad2(e.getMinutes()) + '"></label></div>' +
       '<div class="ut-snel" id="ut-snel"><button type="button" data-d="-1">Gisteren</button><button type="button" data-d="0">Vandaag</button><button type="button" data-d="1">Morgen</button></div>' +
       '<div class="ut-duur" id="ut-duur"></div>' +
       '<label class="cm-veld"><span>Notitie (optioneel)</span><input type="text" id="ut-notitie" maxlength="500" placeholder="Waar werkte je aan?" value="' + esc(regel ? regel.notitie || '' : '') + '"></label>' +
@@ -99,7 +106,7 @@
       '<div class="ut-voet"><button type="button" class="db-knop is-licht" data-sluit>Annuleren</button><button type="submit" form="ut-form" class="db-knop" id="ut-bewaar">' + (regel ? 'Opslaan' : 'Toevoegen') + '</button></div></div>';
     venster.classList.add('open');
     function tijden() {
-      var d = document.getElementById('ut-datum').value, v = document.getElementById('ut-van').value, t = document.getElementById('ut-tot').value;
+      var d = document.getElementById('ut-datum').value, v = uur(document.getElementById('ut-van').value), t = uur(document.getElementById('ut-tot').value);
       if (!d || !v || !t) return null;
       var start = new Date(d + 'T' + v), eind = new Date(d + 'T' + t);
       if (eind <= start) eind.setDate(eind.getDate() + 1); // over middernacht
@@ -116,12 +123,22 @@
       var d = new Date(); d.setDate(d.getDate() + +b.dataset.d);
       document.getElementById('ut-datum').value = datumKey(d); toon();
     };
+    // Tijden altijd als 24-uursklok (17:30), ongeacht de taal van de browser: eigen velden in plaats van type=time.
+    // Typ 1730, 930 of 9: de dubbele punt komt er vanzelf in.
+    venster.querySelectorAll('.ut-uur').forEach(function (i) {
+      i.addEventListener('input', function () {
+        var c = i.value.replace(/[^0-9]/g, '').slice(0, 4);
+        i.value = c.length > 2 ? c.slice(0, c.length - 2) + ':' + c.slice(-2) : c;
+      });
+      i.addEventListener('blur', function () { var u = uur(i.value); if (u) i.value = u; toon(); });
+      i.addEventListener('focus', function () { setTimeout(function () { i.select(); }, 0); });
+    });
     venster.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', toon); });
     toon();
     setTimeout(function () { document.getElementById(regel ? 'ut-notitie' : 'ut-van').focus(); }, 50);
     document.getElementById('ut-form').onsubmit = function (ev) {
       ev.preventDefault();
-      var t = tijden(); if (!t) return;
+      var t = tijden(); if (!t) { document.getElementById('ut-fout').textContent = 'Vul de tijden in als 24-uursklok, bijvoorbeeld 09:00 en 17:30.'; return; }
       var knop = document.getElementById('ut-bewaar'); knop.disabled = true;
       AE.api('/intern/api/uren/regel', { method: regel ? 'PUT' : 'POST', body: JSON.stringify({ id: regel && regel.id, start: t.start.toISOString(), eind: t.eind.toISOString(), notitie: document.getElementById('ut-notitie').value }) })
         .then(function () { venster.classList.remove('open'); AE.meld(regel ? 'Uren aangepast' : 'Uren toegevoegd: ' + duur(t.eind - t.start) + ' uur'); gewijzigd(); if (klaar) klaar(); })

@@ -71,6 +71,8 @@
   .ik:hover { background: var(--tint); color: var(--accent); }
   .ik.rood:hover { background: #FEECEC; color: #C92A2A; }
   .ur-leeg { text-align: center; padding: 40px 16px; color: var(--muted); }
+  /* Op de telefoon en in de webapp is de grafiek te klein om iets aan te hebben */
+  @media (max-width: 960px) { .grafiek { display: none; } }
   @media (max-width: 900px) { .getallen { grid-template-columns: repeat(2, minmax(0, 1fr)); } .periode { margin-left: 0; } }
   @media (max-width: 640px) {
     .regel { grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-areas: "f t d" "f n a"; row-gap: 2px; }

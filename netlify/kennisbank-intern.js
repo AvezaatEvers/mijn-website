@@ -8,8 +8,9 @@
 //   POST   /intern/api/kennisbank/offline            { id }  van de site halen, concept blijft
 //   POST   /intern/api/kennisbank/voorbeeld          { artikel }  volledige pagina als HTML
 //   POST   /intern/api/kennisbank/foto?maat=800|1600&id=   webp-bestand als body; geeft { id }
-import { LIJST, ART, FOTO, SJABLOON, SITE, nieuwId, maakSlug, geldigeSlug, lijstRegel, momentopname, pagina, seoCheck, BLOKKEN } from "../assets/kennisbank-kern.js";
+import { LIJST, ART, FOTO, SITE, nieuwId, maakSlug, geldigeSlug, lijstRegel, momentopname, pagina, seoCheck, BLOKKEN } from "../assets/kennisbank-kern.js";
 import { log } from "./logboek.js";
+import { sjabloon, alleArtikelen, isVast } from "./kennisbank-data.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 const NAMEN = { koen: "Koen", daan: "Daan" };
@@ -58,30 +59,6 @@ function schoon(a, oud) {
   };
 }
 
-// Alle artikelen op de site (vaste en uit het dashboard), uit het kennisbankoverzicht
-let alleCache = null;
-export async function alleArtikelen(origin) {
-  if (alleCache && Date.now() - alleCache.op < 5 * 60e3 && alleCache.origin === origin) return alleCache.lijst;
-  const html = await fetch(origin + "/kennisbank/", { headers: { "Cache-Control": "no-cache" } }).then((r) => (r.ok ? r.text() : "")).catch(() => "");
-  const lijst = [];
-  for (const m of html.matchAll(/<a class="card article-card" href="([^"]+)">([\s\S]*?)<\/a>/g)) {
-    const t = (re) => ((m[2].match(re) || [])[1] || "").replace(/<[^>]+>/g, "").replace(/&shy;/g, "").replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, " ").trim();
-    lijst.push({ href: m[1].replace(/\.html$/, ""), titel: t(/<h2[^>]*>([\s\S]*?)<\/h2>/), samenvatting: t(/<p>([\s\S]*?)<\/p>/), categorie: t(/<span class="pill">([\s\S]*?)<\/span>/).replace(/ · .*/, "") });
-  }
-  alleCache = { op: Date.now(), origin, lijst };
-  return lijst;
-}
-
-let sjabloonCache = null;
-export async function sjabloon(origin) {
-  if (sjabloonCache && Date.now() - sjabloonCache.op < 10 * 60e3 && sjabloonCache.origin === origin) return sjabloonCache.html;
-  const r = await fetch(origin + SJABLOON);
-  if (!r.ok) throw new Error("Sjabloon niet gevonden (" + r.status + ")");
-  const html = await r.text();
-  sjabloonCache = { op: Date.now(), origin, html };
-  return html;
-}
-
 async function meldIndexNow(urls) {
   const SLEUTEL = "f42ea39f717d4a22b4a55ec378b1aa2e";
   const r = await fetch("https://api.indexnow.org/indexnow", {
@@ -98,7 +75,7 @@ export async function kennisbankApi(req, wie, store, opties = {}) {
   const live = new URL(origin).host === new URL(SITE).host;
 
   if (pad === "/intern/api/kennisbank" && req.method === "GET") {
-    const [lijst, alle] = await Promise.all([leesLijst(store), alleArtikelen(origin)]);
+    const [lijst, alle] = await Promise.all([leesLijst(store), alleArtikelen(store)]);
     const cats = [...new Set([...alle.map((x) => x.categorie), ...lijst.map((x) => x.categorie)].filter(Boolean))].sort();
     return json({ wie, items: lijst, categorieen: cats, alle });
   }
@@ -172,10 +149,7 @@ export async function kennisbankApi(req, wie, store, opties = {}) {
     const fouten = seoCheck(a).filter((x) => x.niveau === "fout");
     if (fouten.length) return json({ fout: fouten.map((x) => x.tekst).join(" ") }, 400);
     // Webadres mag niet botsen met een vast artikel
-    if (!a.live || a.live.slug !== a.slug) {
-      const r = await fetch(`${origin}/kennisbank/${a.slug}`, { method: "HEAD", redirect: "manual" }).catch(() => null);
-      if (r && r.status === 200 && !r.headers.get("x-ae-kennisbank")) return json({ fout: "Er staat al een vaste pagina op dit webadres. Kies een ander webadres." }, 400);
-    }
+    if (isVast(a.slug)) return json({ fout: "Er staat al een vast artikel op dit webadres. Kies een ander webadres." }, 400);
     if (a.live && a.live.slug !== a.slug) a.oudeSlugs = [...new Set([...(a.oudeSlugs || []), a.live.slug])].filter((s) => s !== a.slug);
     const eerste = !a.gepubliceerd;
     a.live = momentopname(a);
@@ -192,7 +166,7 @@ export async function kennisbankApi(req, wie, store, opties = {}) {
     const body = await req.json().catch(() => ({}));
     const oud = (body.artikel && (await store.get(ART + body.artikel.id, { type: "json" }).catch(() => null))) || {};
     const a = schoon(body.artikel || {}, oud);
-    const [s, alle] = await Promise.all([sjabloon(origin), alleArtikelen(origin)]);
+    const [s, alle] = [sjabloon(), await alleArtikelen(store)];
     const nu = new Date().toISOString();
     const html = pagina(s, a, { voorbeeld: true, gepubliceerd: oud.gepubliceerd || nu, bijgewerkt: nu, alle });
     return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });

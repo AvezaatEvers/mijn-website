@@ -362,6 +362,8 @@
     <div class="wissel" id="wissel" hidden><button type="button" data-v="ik" class="is-aan">Mijn werk</button><button type="button" data-v="alle">Alles</button></div>
   </section>
 
+  <section id="uren" aria-label="Uren"></section>
+
 
   <div class="kpis" id="kpis">
     <div class="db-kaart kpi"><div class="skelet" style="width:60%"></div></div><div class="db-kaart kpi"><div class="skelet" style="width:60%"></div></div><div class="db-kaart kpi"><div class="skelet" style="width:60%"></div></div><div class="db-kaart kpi"><div class="skelet" style="width:60%"></div></div><div class="db-kaart kpi"><div class="skelet" style="width:60%"></div></div>
@@ -426,7 +428,9 @@
     </div>
   </div>
 </main>
-<script src="/intern/app.js?v=16"></script>
+<script src="/intern/app.js?v=17"></script>
+<script src="/intern/uren.js?v=1"></script>
+<script>window.Uren.klokje(document.getElementById('uren'));</script>
 <script>
 (function () {
   function werk() {

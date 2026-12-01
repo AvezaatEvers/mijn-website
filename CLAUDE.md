@@ -64,3 +64,9 @@ Website van Avezaat & Evers (statische HTML, gehost op Netlify).
 - Sjabloon en de lijst met vaste artikelen zitten ingebouwd in `netlify/kennisbank-vast.js` (de functies halen niets via de eigen site op: op de conceptversie zit een Netlify-login voor). **Draai `node scripts/build-kennisbank.js` na elke wijziging aan het sjabloon, aan `kennisbank/index.html` of aan een versienummer (`?v=`).**
 - Dashboard-API: `netlify/kennisbank-intern.js` via `netlify/functions/kennisbank-intern.mjs` (/intern/api/kennisbank/*).
 - De vaste artikelen in `kennisbank/*.html` blijven gewoon in de code staan; ze zijn in de editor te kiezen bij "Lees ook", maar niet te bewerken. Let op: artikelen uit het dashboard zitten (nog) niet in de kennis van de agent (`kennis-site.js`).
+
+## Urenregistratie
+
+- Inklokken en uitklokken met een optionele notitie bovenaan de beginpagina van het dashboard (`intern/uren.js`, ook gebruikt door /intern/uren.html). Met het plusje uren handmatig toevoegen (datum, van, tot, notitie; over middernacht mag). Overzicht per week, maand en jaar op /intern/uren.html (menu: Werk › Uren), met het urencriterium (1.225 uur) en export naar CSV.
+- Opslag in Blobs (store `intern`), sleutel `uren`: `{ open: { koen, daan }, regels: [...] }`. Server: `netlify/uren.js` via `netlify/functions/uren.mjs` (/intern/api/uren/*). Je kunt alleen je eigen uren aanpassen of verwijderen; overlappende uren worden geweigerd.
+- `netlify/functions/push-uren.mjs` draait elke 10 minuten (alleen live): wie 2 uur ingeklokt is (sinds inklokken of de laatste "Ja, ik werk nog"), krijgt een pushmelding (soort `uren`, aan/uit onder Meldingen). Geen reactie: elke 2 uur opnieuw. Op de beginpagina staat dan "Ja, ik werk nog" en "Ik vergat uit te klokken" (eindtijd kiezen).

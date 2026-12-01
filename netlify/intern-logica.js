@@ -180,6 +180,8 @@ export async function verwerk(request, cookies, next, maakStore, env = () => und
   if (pad === "/intern/api/website" || pad.startsWith("/intern/api/website/")) return next();
   // Kennisbank (artikelen schrijven en publiceren zonder deploy): Node-functie netlify/functions/kennisbank-intern.mjs, die de inlog ook controleert
   if (pad === "/intern/api/kennisbank" || pad.startsWith("/intern/api/kennisbank/")) return next();
+  // Urenregistratie: Node-functie netlify/functions/uren.mjs, die de inlog ook controleert
+  if (pad === "/intern/api/uren" || pad.startsWith("/intern/api/uren/")) return next();
 
   if (pad === "/intern/api/taken") {
     const store = maakStore();

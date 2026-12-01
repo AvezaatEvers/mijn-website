@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/intern/app.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/app/intern-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="A&amp;E">
+<meta name="theme-color" content="#F6F6F8">
+<title>Uren | Avezaat &amp; Evers intern</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=157">
+<link rel="stylesheet" href="/intern/klanten.css?v=7">
+<link rel="stylesheet" href="/intern/app.css?v=8">
+<style>
+  .hk { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .hk h1 { font-size: clamp(28px, 3.6vw, 40px); margin: 0; letter-spacing: -.03em; }
+  .hk p { margin: 4px 0 0; color: var(--muted); }
+  .hk .knoppen { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ur-balk { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .ur-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .05); }
+  .ur-seg button { font: inherit; font-size: 14px; font-weight: 500; padding: 7px 13px; border: 0; border-radius: 9px; background: none; color: var(--text); cursor: pointer; }
+  .ur-seg button.is-aan { background: var(--vlak, #fff); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); font-weight: 600; }
+  .periode { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+  .periode b { min-width: 170px; text-align: center; font-size: 15px; color: var(--ink); }
+  .periode button { font: inherit; font-size: 18px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--vlak, #fff); color: var(--ink); cursor: pointer; }
+  .periode .nu { width: auto; font-size: 13px; font-weight: 600; padding: 0 10px; }
+  .getallen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .getal { padding: 16px 18px; }
+  .getal small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .getal b { display: block; font-size: 28px; letter-spacing: -.03em; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .getal span { font-size: 12.5px; color: var(--muted); }
+  .uc { margin-top: 8px; }
+  .uc-rij { display: grid; grid-template-columns: 46px 1fr auto; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .uc-balk { height: 8px; border-radius: 99px; background: rgba(0, 0, 0, .07); overflow: hidden; }
+  .uc-balk i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+  .uc-balk i.daan { background: #7C9CE8; }
+  .grafiek { padding: 18px 18px 12px; margin-bottom: 16px; }
+  .staven { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding-top: 18px; }
+  .staaf { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+  .staaf .s { width: 100%; max-width: 46px; display: flex; flex-direction: column-reverse; border-radius: 7px 7px 3px 3px; overflow: hidden; min-height: 2px; background: rgba(0, 0, 0, .05); position: relative; }
+  .staaf .s i { display: block; width: 100%; background: var(--accent); }
+  .staaf .s i.daan { background: #7C9CE8; }
+  .staaf .w { font-size: 11.5px; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; height: 14px; }
+  .staaf .l { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  .staaf.is-vandaag .l { color: var(--accent); font-weight: 700; }
+  .legenda { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--accent); margin-right: 6px; vertical-align: -1px; }
+  .legenda i.daan { background: #7C9CE8; }
+  .dagen { display: flex; flex-direction: column; gap: 12px; }
+  .dag { padding: 6px 16px; }
+  .dag-kop { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0 6px; border-bottom: 1px solid var(--line); }
+  .dag-kop h3 { font-size: 15px; margin: 0; }
+  .dag-kop span { font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .regel { display: grid; grid-template-columns: 34px 118px 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .regel:last-child { border-bottom: 0; }
+  .regel img { width: 28px; height: 28px; border-radius: 50%; }
+  .regel .t { font-variant-numeric: tabular-nums; color: var(--ink); }
+  .regel .d { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+  .regel .n { color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+  .regel .n em { font-style: normal; color: var(--muted); }
+  .regel .bron { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, .05); color: var(--muted); margin-left: 6px; white-space: nowrap; }
+  .regel .bron.nu { background: #E6F4EA; color: #1E7B34; }
+  .regel .acties { display: flex; gap: 2px; }
+  .ik { font: inherit; font-size: 13px; width: 30px; height: 30px; display: inline-grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+  .ik:hover { background: var(--tint); color: var(--accent); }
+  .ik.rood:hover { background: #FEECEC; color: #C92A2A; }
+  .ur-leeg { text-align: center; padding: 40px 16px; color: var(--muted); }
+  @media (max-width: 900px) { .getallen { grid-template-columns: repeat(2, minmax(0, 1fr)); } .periode { margin-left: 0; } }
+  @media (max-width: 640px) {
+    .regel { grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-areas: "f t d" "f n a"; row-gap: 2px; }
+    .regel img { grid-area: f; width: 24px; height: 24px; align-self: start; margin-top: 2px; }
+    .regel .t { grid-area: t; } .regel .d { grid-area: d; text-align: right; } .regel .n { grid-area: n; font-size: 13.5px; } .regel .acties { grid-area: a; }
+    .periode b { min-width: 0; font-size: 14px; }
+    .staaf .w { font-size: 10px; } .staaf .l { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<main class="db">
+  <div class="hk">
+    <div><h1>Uren</h1><p id="sub">Wat jullie hebben gewerkt, per dag, week, maand en jaar.</p></div>
+    <div class="knoppen"><button type="button" class="db-knop is-licht" id="export">Exporteren</button><button type="button" class="db-knop" id="plus">+ Uren toevoegen</button></div>
+  </div>
+  <section id="uren" aria-label="Klok"></section>
+  <div class="ur-balk">
+    <div class="ur-seg" id="wie"><button type="button" data-w="ik" class="is-aan">Mijn uren</button><button type="button" data-w="koen">Koen</button><button type="button" data-w="daan">Daan</button><button type="button" data-w="samen">Samen</button></div>
+    <div class="ur-seg" id="soort"><button type="button" data-s="week" class="is-aan">Week</button><button type="button" data-s="maand">Maand</button><button type="button" data-s="jaar">Jaar</button></div>
+    <div class="periode"><button type="button" id="terug" aria-label="Vorige">‹</button><b id="label"></b><button type="button" id="verder" aria-label="Volgende">›</button><button type="button" class="nu" id="nu">Nu</button></div>
+  </div>
+  <div class="getallen" id="getallen"></div>
+  <div class="db-kaart grafiek"><div class="staven" id="staven"></div><div class="legenda" id="legenda"></div></div>
+  <div class="dagen" id="dagen"><p class="kl-leeg">Laden…</p></div>
+</main>
+<script src="/intern/app.js?v=17"></script>
+<script src="/intern/uren.js?v=1"></script>
+<script>
+(function () {
+  var AE = window.AE, U = window.Uren, esc = AE.esc;
+  var URENCRITERIUM = 1225 * 3600e3;
+  var data = null, ik = null, wieF = 'ik', soort = 'week', anker = new Date();
+  var MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+
+  function periode() {
+    var v, t;
+    if (soort === 'week') { v = U.maandag(anker); t = new Date(v); t.setDate(t.getDate() + 7); }
+    else if (soort === 'maand') { v = new Date(anker.getFullYear(), anker.getMonth(), 1); t = new Date(anker.getFullYear(), anker.getMonth() + 1, 1); }
+    else { v = new Date(anker.getFullYear(), 0, 1); t = new Date(anker.getFullYear() + 1, 0, 1); }
+    return { van: v, tot: t };
+  }
+  function label(p) {
+    if (soort === 'jaar') return String(p.van.getFullYear());
+    if (soort === 'maand') return p.van.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' });
+    var e = new Date(p.tot.getTime() - 864e5);
+    var wk = weeknummer(p.van);
+    return 'Week ' + wk + ' · ' + p.van.getDate() + ' ' + MND[p.van.getMonth()] + ' – ' + e.getDate() + ' ' + MND[e.getMonth()];
+  }
+  function weeknummer(d) { d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); var n = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - n); var j = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return Math.ceil(((d - j) / 864e5 + 1) / 7); }
+  function hoofd(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function mensen() { return wieF === 'samen' ? ['koen', 'daan'] : [wieF === 'ik' ? ik : wieF]; }
+
+  function teken() {
+    var p = periode(), wie = mensen(), alle = U.metOpen(data);
+    document.getElementById('label').textContent = label(p);
+    var vandaag = new Date(); vandaag.setHours(0, 0, 0, 0);
+
+    // Staven: per dag (week en maand) of per maand (jaar)
+    var vakken = [];
+    if (soort === 'jaar') for (var m = 0; m < 12; m++) vakken.push({ van: new Date(p.van.getFullYear(), m, 1), tot: new Date(p.van.getFullYear(), m + 1, 1), l: MND[m], nu: m === new Date().getMonth() && p.van.getFullYear() === new Date().getFullYear() });
+    else for (var d = new Date(p.van); d < p.tot; d.setDate(d.getDate() + 1)) { var e = new Date(d); e.setDate(e.getDate() + 1); vakken.push({ van: new Date(d), tot: e, l: soort === 'week' ? d.toLocaleDateString('nl-NL', { weekday: 'short' }) : String(d.getDate()), nu: d.getTime() === vandaag.getTime() }); }
+    vakken.forEach(function (v) { v.per = wie.map(function (w) { return U.totaal(alle, w, v.van, v.tot); }); v.som = v.per.reduce(function (a, b) { return a + b; }, 0); });
+    var max = Math.max.apply(null, vakken.map(function (v) { return v.som; }).concat([soort === 'jaar' ? 40 * 3600e3 : 8 * 3600e3]));
+    document.getElementById('staven').innerHTML = vakken.map(function (v) {
+      return '<div class="staaf' + (v.nu ? ' is-vandaag' : '') + '" title="' + esc(v.l) + ': ' + U.duur(v.som) + ' uur"><span class="w">' + (v.som ? (soort === 'maand' ? Math.round(v.som / 3600e3) : U.duur(v.som)) : '') + '</span>' +
+        '<div class="s" style="height:' + Math.max(1, v.som / max * 100) + '%">' + wie.map(function (w, i) { return v.som ? '<i class="' + w + '" style="height:' + (v.per[i] / v.som * 100) + '%"></i>' : ''; }).join('') + '</div><span class="l">' + esc(v.l) + '</span></div>';
+    }).join('');
+    document.getElementById('legenda').innerHTML = wie.length > 1 ? '<span><i></i>Koen</span><span><i class="daan"></i>Daan</span>' : '';
+
+    // Getallen
+    var tot = vakken.reduce(function (a, v) { return a + v.som; }, 0);
+    var dagenMet = {};
+    alle.forEach(function (r) { if (wie.indexOf(r.wie) >= 0 && U.binnen(r, p.van, p.tot) > 0) dagenMet[U.datumKey(r.start) + r.wie] = 1; });
+    var nDagen = Object.keys(dagenMet).length;
+    var jaarVan = new Date(p.van.getFullYear(), 0, 1), jaarTot = new Date(p.van.getFullYear() + 1, 0, 1);
+    var uc = wie.map(function (w) { var t = U.totaal(alle, w, jaarVan, jaarTot); return '<div class="uc-rij"><span>' + U.NAAM[w] + '</span><div class="uc-balk"><i class="' + w + '" style="width:' + Math.min(100, t / URENCRITERIUM * 100) + '%"></i></div><span>' + Math.round(t / 3600e3).toLocaleString('nl-NL') + '</span></div>'; }).join('');
+    var vorige = (function () { var a = anker; anker = schuif(-1, true); var q = periode(); anker = a; return wie.reduce(function (s, w) { return s + U.totaal(alle, w, q.van, q.tot); }, 0); })();
+    var verschil = tot - vorige;
+    document.getElementById('getallen').innerHTML =
+      '<div class="db-kaart getal"><small>Totaal ' + (soort === 'week' ? 'deze week' : soort === 'maand' ? 'deze maand' : 'dit jaar') + '</small><b>' + U.duur(tot) + '</b><span>' + (vorige ? (verschil >= 0 ? '+' : '−') + U.duur(Math.abs(verschil)) + ' t.o.v. vorige ' + (soort === 'week' ? 'week' : soort === 'maand' ? 'maand' : 'jaar') : 'uur') + '</span></div>' +
+      '<div class="db-kaart getal"><small>Gemiddeld per werkdag</small><b>' + (nDagen ? U.duur(tot / nDagen) : '–') + '</b><span>' + nDagen + ' ' + (nDagen === 1 ? 'dag' : 'dagen') + ' gewerkt' + (wie.length > 1 ? ' (samen)' : '') + '</span></div>' +
+      '<div class="db-kaart getal"><small>Notities</small><b>' + alle.filter(function (r) { return wie.indexOf(r.wie) >= 0 && U.binnen(r, p.van, p.tot) > 0 && r.notitie; }).length + '</b><span>regels met een notitie</span></div>' +
+      '<div class="db-kaart getal"><small>Urencriterium ' + p.van.getFullYear() + '</small><div class="uc">' + uc + '</div><span>van de 1.225 uur</span></div>';
+
+    // Lijst per dag (nieuwste bovenaan)
+    var regels = alle.filter(function (r) { return wie.indexOf(r.wie) >= 0 && U.binnen(r, p.van, p.tot) > 0; }).sort(function (a, b) { return a.start < b.start ? 1 : -1; });
+    var groepen = {}, volgorde = [];
+    regels.forEach(function (r) { var k = U.datumKey(r.start); if (!groepen[k]) { groepen[k] = []; volgorde.push(k); } groepen[k].push(r); });
+    document.getElementById('dagen').innerHTML = volgorde.length ? volgorde.map(function (k) {
+      var som = groepen[k].reduce(function (a, r) { return a + (new Date(r.eind || Date.now()) - new Date(r.start)); }, 0);
+      return '<div class="db-kaart dag"><div class="dag-kop"><h3>' + hoofd(new Date(k + 'T12:00').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })) + '</h3><span>' + U.duur(som) + '</span></div>' +
+        groepen[k].map(function (r) {
+          var eigen = r.wie === ik && !r.open;
+          return '<div class="regel"><img src="/assets/img/' + r.wie + '-160.webp?v=4" alt="' + U.NAAM[r.wie] + '" title="' + U.NAAM[r.wie] + '">' +
+            '<span class="t">' + U.klok(r.start) + ' – ' + (r.open ? 'nu' : U.klok(r.eind) + (U.datumKey(r.eind) !== U.datumKey(r.start) ? ' <small>(+1)</small>' : '')) + '</span>' +
+            '<span class="d">' + U.duur(new Date(r.eind || Date.now()) - new Date(r.start)) + '</span>' +
+            '<span class="n">' + (r.notitie ? esc(r.notitie) : '<em>Geen notitie</em>') + (r.open ? '<span class="bron nu">Bezig</span>' : r.bron === 'handmatig' ? '<span class="bron">Handmatig</span>' : '') + '</span>' +
+            '<span class="acties">' + (eigen ? '<button type="button" class="ik" data-bewerk="' + r.id + '" title="Aanpassen" aria-label="Aanpassen">✎</button><button type="button" class="ik rood" data-weg="' + r.id + '" title="Verwijderen" aria-label="Verwijderen">✕</button>' : '') + '</span></div>';
+        }).join('') + '</div>';
+    }).join('') : '<div class="db-kaart ur-leeg">Nog geen uren in deze periode.<br><button type="button" class="db-knop" style="margin-top:12px" data-plus>+ Uren toevoegen</button></div>';
+  }
+  function schuif(n, terug) {
+    var a = new Date(anker);
+    if (soort === 'week') a.setDate(a.getDate() + 7 * n);
+    else if (soort === 'maand') { a.setDate(1); a.setMonth(a.getMonth() + n); }
+    else a.setFullYear(a.getFullYear() + n);
+    return a;
+  }
+  function laad() { return U.laad().then(function (d) { data = d; ik = d.wie; teken(); }); }
+
+  document.getElementById('wie').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; wieF = b.dataset.w; this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('is-aan', x === b); }); teken(); };
+  document.getElementById('soort').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; soort = b.dataset.s; this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('is-aan', x === b); }); teken(); };
+  document.getElementById('terug').onclick = function () { anker = schuif(-1); teken(); };
+  document.getElementById('verder').onclick = function () { anker = schuif(1); teken(); };
+  document.getElementById('nu').onclick = function () { anker = new Date(); teken(); };
+  document.getElementById('plus').onclick = function () { U.toevoegen(null); };
+  document.getElementById('dagen').addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-plus')) U.toevoegen(null);
+    if (t.dataset.bewerk) U.toevoegen(data.regels.find(function (r) { return r.id === t.dataset.bewerk; }));
+    if (t.dataset.weg) {
+      var r = data.regels.find(function (x) { return x.id === t.dataset.weg; });
+      if (!confirm('Deze uren verwijderen? (' + U.klok(r.start) + ' – ' + U.klok(r.eind) + ', ' + U.duur(new Date(r.eind) - new Date(r.start)) + ' uur)')) return;
+      AE.api('/intern/api/uren/regel?id=' + encodeURIComponent(r.id), { method: 'DELETE' }).then(function () { AE.meld('Verwijderd'); laad(); }).catch(function (er) { alert(er.message); });
+    }
+  });
+  document.getElementById('export').onclick = function () {
+    var p = periode(), wie = mensen();
+    var rijen = [['Datum', 'Wie', 'Van', 'Tot', 'Uren', 'Notitie', 'Bron']].concat(data.regels.filter(function (r) { return wie.indexOf(r.wie) >= 0 && U.binnen(r, p.van, p.tot) > 0; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).map(function (r) {
+      return [U.datumKey(r.start), U.NAAM[r.wie], U.klok(r.start), U.klok(r.eind), ((new Date(r.eind) - new Date(r.start)) / 3600e3).toFixed(2).replace('.', ','), r.notitie || '', r.bron === 'handmatig' ? 'Handmatig' : 'Klok'];
+    }));
+    var csv = '﻿' + rijen.map(function (r) { return r.map(function (c) { c = String(c); return /[;"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'uren-' + label(p).replace(/[^a-z0-9]+/gi, '-').toLowerCase().replace(/^-|-$/g, '') + (wie.length > 1 ? '' : '-' + wie[0]) + '.csv'; a.click();
+  };
+  // Klokje bovenaan, en bij in- of uitklokken het overzicht bijwerken
+  window.Uren.klokje(document.getElementById('uren'));
+  document.addEventListener('ae:uren', laad);
+  setInterval(function () { if (data && Object.values(data.open).some(Boolean) && !document.hidden) teken(); }, 60e3);
+  laad().catch(function (e) { document.getElementById('dagen').innerHTML = '<p class="kl-leeg">' + esc(e.message) + '</p>'; });
+})();
+</script>
+</body>
+</html>

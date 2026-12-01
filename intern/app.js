@@ -18,6 +18,7 @@
     act: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
     agenda: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/><path d="M12 14v3l2 1"/>',
     bel: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    klok: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     boek: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     site: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
   };
@@ -25,7 +26,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var pad = location.pathname.replace(/index\.html$/, '');
   var NAV = [
-    ['Werk', [['/intern/', 'Vandaag', 'home'], ['/intern/klanten.html', 'Klanten en leads', 'klanten', 'tel-leads'], ['/intern/kwartaal.html', 'Kwartaalbord', 'kwartaal'], ['/intern/beschikbaarheid.html', 'Kennismakingen', 'agenda'], ['/intern/inzichten.html', 'Contact en NPS', 'inzicht'], ['/intern/werkstromen.html', 'Werkstromen', 'flow'], ['/intern/activiteit.html', 'Activiteit', 'act'], ['/intern/website.html', 'Website', 'site', 'tel-website'], ['/intern/meldingen.html', 'Meldingen', 'bel']]],
+    ['Werk', [['/intern/', 'Vandaag', 'home'], ['/intern/klanten.html', 'Klanten en leads', 'klanten', 'tel-leads'], ['/intern/kwartaal.html', 'Kwartaalbord', 'kwartaal'], ['/intern/uren.html', 'Uren', 'klok'], ['/intern/beschikbaarheid.html', 'Kennismakingen', 'agenda'], ['/intern/inzichten.html', 'Contact en NPS', 'inzicht'], ['/intern/werkstromen.html', 'Werkstromen', 'flow'], ['/intern/activiteit.html', 'Activiteit', 'act'], ['/intern/website.html', 'Website', 'site', 'tel-website'], ['/intern/meldingen.html', 'Meldingen', 'bel']]],
     ['Maken', [['/voorstel.html', 'Voorstel', 'voorstel'], ['/intern/mails/', 'Mailsjablonen', 'mail'], ['/intern/kennisbank.html', 'Kennisbank', 'boek'], ['/intern/tools.html', 'Presenteren en tools', 'tools']]]
   ];
 
@@ -124,7 +125,7 @@
   var ACTIES = [
     { t: 'Vraag de agent', s: 'Agent', url: '/intern/agent.html' },
     { t: 'Vandaag', s: 'Pagina', url: '/intern/' },
-    { t: 'Activiteit: wie deed wat', s: 'Pagina', url: '/intern/activiteit.html' }, { t: 'Website: aanpassingen, reviews en storingen', s: 'Pagina', url: '/intern/website.html' }, { t: 'Kennisbank: artikel schrijven en publiceren', s: 'Pagina', url: '/intern/kennisbank.html' },
+    { t: 'Activiteit: wie deed wat', s: 'Pagina', url: '/intern/activiteit.html' }, { t: 'Website: aanpassingen, reviews en storingen', s: 'Pagina', url: '/intern/website.html' }, { t: 'Kennisbank: artikel schrijven en publiceren', s: 'Pagina', url: '/intern/kennisbank.html' }, { t: 'Uren: overzicht en uren toevoegen', s: 'Pagina', url: '/intern/uren.html' },
     { t: 'Kennismakingen: beschikbaarheid en afspraken', s: 'Pagina', url: '/intern/beschikbaarheid.html' },
     { t: 'Claude koppelen', s: 'Pagina', url: '/intern/claude.html' },
     { t: 'Contact vastleggen', s: 'Actie', doe: function () { openContact(); } },

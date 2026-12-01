@@ -11,6 +11,7 @@ export const SOORTEN = {
   agenda: { naam: "Agenda controleren", uitleg: "Elke maandag om 9:00: kloppen je vaste tijden en dichte dagen voor kennismakingen nog?" },
   review: { naam: "Website-review", uitleg: "De ander zet een aanpassing aan de website voor je op review, of reageert op jouw review." },
   storing: { naam: "Storing website", uitleg: "De website is niet bereikbaar (en weer bereikbaar), of publiceren is mislukt." },
+  uren: { naam: "Nog aan het werk?", uitleg: "Je bent 2 uur ingeklokt: werk je nog, of ben je vergeten uit te klokken?" },
 };
 export const MENSEN = ["koen", "daan"];
 

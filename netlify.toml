@@ -34,3 +34,14 @@
   for = "/assets/sjablonen/*"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# Oude pagina die niet meer bestaat, maar nog in Google stond
+[[redirects]]
+  from = "/werken-bij"
+  to = "/over-ons"
+  status = 301
+
+[[redirects]]
+  from = "/werken-bij.html"
+  to = "/over-ons"
+  status = 301

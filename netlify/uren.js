@@ -8,8 +8,8 @@
 //   POST   /intern/api/uren/uit              { eind?, notitie? }       uitklokken (eind = ander tijdstip, bijv. vergeten)
 //   POST   /intern/api/uren/door             {}                        "ik werk nog": de volgende melding pas over 2 uur
 //   PATCH  /intern/api/uren/open             { notitie }               notitie van de lopende sessie
-//   POST   /intern/api/uren/regel            { start, eind, notitie }  handmatig toevoegen (ook vooruit plannen)
-//   PUT    /intern/api/uren/regel            { id, start, eind, notitie }
+//   POST   /intern/api/uren/regel            { start, eind, notitie, klant? }  handmatig toevoegen (ook vooruit plannen); klant = { id, naam }
+//   PUT    /intern/api/uren/regel            { id, start, eind, notitie, klant? }
 //   DELETE /intern/api/uren/regel?id=
 export const SLEUTEL = "uren";
 export const MENSEN = ["koen", "daan"];
@@ -20,6 +20,8 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const notitie = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, 500);
 const tijd = (s) => { const d = new Date(s); return isNaN(d) ? null : d; };
+// Optioneel gekoppelde klant (alleen bij handmatig toevoegen of aanpassen): id en naam zoals op dat moment
+const klantVan = (k) => (k && typeof k.id === "string" && k.id ? { id: k.id.slice(0, 80), naam: String(k.naam || "").slice(0, 160) } : null);
 
 export async function leesUren(store) {
   const d = (await store.get(SLEUTEL, { type: "json" }).catch(() => null)) || {};
@@ -141,8 +143,9 @@ export async function urenApi(req, wie, store) {
         if (oud && oud.wie !== wie) return { fout: "Je kunt alleen je eigen uren aanpassen." };
         const f = controleer(d, wie, start, eind, oud && oud.id);
         if (f) return { fout: f };
-        if (oud) Object.assign(oud, { start: start.toISOString(), eind: eind.toISOString(), notitie: notitie(body.notitie), gewijzigd: nu.toISOString() });
-        else d.regels.push({ id: id(), wie, start: start.toISOString(), eind: eind.toISOString(), notitie: notitie(body.notitie), bron: "handmatig", gewijzigd: nu.toISOString() });
+        const klant = klantVan(body.klant);
+        if (oud) { Object.assign(oud, { start: start.toISOString(), eind: eind.toISOString(), notitie: notitie(body.notitie), gewijzigd: nu.toISOString() }); if (klant) oud.klant = klant; else delete oud.klant; }
+        else d.regels.push({ id: id(), wie, start: start.toISOString(), eind: eind.toISOString(), notitie: notitie(body.notitie), ...(klant ? { klant } : {}), bron: "handmatig", gewijzigd: nu.toISOString() });
       });
       return r.fout ? json(r, 400) : json({ ok: true });
     }

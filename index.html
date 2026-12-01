@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#26458F">
-<link rel="stylesheet" href="/assets/style.css?v=155">
+<link rel="stylesheet" href="/assets/style.css?v=156">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","@id":"https://avezaatenevers.nl/#website","name":"Avezaat & Evers","alternateName":"Avezaat en Evers","url":"https://avezaatenevers.nl/","inLanguage":"nl-NL","publisher":{"@id":"https://avezaatenevers.nl/#organisatie"}}
 </script>
@@ -177,15 +177,14 @@
         <a class="btn btn-primary" href="/contact#plannen"><span>Plan een <span class="btn-opt">gratis </span>kennismaking</span></a>
       </div>
       <div class="card side">
-        <h3 style="font-size:20px">Alleen als je het nodig hebt</h3>
-        <ul class="extra-list">
-          <li><span>ICP-aangifte (klanten binnen de EU)</span><strong>€15 p/m</strong></li>
-          <li><span>IB-aangifte fiscaal partner</span><strong>€150 p/jaar</strong></li>
-          <li><span>Overstappen (eenmalig)</span><strong>€149</strong></li>
-          <li><span>Achterstallige administratie</span><strong>€60 p/uur</strong></li>
+        <h3 style="font-size:20px">Makkelijk beginnen</h3>
+        <ul class="side-voordelen">
+          <li id="sv-overstap" data-tot="2026-12-16"><span class="sv-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></svg></span><div><strong>Overstappen per 1 januari gratis</strong><span>Bij aanmelding t/m 15 december. Daarna €149 eenmalig.</span></div></li>
+          <li><span class="sv-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></span><div><strong>Wij regelen de overdracht</strong><span>We vragen je gegevens op bij je huidige boekhouder en richten alles in.</span></div></li>
+          <li><span class="sv-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg></span><div><strong>Je zit nergens aan vast</strong><span>Maandelijks opzegbaar, zonder jaarcontract.</span></div></li>
         </ul>
-        <p class="side-note">Overstappen per 1 januari? Dan is het gratis bij aanmelding t/m 15 december.</p>
-        <p class="side-note">Alle extra’s, ook bij heel veel transacties, staan op de <a href="/tarieven">tarievenpagina</a>.</p>
+        <a class="sv-link desk-only" href="/tarieven">Alle tarieven en extra’s</a>
+        <script>(function(){var e=document.getElementById('sv-overstap');if(e&&new Date()>=new Date(e.dataset.tot+'T00:00:00'))e.remove();})();</script>
       </div>
     </div>
     <a class="home-link mob-only" href="/tarieven">Bekijk alle tarieven en extra’s</a>

@@ -1767,3 +1767,12 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
   .st-tijdlijn h3 { font-size: 18px; }
   .st-tijdlijn p { font-size: 15px; }
 }
+
+/* Homepage: kaart naast de prijs */
+.side-voordelen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; flex-grow: 1; }
+.side-voordelen li { display: flex; gap: 14px; align-items: flex-start; }
+.sv-ic { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--tint); color: var(--accent); display: grid; place-items: center; }
+.side-voordelen strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 2px; }
+.side-voordelen span:not(.sv-ic) { font-size: 14.5px; color: var(--text); line-height: 1.5; }
+.sv-link { font-weight: 600; }
+.sv-link::after { content: ' →'; }

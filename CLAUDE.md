@@ -67,6 +67,6 @@ Website van Avezaat & Evers (statische HTML, gehost op Netlify).
 
 ## Urenregistratie
 
-- Inklokken en uitklokken met een optionele notitie bovenaan de beginpagina van het dashboard (`intern/uren.js`, ook gebruikt door /intern/uren.html). Met het plusje uren handmatig toevoegen (datum, van, tot, notitie; over middernacht mag). Overzicht per week, maand en jaar op /intern/uren.html (menu: Werk › Uren), met het urencriterium (1.225 uur) en export naar CSV.
+- Inklokken en uitklokken met een optionele notitie bovenaan de beginpagina van het dashboard (`intern/uren.js`, ook gebruikt door /intern/uren.html). Met het plusje uren handmatig toevoegen of vooruit plannen (datum, van, tot, notitie; over middernacht mag). Geplande uren tellen pas mee in de totalen als die tijd voorbij is. Overzicht per week, maand en jaar op /intern/uren.html (menu: Werk › Uren), met het urencriterium (1.225 uur) en export naar CSV.
 - Opslag in Blobs (store `intern`), sleutel `uren`: `{ open: { koen, daan }, regels: [...] }`. Server: `netlify/uren.js` via `netlify/functions/uren.mjs` (/intern/api/uren/*). Je kunt alleen je eigen uren aanpassen of verwijderen; overlappende uren worden geweigerd.
 - `netlify/functions/push-uren.mjs` draait elke 10 minuten (alleen live): wie 2 uur ingeklokt is (sinds inklokken of de laatste "Ja, ik werk nog"), krijgt een pushmelding (soort `uren`, aan/uit onder Meldingen). Geen reactie: elke 2 uur opnieuw. Op de beginpagina staat dan "Ja, ik werk nog" en "Ik vergat uit te klokken" (eindtijd kiezen).

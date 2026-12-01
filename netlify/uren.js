@@ -8,7 +8,7 @@
 //   POST   /intern/api/uren/uit              { eind?, notitie? }       uitklokken (eind = ander tijdstip, bijv. vergeten)
 //   POST   /intern/api/uren/door             {}                        "ik werk nog": de volgende melding pas over 2 uur
 //   PATCH  /intern/api/uren/open             { notitie }               notitie van de lopende sessie
-//   POST   /intern/api/uren/regel            { start, eind, notitie }  handmatig toevoegen
+//   POST   /intern/api/uren/regel            { start, eind, notitie }  handmatig toevoegen (ook vooruit plannen)
 //   PUT    /intern/api/uren/regel            { id, start, eind, notitie }
 //   DELETE /intern/api/uren/regel?id=
 export const SLEUTEL = "uren";
@@ -50,7 +50,8 @@ function overlap(d, wie, start, eind, behalve) {
   const r = d.regels.find((x) => x.wie === wie && x.id !== behalve && new Date(x.start).getTime() < e && new Date(x.eind).getTime() > s);
   if (r) return r;
   const o = d.open[wie];
-  if (o && new Date(o.start).getTime() < e) return { start: o.start, eind: new Date().toISOString(), open: true };
+  // De lopende sessie loopt van het inklokken tot nu; geplande uren daarna mogen gewoon
+  if (o && new Date(o.start).getTime() < e && Date.now() > s) return { start: o.start, eind: new Date().toISOString(), open: true };
   return null;
 }
 const tekstTijd = (iso) => new Date(iso).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -59,7 +60,6 @@ function controleer(d, wie, start, eind, behalve) {
   if (!start || !eind) return "Vul een geldige datum en tijd in.";
   if (eind <= start) return "De eindtijd moet na de begintijd liggen.";
   if (eind - start > MAX_DUUR) return "Eén regel mag hooguit 24 uur zijn.";
-  if (eind.getTime() > Date.now() + 5 * 60e3) return "Je kunt geen uren in de toekomst noteren.";
   const o = overlap(d, wie, start, eind, behalve);
   if (o) return o.open ? "Dit valt samen met je lopende sessie. Klok eerst uit." : `Dit overlapt met uren die je al hebt staan (${tekstTijd(o.start)} tot ${tekstTijd(o.eind).split(" ").pop()}).`;
   return null;
@@ -79,8 +79,9 @@ export async function urenApi(req, wie, store) {
   if (pad === "/intern/api/uren/in" && req.method === "POST") {
     const r = await wijzigUren(store, (d) => {
       if (d.open[wie]) return { fout: "Je bent al ingeklokt." };
-      const laatste = d.regels.filter((x) => x.wie === wie).sort((a, b) => (a.eind < b.eind ? 1 : -1))[0];
-      if (laatste && new Date(laatste.eind) > nu) return { fout: "Je hebt al uren staan tot " + tekstTijd(laatste.eind) + "." };
+      // Geplande uren in de toekomst mogen; alleen uren die nu al lopen blokkeren het inklokken
+      const nuBezig = d.regels.find((x) => x.wie === wie && new Date(x.start) <= nu && new Date(x.eind) > nu);
+      if (nuBezig) return { fout: "Je hebt nu al uren staan (" + tekstTijd(nuBezig.start) + " tot " + tekstTijd(nuBezig.eind).split(" ").pop() + ")." };
       d.open[wie] = { start: nu.toISOString(), notitie: notitie(body.notitie), gecheckt: nu.toISOString(), gevraagd: null };
     });
     return r.fout ? json(r, 400) : json({ ok: true, open: r.d.open });

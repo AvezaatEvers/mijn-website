@@ -15,11 +15,15 @@
   function datumKey(d) { d = new Date(d); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function lokaal(d) { d = new Date(d); return datumKey(d) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
   function maandag(d) { d = new Date(d); d.setHours(0, 0, 0, 0); var w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return d; }
-  // Duur van een regel binnen een periode (een regel over middernacht telt per dag mee)
+  // Gewerkte tijd van een regel binnen een periode (een regel over middernacht telt per dag mee).
+  // Geplande uren tellen pas mee als die tijd voorbij is.
   function binnen(r, van, tot) {
-    var s = Math.max(new Date(r.start).getTime(), van.getTime()), e = Math.min(new Date(r.eind || Date.now()).getTime(), tot.getTime());
+    var s = Math.max(new Date(r.start).getTime(), van.getTime()), e = Math.min(new Date(r.eind || Date.now()).getTime(), tot.getTime(), Date.now());
     return Math.max(0, e - s);
   }
+  // Valt een regel (ook geplande) in een periode?
+  function overlapt(r, van, tot) { return new Date(r.start) < tot && new Date(r.eind || Date.now()) > van; }
+  function gepland(r) { return !r.open && new Date(r.start) > new Date(); }
   function totaal(regels, wie, van, tot) {
     return regels.filter(function (r) { return !wie || r.wie === wie; }).reduce(function (t, r) { return t + binnen(r, van, tot); }, 0);
   }
@@ -54,12 +58,21 @@
     '.uk-meer { font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; }',
     '.uk-meer:hover { color: var(--accent); }',
     '.uk-klein { font: inherit; font-size: 12.5px; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }',
-    '.ut-tijden { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }',
-    '.ut-tijden input, .ut-body input[type=text] { width: 100%; font: inherit; font-size: 15px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--vlak, #fff); color: var(--ink); box-sizing: border-box; }',
+    '.ut-tijden { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }',
+    '.ut-tijden label { min-width: 0; }',
+    /* iOS geeft datum- en tijdvelden een eigen minimale breedte en centreert de tekst: dat rechtzetten */
+    '.ut-tijden input, .ut-body input[type=text] { display: block; width: 100%; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; text-align: left; font: inherit; font-size: 16px; min-height: 48px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--vlak, #fff); color: var(--ink); box-sizing: border-box; }',
+    '.ut-tijden input::-webkit-date-and-time-value { text-align: left; }',
+    '.ut-snel { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }',
+    '.ut-snel button { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--vlak, #fff); color: var(--text); cursor: pointer; }',
+    '.ut-snel button.is-aan { background: var(--accent); border-color: var(--accent); color: #fff; }',
+    '.ut-duur b { color: var(--ink); }',
     '.ut-duur { font-size: 13.5px; color: var(--muted); }',
     '.ut-fout { color: #C92A2A; font-size: 14px; min-height: 1em; }',
     '.ut-voet { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 22px 20px; }',
-    '@media (max-width: 640px) { .uk { gap: 10px; } .uk-notitie { order: 3; flex-basis: 100%; } .uk-knoppen { margin-left: auto; } .ut-tijden { grid-template-columns: 1fr 1fr; } .ut-tijden label:first-child { grid-column: 1 / -1; } }'
+    '@media (max-width: 640px) { .uk { gap: 10px; } .uk-notitie { order: 3; flex-basis: 100%; } .uk-knoppen { margin-left: auto; } .ut-tijden { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ut-tijden label:first-child { grid-column: 1 / -1; } }',
+    /* Telefoon: venster schermvullend, knoppen onderaan binnen duimbereik */
+    '@media (max-width: 560px) { .ut-doos { display: flex; flex-direction: column; height: 100%; max-height: none !important; } .ut-doos .cm-body { flex: 1; overflow-y: auto; } .ut-voet { position: sticky; bottom: 0; background: var(--vlak, #fff); border-top: 1px solid var(--line); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); } .ut-voet .db-knop { flex: 1; min-height: 48px; font-size: 16px; } }'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -74,11 +87,12 @@
     }
     var nu = new Date(), s = regel ? new Date(regel.start) : new Date(nu.getTime() - 3600e3), e = regel ? new Date(regel.eind) : nu;
     s.setSeconds(0, 0); if (!regel) s.setMinutes(Math.floor(s.getMinutes() / 15) * 15);
-    venster.innerHTML = '<div class="cm-doos"><div class="cm-kop"><div><h2>' + (regel ? 'Uren aanpassen' : 'Uren toevoegen') + '</h2><p>' + (regel ? 'Pas de tijden of de notitie aan.' : 'Vergeten in te klokken? Noteer je uren hier alsnog.') + '</p></div><button type="button" data-sluit aria-label="Sluiten">&times;</button></div>' +
+    venster.innerHTML = '<div class="cm-doos ut-doos"><div class="cm-kop"><div><h2>' + (regel ? 'Uren aanpassen' : 'Uren toevoegen') + '</h2><p>' + (regel ? 'Pas de tijden of de notitie aan.' : 'Vergeten in te klokken, of vooruit plannen? Noteer je uren hier.') + '</p></div><button type="button" data-sluit aria-label="Sluiten">&times;</button></div>' +
       '<form class="cm-body ut-body" id="ut-form"><div class="ut-tijden">' +
-      '<label class="cm-veld"><span>Datum</span><input type="date" id="ut-datum" required value="' + datumKey(s) + '" max="' + datumKey(nu) + '"></label>' +
+      '<label class="cm-veld"><span>Datum</span><input type="date" id="ut-datum" required value="' + datumKey(s) + '"></label>' +
       '<label class="cm-veld"><span>Van</span><input type="time" id="ut-van" required value="' + pad2(s.getHours()) + ':' + pad2(s.getMinutes()) + '"></label>' +
       '<label class="cm-veld"><span>Tot</span><input type="time" id="ut-tot" required value="' + pad2(e.getHours()) + ':' + pad2(e.getMinutes()) + '"></label></div>' +
+      '<div class="ut-snel" id="ut-snel"><button type="button" data-d="-1">Gisteren</button><button type="button" data-d="0">Vandaag</button><button type="button" data-d="1">Morgen</button></div>' +
       '<div class="ut-duur" id="ut-duur"></div>' +
       '<label class="cm-veld"><span>Notitie (optioneel)</span><input type="text" id="ut-notitie" maxlength="500" placeholder="Waar werkte je aan?" value="' + esc(regel ? regel.notitie || '' : '') + '"></label>' +
       '<div class="ut-fout" id="ut-fout"></div></form>' +
@@ -93,8 +107,15 @@
     }
     function toon() {
       var t = tijden(), el = document.getElementById('ut-duur');
-      el.textContent = t ? duur(t.eind - t.start) + ' uur' + (datumKey(t.eind) !== datumKey(t.start) ? ', tot de volgende dag' : '') : '';
+      el.innerHTML = t ? '<b>' + duur(t.eind - t.start) + ' uur</b>' + (datumKey(t.eind) !== datumKey(t.start) ? ', tot de volgende dag' : '') + (t.start > new Date() ? ' · gepland, telt mee zodra die tijd voorbij is' : '') : '';
+      var dk = document.getElementById('ut-datum').value;
+      document.querySelectorAll('#ut-snel button').forEach(function (b) { var d = new Date(); d.setDate(d.getDate() + +b.dataset.d); b.classList.toggle('is-aan', datumKey(d) === dk); });
     }
+    document.getElementById('ut-snel').onclick = function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      var d = new Date(); d.setDate(d.getDate() + +b.dataset.d);
+      document.getElementById('ut-datum').value = datumKey(d); toon();
+    };
     venster.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', toon); });
     toon();
     setTimeout(function () { document.getElementById(regel ? 'ut-notitie' : 'ut-van').focus(); }, 50);
@@ -190,5 +211,5 @@
     return ververs(true).catch(function (e) { el.innerHTML = '<small style="color:var(--muted)">Uren laden lukte niet: ' + esc(e.message) + '</small>'; });
   }
 
-  window.Uren = { klokje: klokje, toevoegen: toevoegen, laad: laad, duur: duur, uurTekst: uurTekst, klok: klok, datumKey: datumKey, lokaal: lokaal, maandag: maandag, binnen: binnen, totaal: totaal, metOpen: metOpen, NAAM: NAAM };
+  window.Uren = { klokje: klokje, toevoegen: toevoegen, laad: laad, duur: duur, uurTekst: uurTekst, klok: klok, datumKey: datumKey, lokaal: lokaal, maandag: maandag, binnen: binnen, overlapt: overlapt, gepland: gepland, totaal: totaal, metOpen: metOpen, NAAM: NAAM };
 })();

@@ -66,6 +66,9 @@
   .regel .n em { font-style: normal; color: var(--muted); }
   .regel .bron { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, .05); color: var(--muted); margin-left: 6px; white-space: nowrap; }
   .regel .bron.nu { background: #E6F4EA; color: #1E7B34; }
+  .regel .bron.pl { background: var(--tint); color: var(--accent); }
+  .regel.is-gepland .t, .regel.is-gepland .d { color: var(--muted); }
+  .dag-kop .pl { font-style: normal; font-weight: 500; color: var(--accent); font-size: 13px; }
   .regel .acties { display: flex; gap: 2px; }
   .ik { font: inherit; font-size: 13px; width: 30px; height: 30px; display: inline-grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
   .ik:hover { background: var(--tint); color: var(--accent); }
@@ -100,7 +103,7 @@
   <div class="dagen" id="dagen"><p class="kl-leeg">Laden…</p></div>
 </main>
 <script src="/intern/app.js?v=17"></script>
-<script src="/intern/uren.js?v=1"></script>
+<script src="/intern/uren.js?v=2"></script>
 <script>
 (function () {
   var AE = window.AE, U = window.Uren, esc = AE.esc;
@@ -160,18 +163,18 @@
       '<div class="db-kaart getal"><small>Urencriterium ' + p.van.getFullYear() + '</small><div class="uc">' + uc + '</div><span>van de 1.225 uur</span></div>';
 
     // Lijst per dag (nieuwste bovenaan)
-    var regels = alle.filter(function (r) { return wie.indexOf(r.wie) >= 0 && U.binnen(r, p.van, p.tot) > 0; }).sort(function (a, b) { return a.start < b.start ? 1 : -1; });
+    var regels = alle.filter(function (r) { return wie.indexOf(r.wie) >= 0 && U.overlapt(r, p.van, p.tot); }).sort(function (a, b) { return a.start < b.start ? 1 : -1; });
     var groepen = {}, volgorde = [];
     regels.forEach(function (r) { var k = U.datumKey(r.start); if (!groepen[k]) { groepen[k] = []; volgorde.push(k); } groepen[k].push(r); });
     document.getElementById('dagen').innerHTML = volgorde.length ? volgorde.map(function (k) {
-      var som = groepen[k].reduce(function (a, r) { return a + (new Date(r.eind || Date.now()) - new Date(r.start)); }, 0);
-      return '<div class="db-kaart dag"><div class="dag-kop"><h3>' + hoofd(new Date(k + 'T12:00').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })) + '</h3><span>' + U.duur(som) + '</span></div>' +
+      var som = groepen[k].reduce(function (a, r) { return a + (U.gepland(r) ? 0 : new Date(r.eind || Date.now()) - new Date(r.start)); }, 0), plan = groepen[k].reduce(function (a, r) { return a + (U.gepland(r) ? new Date(r.eind) - new Date(r.start) : 0); }, 0);
+      return '<div class="db-kaart dag"><div class="dag-kop"><h3>' + hoofd(new Date(k + 'T12:00').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' })) + '</h3><span>' + (som || !plan ? U.duur(som) : '') + (plan ? '<em class="pl">' + (som ? ' + ' : '') + U.duur(plan) + ' gepland</em>' : '') + '</span></div>' +
         groepen[k].map(function (r) {
           var eigen = r.wie === ik && !r.open;
-          return '<div class="regel"><img src="/assets/img/' + r.wie + '-160.webp?v=4" alt="' + U.NAAM[r.wie] + '" title="' + U.NAAM[r.wie] + '">' +
+          return '<div class="regel' + (U.gepland(r) ? ' is-gepland' : '') + '"><img src="/assets/img/' + r.wie + '-160.webp?v=4" alt="' + U.NAAM[r.wie] + '" title="' + U.NAAM[r.wie] + '">' +
             '<span class="t">' + U.klok(r.start) + ' – ' + (r.open ? 'nu' : U.klok(r.eind) + (U.datumKey(r.eind) !== U.datumKey(r.start) ? ' <small>(+1)</small>' : '')) + '</span>' +
             '<span class="d">' + U.duur(new Date(r.eind || Date.now()) - new Date(r.start)) + '</span>' +
-            '<span class="n">' + (r.notitie ? esc(r.notitie) : '<em>Geen notitie</em>') + (r.open ? '<span class="bron nu">Bezig</span>' : r.bron === 'handmatig' ? '<span class="bron">Handmatig</span>' : '') + '</span>' +
+            '<span class="n">' + (r.notitie ? esc(r.notitie) : '<em>Geen notitie</em>') + (r.open ? '<span class="bron nu">Bezig</span>' : U.gepland(r) ? '<span class="bron pl">Gepland</span>' : r.bron === 'handmatig' ? '<span class="bron">Handmatig</span>' : '') + '</span>' +
             '<span class="acties">' + (eigen ? '<button type="button" class="ik" data-bewerk="' + r.id + '" title="Aanpassen" aria-label="Aanpassen">✎</button><button type="button" class="ik rood" data-weg="' + r.id + '" title="Verwijderen" aria-label="Verwijderen">✕</button>' : '') + '</span></div>';
         }).join('') + '</div>';
     }).join('') : '<div class="db-kaart ur-leeg">Nog geen uren in deze periode.<br><button type="button" class="db-knop" style="margin-top:12px" data-plus>+ Uren toevoegen</button></div>';
@@ -203,8 +206,8 @@
   });
   document.getElementById('export').onclick = function () {
     var p = periode(), wie = mensen();
-    var rijen = [['Datum', 'Wie', 'Van', 'Tot', 'Uren', 'Notitie', 'Bron']].concat(data.regels.filter(function (r) { return wie.indexOf(r.wie) >= 0 && U.binnen(r, p.van, p.tot) > 0; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).map(function (r) {
-      return [U.datumKey(r.start), U.NAAM[r.wie], U.klok(r.start), U.klok(r.eind), ((new Date(r.eind) - new Date(r.start)) / 3600e3).toFixed(2).replace('.', ','), r.notitie || '', r.bron === 'handmatig' ? 'Handmatig' : 'Klok'];
+    var rijen = [['Datum', 'Wie', 'Van', 'Tot', 'Uren', 'Notitie', 'Bron']].concat(data.regels.filter(function (r) { return wie.indexOf(r.wie) >= 0 && U.overlapt(r, p.van, p.tot); }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }).map(function (r) {
+      return [U.datumKey(r.start), U.NAAM[r.wie], U.klok(r.start), U.klok(r.eind), ((new Date(r.eind) - new Date(r.start)) / 3600e3).toFixed(2).replace('.', ','), r.notitie || '', U.gepland(r) ? 'Gepland' : r.bron === 'handmatig' ? 'Handmatig' : 'Klok'];
     }));
     var csv = '﻿' + rijen.map(function (r) { return r.map(function (c) { c = String(c); return /[;"\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(';'); }).join('\r\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

@@ -1781,7 +1781,7 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .kb-cat { align-self: flex-start; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
 .kb-intro { max-width: 720px; }
 .kb-held { margin-top: -8px; }
-.kb-held img { display: block; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; }
+.kb-held img { display: block; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 12 / 5; object-fit: cover; border-radius: 18px; }
 .kb-body { padding-top: 40px; }
 .prose .kb-foto { margin: 28px 0; }
 .prose .kb-foto img { display: block; width: 100%; height: auto; border-radius: 14px; }

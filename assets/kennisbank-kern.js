@@ -240,7 +240,7 @@ ${a.foto ? `<div class="container kb-held"><img src="${fotoUrl(a.foto.id, 1600)}
 ${body}
       <div class="art-auteur">
         <span class="ph-av">${auteurs.map((x) => `<img src="${AUTEURS[x].foto}" alt="${esc(AUTEURS[x].naam)}" width="44" height="44">`).join("")}</span>
-        <p><strong>Geschreven door ${esc(door)}</strong>Boekhouders en oprichters van Avezaat &amp; Evers. Dagelijks bezig met de administratie en aangiftes van zzp’ers. <a href="/over-ons">Over ons</a></p>
+        <p><strong>Geschreven door ${esc(door)}</strong>${auteurs.length > 1 ? "Boekhouders en oprichters" : "Boekhouder en mede-oprichter"} van Avezaat &amp; Evers. Dagelijks bezig met de administratie en aangiftes van zzp’ers. <a href="/over-ons">Over ons</a></p>
       </div>
       <p class="meta">Dit artikel geeft algemene informatie. Voor je eigen situatie kun je het beste even contact met ons opnemen, of kijken op de website van de Belastingdienst.</p>
     </div>

@@ -227,6 +227,45 @@ export async function urenToevoegen(store, wie, lijst, bron = "claude") {
   return { ok: true, toegevoegd: r.uit.toegevoegd.length, totaal: duurTekst(min), regels: r.uit.toegevoegd, afgewezen: r.uit.afgewezen.length ? r.uit.afgewezen : undefined };
 }
 
+// Eén eigen regel aanpassen. Wat niet is meegegeven, blijft zoals het was (datum, van en tot in Nederlandse tijd).
+export async function urenAanpassen(store, wie, x) {
+  const r = await wijzigUren(store, (d) => {
+    const oud = d.regels.find((y) => y.id === (x && x.id));
+    if (!oud) return { fout: "Regel niet gevonden. Gebruik uren_bekijken voor het id." };
+    if (oud.wie !== wie) return { fout: "Je kunt alleen je eigen uren aanpassen." };
+    const datum = x.datum || nlDatum(oud.start), van = x.van || nlKlok(oud.start), tot = x.tot || nlKlok(oud.eind);
+    const start = amsterdamNaarDatum(datum, van);
+    let eind = amsterdamNaarDatum(datum, tot);
+    if (start && eind && eind <= start) eind = amsterdamNaarDatum(new Date(Date.parse(datum + "T12:00:00Z") + 864e5).toISOString().slice(0, 10), tot);
+    const f = !start || !eind ? "Gebruik datum JJJJ-MM-DD en tijden UU:MM." : controleer(d, wie, start, eind, oud.id);
+    if (f) return { fout: f };
+    const voor = { datum: nlDatum(oud.start), van: nlKlok(oud.start), tot: nlKlok(oud.eind), notitie: oud.notitie || "" };
+    oud.start = start.toISOString(); oud.eind = eind.toISOString(); oud.gewijzigd = new Date().toISOString();
+    if (x.notitie !== undefined) oud.notitie = notitie(x.notitie);
+    if (x.klant !== undefined) { const k = klantVan(x.klant); if (k) oud.klant = k; else delete oud.klant; }
+    return { voor, na: { datum: nlDatum(oud.start), van: nlKlok(oud.start), tot: nlKlok(oud.eind), duur: duurTekst((eind - start) / 60e3), notitie: oud.notitie } };
+  });
+  return r.fout ? r : { ok: true, ...r.uit };
+}
+
+// Eigen regels verwijderen (één of meer id's). Regels van de ander of onbekende id's worden overgeslagen en gemeld.
+export async function urenVerwijderen(store, wie, ids) {
+  const r = await wijzigUren(store, (d) => {
+    const weg = [], overgeslagen = [];
+    for (const i of [...new Set((Array.isArray(ids) ? ids : [ids]).filter(Boolean))].slice(0, 200)) {
+      const n = d.regels.findIndex((y) => y.id === i);
+      if (n < 0) { overgeslagen.push({ id: i, reden: "Niet gevonden" }); continue; }
+      if (d.regels[n].wie !== wie) { overgeslagen.push({ id: i, reden: "Niet je eigen uren" }); continue; }
+      const [y] = d.regels.splice(n, 1);
+      weg.push({ datum: nlDatum(y.start), van: nlKlok(y.start), tot: nlKlok(y.eind), minuten: Math.round((new Date(y.eind) - new Date(y.start)) / 60e3), notitie: y.notitie || "" });
+    }
+    if (!weg.length) return { fout: "Niets verwijderd.", overgeslagen };
+    return { weg, overgeslagen };
+  });
+  if (r.fout) return r;
+  return { ok: true, verwijderd: r.uit.weg.length, totaal: duurTekst(r.uit.weg.reduce((s, y) => s + y.minuten, 0)), regels: r.uit.weg, overgeslagen: r.uit.overgeslagen.length ? r.uit.overgeslagen : undefined };
+}
+
 // Voor de geplande melding: wie is al 2 uur ingeklokt sinds inklokken of de laatste "ik werk nog"?
 // Reageert iemand niet, dan volgt elke 2 uur opnieuw een vraag.
 export function teVragen(d, nu = Date.now()) {

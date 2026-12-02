@@ -105,7 +105,7 @@ export async function kennisbankApi(req, wie, store, opties = {}) {
       };
       await store.setJSON(ART + a.id, a);
       await schrijfRegel(store, a);
-      await log(store, { wie, soort: "site", tekst: `Kennisbankartikel gestart: ${titel}` }).catch(() => {});
+      await log(store, { wie, via: opties.via || null, soort: "site", tekst: `Kennisbankartikel gestart: ${titel}` }).catch(() => {});
       return json(a);
     }
     if (req.method === "PUT") {
@@ -129,7 +129,7 @@ export async function kennisbankApi(req, wie, store, opties = {}) {
       if (!a) return json({ fout: "Artikel niet gevonden" }, 404);
       await store.delete(ART + id);
       await schrijfRegel(store, a, true);
-      await log(store, { wie, soort: "site", tekst: `Kennisbankartikel verwijderd: ${a.titel}` }).catch(() => {});
+      await log(store, { wie, via: opties.via || null, soort: "site", tekst: `Kennisbankartikel verwijderd: ${a.titel}` }).catch(() => {});
       return json({ ok: true });
     }
   }
@@ -143,7 +143,7 @@ export async function kennisbankApi(req, wie, store, opties = {}) {
       a.live = null; a.gewijzigd = nu; a.door = wie;
       await store.setJSON(ART + a.id, a);
       await schrijfRegel(store, a);
-      await log(store, { wie, soort: "site", tekst: `Kennisbankartikel offline gehaald: ${a.titel}` }).catch(() => {});
+      await log(store, { wie, via: opties.via || null, soort: "site", tekst: `Kennisbankartikel offline gehaald: ${a.titel}` }).catch(() => {});
       return json({ ok: true, artikel: a });
     }
     const fouten = seoCheck(a).filter((x) => x.niveau === "fout");
@@ -158,7 +158,7 @@ export async function kennisbankApi(req, wie, store, opties = {}) {
     await schrijfRegel(store, a);
     let gemeld = null;
     if (live && !a.noindex) gemeld = await meldIndexNow([`${SITE}/kennisbank/${a.slug}`, `${SITE}/kennisbank/`]).catch(() => false);
-    await log(store, { wie, soort: "site", tekst: `Kennisbankartikel ${eerste ? "gepubliceerd" : "bijgewerkt op de site"}: ${a.titel}${gemeld ? " (gemeld bij Bing)" : ""}` }).catch(() => {});
+    await log(store, { wie, via: opties.via || null, soort: "site", tekst: `Kennisbankartikel ${eerste ? "gepubliceerd" : "bijgewerkt op de site"}: ${a.titel}${gemeld ? " (gemeld bij Bing)" : ""}` }).catch(() => {});
     return json({ ok: true, artikel: a, gemeld });
   }
 

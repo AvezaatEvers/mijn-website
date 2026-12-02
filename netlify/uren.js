@@ -162,6 +162,71 @@ export async function urenApi(req, wie, store) {
   return json({ fout: "Onbekend" }, 404);
 }
 
+// ---------- Voor de Claude-koppeling (uren_bekijken en uren_toevoegen) ----------
+// Datum en tijd in Nederlandse tijd (JJJJ-MM-DD en UU:MM) omzetten naar een Date, met zomer- en wintertijd.
+function offsetAmsterdam(ms) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    .formatToParts(new Date(ms)).filter((x) => x.type !== "literal").map((x) => [x.type, Number(x.value)]));
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000;
+}
+export function amsterdamNaarDatum(datum, klok) {
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(datum || "").trim());
+  const k = /^(\d{1,2}):(\d{2})$/.exec(String(klok || "").trim());
+  if (!d || !k || Number(k[1]) > 23 || Number(k[2]) > 59) return null;
+  const alsUtc = Date.UTC(Number(d[1]), Number(d[2]) - 1, Number(d[3]), Number(k[1]), Number(k[2]));
+  if (new Date(alsUtc).toISOString().slice(0, 10) !== d[0]) return null; // bijv. 31 november of maand 13
+  let ms = alsUtc - offsetAmsterdam(alsUtc);
+  ms = alsUtc - offsetAmsterdam(ms);
+  return new Date(ms);
+}
+const NL = (iso, opties) => new Date(iso).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", ...opties });
+const nlDatum = (iso) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
+const nlKlok = (iso) => NL(iso, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const duurTekst = (min) => Math.floor(min / 60) + ":" + String(Math.round(min % 60)).padStart(2, "0");
+
+// Uren in Nederlandse tijd, per regel datum, van, tot, duur en notitie. Filter op persoon en periode (op begindatum).
+export async function urenOverzicht(store, { wie, van, tot } = {}) {
+  const d = await leesUren(store);
+  const regels = d.regels
+    .filter((r) => (!wie || wie === "alle" || r.wie === wie))
+    .filter((r) => { const dag = nlDatum(r.start); return (!van || dag >= van) && (!tot || dag <= tot); })
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .map((r) => {
+      const min = (new Date(r.eind) - new Date(r.start)) / 60e3;
+      return { id: r.id, wie: r.wie, datum: nlDatum(r.start), van: nlKlok(r.start), tot: nlKlok(r.eind), duur: duurTekst(min), minuten: Math.round(min), notitie: r.notitie || "", klant: r.klant ? r.klant.naam : undefined, bron: r.bron || undefined, gepland: new Date(r.eind) > new Date() || undefined };
+    });
+  const totaal = regels.reduce((s, r) => s + r.minuten, 0);
+  const open = Object.fromEntries(Object.entries(d.open || {}).filter(([w, o]) => o && (!wie || wie === "alle" || w === wie)).map(([w, o]) => [w, { sinds: nlDatum(o.start) + " " + nlKlok(o.start), notitie: o.notitie || "" }]));
+  return { aantal: regels.length, totaal: duurTekst(totaal), totaalUren: Math.round(totaal / 6) / 10, regels, ingeklokt: Object.keys(open).length ? open : undefined };
+}
+
+// Meerdere regels tegelijk toevoegen voor één persoon. Elke regel wordt los gecontroleerd (ook overlap met
+// bestaande uren en met eerdere regels uit dezelfde lijst); regels die niet kunnen, komen terug als afgewezen.
+// Een tot-tijd vóór de van-tijd betekent: over middernacht.
+export async function urenToevoegen(store, wie, lijst, bron = "claude") {
+  const nu = new Date().toISOString();
+  const r = await wijzigUren(store, (d) => {
+    const toegevoegd = [], afgewezen = [];
+    for (const [i, x] of (Array.isArray(lijst) ? lijst : []).slice(0, 200).entries()) {
+      const label = { regel: i + 1, datum: x && x.datum, van: x && x.van, tot: x && x.tot };
+      const start = amsterdamNaarDatum(x && x.datum, x && x.van);
+      let eind = amsterdamNaarDatum(x && x.datum, x && x.tot);
+      if (start && eind && eind <= start) { const volgende = new Date(Date.parse(x.datum + "T12:00:00Z") + 864e5).toISOString().slice(0, 10); eind = amsterdamNaarDatum(volgende, x.tot); }
+      const f = !start || !eind ? "Gebruik datum JJJJ-MM-DD en tijden UU:MM." : controleer(d, wie, start, eind, null);
+      if (f) { afgewezen.push({ ...label, reden: f }); continue; }
+      const klant = klantVan(x.klant);
+      const regel = { id: id(), wie, start: start.toISOString(), eind: eind.toISOString(), notitie: notitie(x.notitie), ...(klant ? { klant } : {}), bron, gewijzigd: nu };
+      d.regels.push(regel);
+      toegevoegd.push({ ...label, duur: duurTekst((eind - start) / 60e3), minuten: Math.round((eind - start) / 60e3), notitie: regel.notitie });
+    }
+    if (!toegevoegd.length) return { fout: "Geen regels toegevoegd.", afgewezen };
+    return { toegevoegd, afgewezen };
+  });
+  if (r.fout) return r;
+  const min = r.uit.toegevoegd.reduce((s, x) => s + x.minuten, 0);
+  return { ok: true, toegevoegd: r.uit.toegevoegd.length, totaal: duurTekst(min), regels: r.uit.toegevoegd, afgewezen: r.uit.afgewezen.length ? r.uit.afgewezen : undefined };
+}
+
 // Voor de geplande melding: wie is al 2 uur ingeklokt sinds inklokken of de laatste "ik werk nog"?
 // Reageert iemand niet, dan volgt elke 2 uur opnieuw een vraag.
 export function teVragen(d, nu = Date.now()) {

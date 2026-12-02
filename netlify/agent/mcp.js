@@ -19,6 +19,7 @@ Je werkt nu namens ${NAMEN[wie]}. Alles wat je via deze tools wijzigt, staat in 
 - Zoek klanten altijd eerst op (zoek_klanten) voordat je een klant_id gebruikt. Gok nooit over klanten, cijfers of wat er al gebeurd is.
 - Wijzigingen (klant toevoegen of bijwerken, mails, contact, notities, taken) gaan direct. Vat bij mails ontvanger, onderwerp en inhoud eerst samen en vraag akkoord; bied test=true aan bij twijfel.
 - Voor 'wie heeft wat gedaan' gebruik je activiteit.
+- Uren: bekijk met uren_bekijken wat er al staat voordat je met uren_toevoegen iets toevoegt, en voeg alleen regels toe die de gebruiker heeft goedgekeurd.
 - Links naar het dashboard beginnen met https://avezaatenevers.nl/intern/.`;
 }
 

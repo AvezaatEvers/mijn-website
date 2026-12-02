@@ -7,6 +7,7 @@ import { synchroniseer, dagplan, verwerkMissie, GIDS } from "./dagplan.js";
 import { TYPES, HANDMATIG } from "../klant-mails.js";
 import { KANALEN, ONDERWERPEN, SOORTEN, GEVOEL } from "../inzichten.js";
 import { log as logboekRegel, leesLogboek } from "../logboek.js";
+import { urenOverzicht, urenToevoegen } from "../uren.js";
 
 const WERK = "werkstromen";
 const NAMEN = { koen: "Koen", daan: "Daan" };
@@ -174,6 +175,12 @@ const TOOLS = [
     input_schema: { type: "object", properties: { wie: { type: "string", enum: ["koen", "daan", "systeem", "alle"] }, dagen: { type: "number", description: "Hoeveel dagen terug, standaard 7" }, klant_id: { type: "string" } } } },
   { name: "taak_afvinken", description: "Vink direct een open taak af. Geef (een deel van) de titel.",
     input_schema: { type: "object", properties: { titel: { type: "string" } }, required: ["titel"] } },
+  { name: "uren_bekijken", description: "De gewerkte (en vooruit geplande) uren uit de urenregistratie, per regel datum, van, tot, duur en notitie in Nederlandse tijd, plus het totaal en wie nu ingeklokt is. Gebruik dit ook vóór uren_toevoegen om dubbele uren te voorkomen.",
+    input_schema: { type: "object", properties: { wie: { type: "string", enum: ["ik", "koen", "daan", "alle"], description: "Standaard 'ik'." }, van: { type: "string", description: "Vanaf begindatum JJJJ-MM-DD (optioneel)" }, tot: { type: "string", description: "Tot en met begindatum JJJJ-MM-DD (optioneel)" } } } },
+  { name: "uren_toevoegen", description: "Zet direct een of meer regels in de urenregistratie, altijd op naam van de gebruiker zelf. Tijden in Nederlandse tijd; ligt 'tot' vóór 'van', dan loopt de regel over middernacht. Regels die overlappen met uren die er al staan, worden niet toegevoegd en komen terug als afgewezen. Alleen doen als de gebruiker de regels heeft goedgekeurd.",
+    input_schema: { type: "object", properties: { regels: { type: "array", description: "Hooguit 200 regels per keer", items: { type: "object", properties: {
+      datum: { type: "string", description: "Begindatum JJJJ-MM-DD" }, van: { type: "string", description: "UU:MM" }, tot: { type: "string", description: "UU:MM" }, notitie: { type: "string" },
+      klant_id: { type: "string", description: "Optioneel: klant koppelen (id uit zoek_klanten)" } }, required: ["datum", "van", "tot"] } } }, required: ["regels"] } },
   { name: "mail_ontwerpen", description: "Ontwerp zelf een complete mail in onze huisstijl en zet hem klaar om te versturen via Resend (na Bevestigen). Gebruik dit voor nieuwsbrieven, uitleg, aanbiedingen, herinneringen op maat of elke mail die meer nodig heeft dan een paar alinea's. Bouw de mail op uit blokken. Ontvanger: een bestaande klant (klant_id) of een los e-mailadres (aan_email + aan_naam).",
     input_schema: { type: "object", properties: {
       klant_id: { type: "string" }, aan_email: { type: "string" }, aan_naam: { type: "string" },
@@ -191,6 +198,7 @@ const LABELS = {
   taak_toevoegen: "Zet taak klaar", contact_inzichten: "Analyseert klantcontact",
   klant_toevoegen: "Bereidt nieuwe klant voor", klant_bijwerken: "Bereidt wijziging voor", mail_versturen: "Stelt mail op",
   contact_vastleggen: "Legt contact vast", gesprekken_zoeken: "Zoekt in eerdere gesprekken", gesprek_lezen: "Leest eerder gesprek terug", onthouden: "Onthoudt dit", mail_ontwerpen: "Ontwerpt mail", notitie_toevoegen: "Zet notitie op de tijdlijn", taak_afvinken: "Vinkt taak af",
+  uren_bekijken: "Bekijkt de uren", uren_toevoegen: "Zet uren in de registratie",
 };
 
 async function voerUit(naam, input, c) {
@@ -380,6 +388,22 @@ async function voerUit(naam, input, c) {
       const dagen = Math.min(90, Number(input.dagen) || 7);
       const lijst = activiteit(klanten, taken, runs, { wie: input.wie, dagen, klant: input.klant_id, max: 60, logboek: await leesLogboek(store, dagen) });
       return lijst.length ? lijst.map((a) => ({ op: a.op, wie: NAMEN[a.wie] || a.wie, via: a.via || "dashboard", wat: a.tekst, klant: a.klant ? a.klant.naam : undefined })) : { resultaat: "Niets gevonden in deze periode" };
+    }
+    case "uren_bekijken": {
+      const voor = input.wie && input.wie !== "ik" ? input.wie : wie;
+      return urenOverzicht(store, { wie: voor, van: datumOk(input.van) || undefined, tot: datumOk(input.tot) || undefined });
+    }
+    case "uren_toevoegen": {
+      const lijst = (Array.isArray(input.regels) ? input.regels : []).map((x) => {
+        const k = x && x.klant_id ? klanten.find((y) => y.id === x.klant_id) : null;
+        return { ...x, klant: k ? { id: k.id, naam: k.bedrijf || k.naam } : null };
+      });
+      if (!lijst.length) return { fout: "Geen regels opgegeven" };
+      const r = await urenToevoegen(store, wie, lijst, c.via || "agent");
+      if (r.fout) return r;
+      await logboekRegel(store, { wie, via: c.via || "agent", soort: "uren", tekst: "Uren toegevoegd: " + r.toegevoegd + (r.toegevoegd === 1 ? " regel" : " regels") + " (" + r.totaal + " uur)" + (r.afgewezen ? ", " + r.afgewezen.length + " afgewezen" : "") });
+      stuur({ t: "actie", soort: "uren", tekst: "Uren toegevoegd: " + r.totaal + " uur", link: "/intern/uren.html" });
+      return { ...r, link: "https://avezaatenevers.nl/intern/uren.html" };
     }
     case "contact_inzichten": {
       const z = h.inzichten(klanten, wie, [30, 90, 365].includes(input.dagen) ? input.dagen : 90);
@@ -1032,7 +1056,7 @@ export async function sleutelGebruikt(store, wie) {
 
 // Tools voor Claude: dezelfde als de agent, behalve wat Claude zelf al kan (gesprekken, onthouden)
 const MCP_WEG = new Set(["onthouden", "gesprekken_zoeken", "gesprek_lezen"]);
-const MCP_LEZEN = new Set(["dagoverzicht", "zoek_klanten", "klant_details", "kennis_zoeken", "werkstroom_info", "lopende_werkstromen", "contact_inzichten", "activiteit"]);
+const MCP_LEZEN = new Set(["dagoverzicht", "zoek_klanten", "klant_details", "kennis_zoeken", "werkstroom_info", "lopende_werkstromen", "contact_inzichten", "activiteit", "uren_bekijken"]);
 const MCP_TEST = new Set(["mail_versturen", "mail_ontwerpen"]);
 export function mcpTools() {
   return TOOLS.filter((t) => !MCP_WEG.has(t.name)).map((t) => {

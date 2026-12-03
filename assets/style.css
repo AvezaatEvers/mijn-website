@@ -1805,3 +1805,73 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .kb-voorbeeld-balk { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 99; background: #111827; color: #fff; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 @media (max-width: 700px) { .kb-held { padding: 0; } .kb-held img { border-radius: 0; aspect-ratio: 4 / 3; } .prose .kb-citaat p { font-size: 18px; } }
 .page-head.kb-head:has(+ .kb-held) { border-bottom: 0; }
+
+/* ===== Kennisbankoverzicht (/kennisbank/) ===== */
+.kb-head .kb-zoek { max-width: 640px; margin-top: 12px; }
+.kb-sectie { padding-top: 48px; }
+.kb-kop { font-size: 22px; letter-spacing: -0.01em; }
+.kb-tools-wrap { margin-bottom: 56px; }
+.kb-tools-wrap .kb-kop { margin-bottom: 16px; }
+.kb-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.kb-tool { display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-radius: var(--radius); background: var(--tint); border: 1px solid var(--tint-border); color: var(--ink); text-decoration: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.kb-tool:hover { color: var(--ink); border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(38,69,143,0.12); }
+.kb-tool-ico { flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.kb-tool-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kb-tool-tekst strong { font-size: 16px; line-height: 1.3; }
+.kb-tool-tekst span { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.kb-tool-pijl { flex: none; color: var(--accent); font-weight: 600; font-size: 18px; transition: transform .15s; }
+.kb-tool:hover .kb-tool-pijl { transform: translateX(3px); }
+
+.kb-lijst-kop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.kb-aantal { font-size: 14px; color: var(--muted); }
+.kb-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.kb-filter { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 500; padding: 8px 14px; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--text); cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+.kb-filter small { font-size: 12px; color: var(--muted); font-weight: 600; }
+.kb-filter:hover { border-color: var(--accent); color: var(--accent); }
+.kb-filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.kb-filter[aria-pressed="true"] small { color: #C7D2EE; }
+
+.kb-lijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.kb-kaart { display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); color: var(--ink); text-decoration: none; overflow: hidden; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.kb-kaart:hover { color: var(--ink); border-color: var(--tint-border); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(17,24,39,0.08); }
+.kb-kaart:hover h3 { color: var(--accent); }
+.kb-kaart h3 { font-size: 18px; line-height: 1.35; letter-spacing: -0.01em; transition: color .15s; }
+.kb-kaart p { font-size: 15px; line-height: 1.55; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.kb-meta { margin-top: auto; padding-top: 6px; font-size: 13px; color: var(--muted); }
+.kb-meta:empty { display: none; }
+.kb-kaart.met-beeld { padding-top: 0; }
+.kb-beeld { margin: 0 -24px 6px; width: calc(100% + 48px); max-width: none; aspect-ratio: 16 / 9; object-fit: cover; background: var(--tint); }
+
+.kb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.kb-onderwerp, .kb-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 1; padding: 6px 10px; border-radius: 999px; }
+.kb-onderwerp::before { content: ''; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.kb-onderwerp { background: var(--tint); color: var(--accent);
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z'/%3E%3Cpath d='M4 21a2 2 0 0 1 2-2h14v2'/%3E%3C/svg%3E"); }
+.kb-label { background: var(--soft); color: var(--text); border: 1px solid var(--line); padding: 5px 9px; }
+.kb-onderwerp-btw { background: #EEF2F8; color: #26458F;
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M19 5 5 19'/%3E%3Ccircle cx='7' cy='7' r='2.5'/%3E%3Ccircle cx='17' cy='17' r='2.5'/%3E%3C/svg%3E"); }
+.kb-onderwerp-inkomstenbelasting { background: #E6F4F1; color: #0F6B5E;
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 6.5A7 7 0 1 0 17 17.5'/%3E%3Cpath d='M4 10h9M4 14h9'/%3E%3C/svg%3E"); }
+.kb-onderwerp-administratie { background: #FDF3E1; color: #8A4B0B;
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 8h6M9 12h6'/%3E%3C/svg%3E"); }
+.kb-onderwerp-ondernemen { background: #F1ECFB; color: #5B2DA3;
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2'/%3E%3Cpath d='M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18'/%3E%3C/svg%3E"); }
+
+.kb-leeg { padding: 32px; border: 1px dashed var(--tint-border); border-radius: var(--radius); background: var(--soft); color: var(--text); }
+
+@media (max-width: 700px) {
+  .kb-sectie { padding-top: 32px; }
+  .kb-tools-wrap { margin-bottom: 40px; }
+  .kb-tools { gap: 10px; }
+  .kb-tool { padding: 14px 16px; gap: 14px; }
+  .kb-tool-ico { width: 40px; height: 40px; }
+  .kb-filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -24px 20px; padding: 2px 24px 4px; scrollbar-width: none; }
+  .kb-filters::-webkit-scrollbar { display: none; }
+  .kb-filter { flex: none; }
+  .kb-lijst { grid-template-columns: 1fr; gap: 12px; }
+  .kb-kaart { padding: 18px 18px 16px; gap: 8px; }
+  .kb-kaart h3 { font-size: 17px; }
+  .kb-kaart p { font-size: 14px; -webkit-line-clamp: 2; }
+  .kb-beeld { margin: 0 -18px 4px; width: calc(100% + 36px); }
+}
+@media (prefers-reduced-motion: reduce) { .kb-tool, .kb-kaart, .kb-tool-pijl { transition: none; } .kb-tool:hover, .kb-kaart:hover { transform: none; } }

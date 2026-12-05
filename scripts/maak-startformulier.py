@@ -540,6 +540,26 @@ def maak(sit):
     print('Gemaakt:', os.path.relpath(pad), '-', f.pagina, "pagina's,", len(f.namen), 'velden')
 
 
+def maak_module():
+    """Schrijft de formulieren per situatie als base64 in netlify/startformulieren.js, zodat de
+    welkomstmail ze als bijlage kan meesturen (de interne API draait als edge function en kan
+    geen bestanden lezen of de conceptsite ophalen)."""
+    import base64, json
+    uit = {}
+    for sit, cfg in SITUATIES.items():
+        if not sit:
+            continue
+        with open(os.path.join(HIER, '..', 'downloads', f'startformulier-{sit}.pdf'), 'rb') as fh:
+            uit[sit] = {'naam': f"Startformulier {cfg['label']}.pdf", 'inhoud': base64.b64encode(fh.read()).decode()}
+    pad = os.path.join(HIER, '..', 'netlify', 'startformulieren.js')
+    with open(pad, 'w') as fh:
+        fh.write('// Gemaakt door scripts/maak-startformulier.py. Niet met de hand aanpassen.\n')
+        fh.write('// De startformulieren per situatie (pdf, base64), als bijlage bij de welkomstmail.\n')
+        fh.write('export const STARTFORMULIEREN = ' + json.dumps(uit) + ';\n')
+    print('Gemaakt:', os.path.relpath(pad), f'({os.path.getsize(pad) // 1024} kB)')
+
+
 if __name__ == '__main__':
     for sit in SITUATIES:
         maak(sit)
+    maak_module()

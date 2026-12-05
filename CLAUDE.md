@@ -45,6 +45,12 @@ Website van Avezaat & Evers (statische HTML, gehost op Netlify).
 - `netlify/functions/push-agenda.mjs`: elke maandag om 9:00 (alleen live) een pushmelding per persoon om de beschikbaarheid te controleren, met vrije momenten en kennismakingen van die week (meldingssoort `agenda`, aan/uit onder Meldingen).
 - `netlify/functions/cal-webhook.mjs` is alleen nog voor afspraken die nog via Cal.com zijn geboekt; kan weg zodra die voorbij zijn.
 
+## Welkomstmail, welkomstpagina en startformulieren
+
+- Bij de welkomstmail (klantpagina) kiezen we eerst de startsituatie van de klant (`k.startsituatie`): `moneymonk`, `zelf` (ander boekhoudprogramma), `handmatig` (geen boekhoudprogramma), `overstap` of `starter`. Labels en mailteksten: `WELKOM_SITUATIES` in `netlify/functions/lib/mails.js`. Zonder keuze gaat de welkomstmail niet weg.
+- `/welkom.html?naam=…&boekhouder=…&situatie=…` toont per situatie andere stappen (`data-voor` in de html). Zonder situatie: de algemene versie.
+- Startformulieren (invulbare pdf) per situatie: `downloads/startformulier-<situatie>.pdf`, plus `downloads/startformulier.pdf` (algemeen). Het juiste formulier gaat automatisch als bijlage mee met de welkomstmail; daarvoor staan ze als base64 in `netlify/startformulieren.js` (de interne API draait als edge function en kan geen bestanden lezen). **Na een wijziging aan de formulieren: `python3 scripts/maak-startformulier.py`** (maakt de pdf's én `netlify/startformulieren.js`).
+
 ## Contactgegevens
 
 - Telefoon en WhatsApp: 085 060 4363 (links `tel:+31850604363` en `wa.me/31850604363`).

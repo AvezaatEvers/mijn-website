@@ -1,6 +1,7 @@
 // Planning en verzending van klantmails. Gedeeld door de interne omgeving
 // (edge function) en de dagelijkse geplande functie (netlify/functions/geplande-mails.mjs).
 import { mails, WELKOM_SITUATIES } from "./functions/lib/mails.js";
+import { STARTFORMULIEREN } from "./startformulieren.js";
 
 // Startsituatie van een nieuwe klant, bepaalt welke welkomstmail en welkomstpagina hij krijgt
 export const SITUATIES = Object.fromEntries(Object.entries(WELKOM_SITUATIES).filter(([k]) => k).map(([k, v]) => [k, v.label]));
@@ -184,6 +185,12 @@ export function maakMail(k, type, data = {}, env = () => undefined) {
   }
   if (type === "nps") extra.npsBasis = `${BASE}/nps?k=${encodeURIComponent(k.id)}&r=${encodeURIComponent(data.ronde || "handmatig-" + vandaag())}&t=${npsToken(env, k.id, data.ronde || "handmatig-" + vandaag())}`;
   return fn({ naam: k.naam, wie: k.boekhouder, bedrijf: k.bedrijf, link: k.voorstelLink, ...extra, ...data }, BASE);
+}
+
+// Bijlage bij de welkomstmail: het startformulier voor de startsituatie van de klant
+export function welkomBijlagen(situatie) {
+  const f = STARTFORMULIEREN[situatie];
+  return f ? [{ filename: f.naam, content: f.inhoud, content_type: "application/pdf" }] : [];
 }
 
 // Versturen via Resend. env: (naam) => waarde

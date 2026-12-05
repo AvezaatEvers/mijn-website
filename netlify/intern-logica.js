@@ -1,5 +1,5 @@
 // Logica van de interne omgeving (inloggen per persoon, gedeelde takenlijst en klanten met hun mails).
-import { BASE, TYPES, AUTOMATISCH, HANDMATIG, SITUATIES, gepland, maakMail, handmatigeData, verstuur, vandaag, actueelKwartaal, kwartalenRond, kwartaalInfo } from "./klant-mails.js";
+import { BASE, TYPES, AUTOMATISCH, HANDMATIG, SITUATIES, welkomBijlagen, gepland, maakMail, handmatigeData, verstuur, vandaag, actueelKwartaal, kwartalenRond, kwartaalInfo } from "./klant-mails.js";
 import { mails } from "./functions/lib/mails.js";
 import { overzicht, leadInfo, aandachtVoor } from "./overzicht.js";
 import { agentApi } from "./agent/agent.js";
@@ -372,7 +372,8 @@ async function klantenApi(request, url, pad, wie, store, env) {
     const m = maakMail(k, body.type, data || {}, env);
     // In het voorbeeld de afbeeldingen van deze site laden (ook als ze nog niet live staan)
     const html = m.html.split("https://avezaatenevers.nl/assets/").join(url.origin + "/assets/");
-    return json({ onderwerp: m.subject, html, aan: k.email });
+    const bijlagen = body.type === "welkom" ? welkomBijlagen((data || {}).situatie || k.startsituatie).map((b) => b.filename) : [];
+    return json({ onderwerp: m.subject, html, aan: k.email, bijlagen });
   }
 
   if (pad === "/intern/api/klant/stuur" && request.method === "POST") {
@@ -388,7 +389,7 @@ async function klantenApi(request, url, pad, wie, store, env) {
     const data = body.type === "bericht" ? berichtData(body) : handmatigeData(body.type);
     const m = maakMail(k, body.type, data, env);
     if (test) m.subject = "[TEST] " + m.subject;
-    const r = await verstuur(env, { aan, mail: m });
+    const r = await verstuur(env, { aan, mail: m, bijlagen: body.type === "welkom" ? welkomBijlagen(k.startsituatie) : undefined });
     k.log = k.log || [];
     k.log.unshift({ type: body.type, onderwerp: m.subject, aan, op: nu, door: wie, via, test, ok: r.ok, fout: r.fout || null, handmatig: true });
     k.log = k.log.slice(0, 100);

@@ -432,7 +432,7 @@
     document.getElementById('vb-info').innerHTML = 'Laden…';
     document.getElementById('vb-frame').srcdoc = '';
     api('/intern/api/klant/voorbeeld' + qs).then(function (r) {
-      document.getElementById('vb-info').innerHTML = '<b>Onderwerp:</b> ' + esc(r.onderwerp) + '<br><b>Aan:</b> ' + esc(r.aan) + '<br><b>Van:</b> Avezaat &amp; Evers &lt;info@avezaatenevers.nl&gt;';
+      document.getElementById('vb-info').innerHTML = '<b>Onderwerp:</b> ' + esc(r.onderwerp) + '<br><b>Aan:</b> ' + esc(r.aan) + '<br><b>Van:</b> Avezaat &amp; Evers &lt;info@avezaatenevers.nl&gt;' + (r.bijlagen && r.bijlagen.length ? '<br><b>Bijlage:</b> ' + r.bijlagen.map(esc).join(', ') : '');
       document.getElementById('vb-frame').srcdoc = r.html;
     }).catch(function (err) { document.getElementById('vb-info').textContent = err.message; });
   }

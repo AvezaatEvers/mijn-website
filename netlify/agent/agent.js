@@ -319,7 +319,7 @@ async function voerUit(naam, input, c) {
       const al = (k.log || []).find((l) => l.type === type && l.ok && !l.test && type !== "bericht");
       const regels = [["Aan", (k.naam || "") + " <" + k.email + ">"], ["Mail", type === "bericht" ? "Eigen bericht" : TYPES[type].label]];
       if (type === "bericht") { regels.push(["Onderwerp", body.onderwerp]); regels.push(["Tekst", body.tekst]); }
-      if (type === "welkom") regels.push(["Startsituatie", SITUATIES[body.startsituatie]]);
+      if (type === "welkom") { regels.push(["Startsituatie", SITUATIES[body.startsituatie]]); regels.push(["Bijlage", "Startformulier " + SITUATIES[body.startsituatie] + ".pdf"]); }
       if (al) regels.push(["Let op", "Deze mail is al eens verstuurd op " + al.op.slice(0, 10)]);
       stuur({ t: "bevestig", id: id(), titel: "Mail versturen", regels, knop: "Versturen", klaar: "Verstuurd", link: "/intern/klant.html?id=" + k.id,
         verzoek: { method: "POST", url: "/intern/api/klant/stuur", body },

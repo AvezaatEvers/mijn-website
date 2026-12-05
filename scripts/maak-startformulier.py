@@ -451,13 +451,14 @@ def deel_bezittingen(f, sit):
     }.get(sit, 'Zet hieronder wat je nog meer hebt. De boekwaarde vind je op je laatste balans of jaarrekening. Weet je een '
                'bedrag niet zeker? Laat het leeg en stuur de aankoopfactuur mee. Dan zoeken wij het uit.')
     f.alinea(intro, grootte=8.6, kleur=TEKST, na=4)
+    # Bezittingen staan op een eigen pagina: de lijst vult de rest van die pagina
+    rijen = max(4, int((f.y - 60 - LABEL - 11) // (VELD_H + 5))) if getattr(f, 'vul', False) else 4
     if sit == 'starter':
-        f.tabel([('Wat is het?', 2.4), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.1)], 4, 'bezitting')
+        f.tabel([('Wat is het?', 2.4), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.1)], rijen, 'bezitting')
     elif sit == 'overstap':
-        f.tabel([('Wat is het?', 3), ('In gebruik sinds', 1)], 4, 'bezitting')
+        f.tabel([('Wat is het?', 3), ('In gebruik sinds', 1)], rijen, 'bezitting')
     else:
-        f.tabel([('Wat is het?', 2.1), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.15), ('Boekwaarde nu (€)', 1)],
-                4 if sit == 'moneymonk' else 5, 'bezitting')
+        f.tabel([('Wat is het?', 2.1), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.15), ('Boekwaarde nu (€)', 1)], rijen, 'bezitting')
 
 
 def deel_cijfers(f, sit):
@@ -587,6 +588,14 @@ def maak(sit):
     f.uitleg_blok(cfg['notitie'], cfg.get('bonnetjes', True))
     # Elk deel komt in zijn geheel op één pagina: past het niet meer, dan begint het op de volgende
     for deel in cfg['delen'] + [deel_bijlagen_en_ondertekening]:
+        if deel is deel_bezittingen:  # eigen pagina, de lijst vult de pagina
+            if f.y < H - 70:
+                f.nieuwe_pagina()
+            f.vast = f.vul = True
+            deel(f, sit)
+            f.vast = f.vul = False
+            f.nieuwe_pagina()
+            continue
         hoogte = hoogte_van(deel, sit, cfg)
         f.ruimte(hoogte + 4)
         f.vast = hoogte < H - 120  # past het deel op een pagina? Dan binnen het deel niet meer splitsen

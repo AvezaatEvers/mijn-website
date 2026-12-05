@@ -163,7 +163,7 @@ const WELKOM_SITUATIES = {
     ],
   },
   zelf: {
-    label: 'Eigen boekhoudprogramma',
+    label: 'Ander boekhoudprogramma',
     intro: 'Je deed je administratie tot nu toe zelf. Wij zetten je cijfers over naar MoneyMonk. Om te beginnen:',
     preheader: 'Exporteer je administratie uit je oude programma, activeer MoneyMonk en koppel je bank.',
     stappen: [
@@ -172,14 +172,14 @@ const WELKOM_SITUATIES = {
       ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
     ],
   },
-  excel: {
-    label: 'Houdt het bij in Excel',
-    intro: 'Je hield je administratie tot nu toe bij in Excel of een ander overzicht. Wij zetten het over naar MoneyMonk. Om te beginnen:',
-    preheader: 'Stuur je Excel-overzicht van dit jaar, activeer MoneyMonk en koppel je bank.',
+  handmatig: {
+    label: 'Geen boekhoudprogramma',
+    intro: 'Je hield je administratie tot nu toe zelf bij, zonder boekhoudprogramma: in Excel, op papier of in een map met bonnetjes. Wij zetten alles over naar MoneyMonk. Om te beginnen:',
+    preheader: 'Stuur wat je hebt van dit jaar (Excel, foto\'s of scans), activeer MoneyMonk en koppel je bank.',
     stappen: [
-      ['Stuur ons je overzicht van dit jaar', 'Je Excel-bestand met omzet en kosten, je openstaande facturen, je bezittingen (met aankoopdatum en prijs) en je ingediende btw-aangiftes van dit jaar.'],
+      ['Stuur ons wat je hebt van dit jaar', 'Een Excel-overzicht, of foto\'s en scans van je facturen en bonnetjes. Plus je openstaande facturen, je bezittingen (met aankoopdatum en prijs) en je ingediende btw-aangiftes.'],
       ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
-      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen. Je Excel heb je daarna niet meer nodig.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen en hoef je zelf niets meer bij te houden.'],
     ],
   },
   overstap: {
@@ -358,7 +358,7 @@ ${tabel(regels)}`) +
   },
 
   // 5. Welkom
-  // d.situatie: moneymonk (werkt al in MoneyMonk), zelf (eigen boekhoudprogramma), excel (Excel of eigen overzicht), overstap (andere boekhouder), starter (net begonnen)
+  // d.situatie: moneymonk (werkt al in MoneyMonk), zelf (eigen boekhoudprogramma), handmatig (geen programma: Excel, papier), overstap (andere boekhouder), starter (net begonnen)
   welkom(d, base = '') {
     const sit = Object.hasOwn(WELKOM_SITUATIES, d.situatie || '') ? (d.situatie || '') : '';
     const s = WELKOM_SITUATIES[sit];

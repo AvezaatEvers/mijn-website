@@ -31,7 +31,9 @@
   .vb-sit-knoppen button[aria-pressed="true"] { border-color: var(--accent); background: rgba(38,69,143,.06); box-shadow: 0 0 0 1px var(--accent) inset; }
   .vb-sit-knoppen button[aria-pressed="true"]::after { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/10px no-repeat; }
   .vb-sit.is-leeg > b { color: #B42318; }
-  .sit-hint { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .sit-hint { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .velden .schakel-rij { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; font-weight: 500; }
+  .velden .schakel-rij input { width: auto; margin: 0; }
   @media (max-width: 720px) { .vb-sit-knoppen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 <link rel="stylesheet" href="/intern/app.css?v=9">
@@ -161,9 +163,9 @@
             <label>Status<select name="status"><option value="klant">Klant</option><option value="prospect">Lead</option><option value="gestopt">Gestopt</option><option value="verloren">Verloren (lead)</option></select></label>
             <label>Hoe kwam deze binnen?<select name="herkomst"><option value="">Onbekend</option><option value="moneymonk">MoneyMonk</option><option value="trustoo">Trustoo</option><option value="netwerk">Eigen netwerk</option><option value="google">Google</option><option value="website">Website (formulier)</option><option value="anders">Anders</option></select></label>
             <label>Startdatum<input name="start" type="date"></label>
-            <label>Startsituatie<select name="startsituatie"><option value="">Nog niet gekozen</option><option value="moneymonk">Werkt al in MoneyMonk</option><option value="zelf">Ander boekhoudprogramma</option><option value="handmatig">Geen boekhoudprogramma</option><option value="overstap">Van een andere boekhouder</option><option value="starter">Net gestart</option></select><small class="sit-hint" id="sit-hint">Bepaalt de welkomstpagina en welk startformulier met de welkomstmail meegaat.</small></label>
-            <label class="schakel-rij"><input type="checkbox" name="pastNiet"> Lead past niet bij ons (bv, alleen IB-aangifte, nep)</label>
-            <label>Link naar voorstel<input name="voorstelLink" type="url" placeholder="https://"></label>
+            <label class="breed">Startsituatie<select name="startsituatie"><option value="">Nog niet gekozen</option><option value="moneymonk">Werkt al in MoneyMonk</option><option value="zelf">Ander boekhoudprogramma</option><option value="handmatig">Geen boekhoudprogramma</option><option value="overstap">Van een andere boekhouder</option><option value="starter">Net gestart</option></select><small class="sit-hint" id="sit-hint">Bepaalt de welkomstpagina en welk startformulier met de welkomstmail meegaat.</small></label>
+            <label class="breed">Link naar voorstel<input name="voorstelLink" type="url" placeholder="https://"></label>
+            <label class="schakel-rij"><input type="checkbox" name="pastNiet"> Lead past niet bij ons (bijvoorbeeld alleen een IB-aangifte, of een nepaanvraag)</label>
             <label class="breed">Interne notitie<textarea name="notitie" maxlength="2000" placeholder="Alleen intern zichtbaar"></textarea></label>
             <div class="breed" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <button class="db-knop" type="submit">Opslaan</button>

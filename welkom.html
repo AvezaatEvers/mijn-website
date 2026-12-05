@@ -257,7 +257,7 @@
           <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: startformulier invullen en opsturen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
             <div class="wk-stap-kop"><h3>Vul je startformulier in</h3><span class="wk-tijd" id="wk-formulier-tijd">15 min</span></div>
-            <p>Eén formulier met alles wat we van je nodig hebben, zoals je btw-nummer, je bankrekeningen<span data-voor="zelf handmatig overstap standaard"> en je cijfers op de dag dat wij beginnen</span><span data-voor="moneymonk starter"> en je voorlopige aanslag</span>. Je vult het in op je computer en mailt het ons terug, samen met een kopie van je identiteitsbewijs en een uittreksel van de KvK.</p>
+            <p>Eén formulier met alles wat we van je nodig hebben, zoals je btw-nummer, je bankrekeningen<span data-voor="zelf handmatig overstap standaard"> en je cijfers op de dag dat wij beginnen</span><span data-voor="moneymonk starter"> en je voorlopige aanslag</span>. Je vult het in op je computer en mailt het ons terug, met de bijlagen die op het formulier staan.</p>
             <p class="wk-tip-klein" data-voor="starter">Dit formulier is speciaal voor starters, dus kort: geen oude cijfers en geen beginbalans.</p>
             <p class="wk-tip-klein" data-voor="moneymonk">Met dit formulier controleren we of je gegevens in MoneyMonk volledig en juist zijn.</p>
             <p class="wk-tip-klein" data-voor="zelf">Heb je een balans of jaarcijfers uit je programma? Stuur die mee, dat scheelt je invulwerk.</p>
@@ -266,9 +266,9 @@
             <p class="wk-tip-klein"><strong>Goed om te weten:</strong> bonnetjes en facturen van vóór je start bij ons hoef je niet te sturen. Die bewaar je zelf.</p>
             <div class="wk-acties">
               <a class="wk-download" id="wk-formulier" href="/downloads/startformulier.pdf" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download het startformulier</a>
-              <a class="wk-actie" id="wk-mail-formulier" href="mailto:info@avezaatenevers.nl?subject=Startformulier">Mail het ingevulde formulier<small class="wk-actie-hint">Met de bijlagen</small></a>
+              <a class="wk-actie" id="wk-mail-formulier" href="mailto:info@avezaatenevers.nl?subject=Startformulier">Mail het ingevulde formulier</a>
             </div>
-            <p class="wk-tip-klein"><strong>Tip:</strong> met de gratis app KopieID van de Rijksoverheid maak je een veilige kopie van je identiteitsbewijs. Liever samen invullen? App ons, dan lopen we het in tien minuten door.</p>
+            <p class="wk-tip-klein">Liever samen invullen? App ons, dan lopen we het in tien minuten door.</p>
           </div>
         </li>
         <li class="wk-stap wk-in" data-stap="mm-uitnodigen" data-voor="moneymonk">
@@ -486,7 +486,7 @@
     document.getElementById('wk-formulier').href = '/downloads/startformulier-' + sit + '.pdf';
     document.getElementById('wk-formulier-tijd').textContent = ({ starter: 10, moneymonk: 10, overstap: 10, zelf: 15, handmatig: 20 })[sit] + ' min';
   }
-  mailLink('wk-mail-formulier', 'Startformulier', 'In de bijlage stuur ik:\n- mijn ingevulde startformulier\n- een kopie van mijn identiteitsbewijs\n- een recent KvK-uittreksel\n- een bankafschrift met mijn naam en IBAN');
+  mailLink('wk-mail-formulier', 'Startformulier', 'In de bijlage stuur ik mijn ingevulde startformulier en de bijlagen die erop staan.');
 
   // Checklist met voortgang, bewaard in deze browser
   var SLEUTEL = 'ae-welkom-' + (naam || 'klant').toLowerCase() + (sit === 'standaard' ? '' : '-' + sit);

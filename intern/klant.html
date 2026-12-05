@@ -31,6 +31,7 @@
   .vb-sit-knoppen button[aria-pressed="true"] { border-color: var(--accent); background: rgba(38,69,143,.06); box-shadow: 0 0 0 1px var(--accent) inset; }
   .vb-sit-knoppen button[aria-pressed="true"]::after { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/10px no-repeat; }
   .vb-sit.is-leeg > b { color: #B42318; }
+  .sit-hint { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 400; }
   @media (max-width: 720px) { .vb-sit-knoppen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 <link rel="stylesheet" href="/intern/app.css?v=9">
@@ -160,6 +161,7 @@
             <label>Status<select name="status"><option value="klant">Klant</option><option value="prospect">Lead</option><option value="gestopt">Gestopt</option><option value="verloren">Verloren (lead)</option></select></label>
             <label>Hoe kwam deze binnen?<select name="herkomst"><option value="">Onbekend</option><option value="moneymonk">MoneyMonk</option><option value="trustoo">Trustoo</option><option value="netwerk">Eigen netwerk</option><option value="google">Google</option><option value="website">Website (formulier)</option><option value="anders">Anders</option></select></label>
             <label>Startdatum<input name="start" type="date"></label>
+            <label>Startsituatie<select name="startsituatie"><option value="">Nog niet gekozen</option><option value="moneymonk">Werkt al in MoneyMonk</option><option value="zelf">Ander boekhoudprogramma</option><option value="handmatig">Geen boekhoudprogramma</option><option value="overstap">Van een andere boekhouder</option><option value="starter">Net gestart</option></select><small class="sit-hint" id="sit-hint">Bepaalt de welkomstpagina en welk startformulier met de welkomstmail meegaat.</small></label>
             <label class="schakel-rij"><input type="checkbox" name="pastNiet"> Lead past niet bij ons (bv, alleen IB-aangifte, nep)</label>
             <label>Link naar voorstel<input name="voorstelLink" type="url" placeholder="https://"></label>
             <label class="breed">Interne notitie<textarea name="notitie" maxlength="2000" placeholder="Alleen intern zichtbaar"></textarea></label>
@@ -215,6 +217,10 @@
   function d(s) { if (!s) return ''; var p = s.slice(0, 10).split('-'); return +p[2] + ' ' + MAAND[+p[1] - 1] + ' ' + p[0]; }
   function dt(s) { var x = new Date(s); return x.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + x.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // Startsituaties (zelfde sleutels als WELKOM_SITUATIES in lib/mails.js)
+  var SIT = { moneymonk: 'Werkt al in MoneyMonk', zelf: 'Ander boekhoudprogramma', handmatig: 'Geen boekhoudprogramma', overstap: 'Van een andere boekhouder', starter: 'Net gestart' };
+  // Voorstel uit het kennismakingsformulier of de planner (start = net gestart, boekhouder = overstap)
+  function sitUitAanvraag(k) { var s = ((k.lead || {}).situatie || ''); return s === 'start' ? 'starter' : s === 'boekhouder' ? 'overstap' : ''; }
   function naamVan(w) { return w === 'daan' ? 'Daan' : w === 'koen' ? 'Koen' : w === 'gepland' ? 'automatisch' : w === 'klant' ? 'klant' : w === 'formulier' ? 'websiteformulier' : w; }
   function api(pad, opt) {
     return fetch(pad, Object.assign({ headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' }, opt || {}))
@@ -230,7 +236,7 @@
     var ini = String(k.bedrijf || k.naam || '?').replace(/[^A-Za-zÀ-ÿ ]/g, '').split(/\s+/).filter(Boolean);
     document.getElementById('avatar').textContent = ((ini[0] || '?')[0] + (ini[1] ? ini[1][0] : '')).toUpperCase();
     document.getElementById('sub').innerHTML = [k.bedrijf ? esc(k.naam) : '', esc(k.email), k.telefoon ? esc(k.telefoon) : ''].filter(Boolean).join(' <i>·</i> ') +
-      '<br>' + (k.boekhouder ? 'Boekhouder ' + naamVan(k.boekhouder) : '<span class="let-op">Nog geen boekhouder</span>') + (k.start && k.status === 'klant' ? ' <i>·</i> klant sinds ' + d(k.start) : '') + (k.herkomst ? ' <i>·</i> via ' + esc({ moneymonk: 'MoneyMonk', trustoo: 'Trustoo', netwerk: 'eigen netwerk', google: 'Google', website: 'de website', anders: 'anders' }[k.herkomst] || '') : '');
+      '<br>' + (k.boekhouder ? 'Boekhouder ' + naamVan(k.boekhouder) : '<span class="let-op">Nog geen boekhouder</span>') + (k.start && k.status === 'klant' ? ' <i>·</i> klant sinds ' + d(k.start) : '') + (k.startsituatie ? ' <i>·</i> ' + esc(SIT[k.startsituatie]) : '') + (k.herkomst ? ' <i>·</i> via ' + esc({ moneymonk: 'MoneyMonk', trustoo: 'Trustoo', netwerk: 'eigen netwerk', google: 'Google', website: 'de website', anders: 'anders' }[k.herkomst] || '') : '');
     document.getElementById('kop').hidden = false; document.getElementById('laad').hidden = true;
     document.getElementById('inhoud').hidden = false;
 
@@ -327,7 +333,9 @@
 
     // Formulier
     var f = document.getElementById('gegevens');
-    ['naam', 'bedrijf', 'email', 'telefoon', 'boekhouder', 'status', 'herkomst', 'start', 'voorstelLink', 'notitie'].forEach(function (n) { f.elements[n].value = k[n] || ''; }); f.elements.pastNiet.checked = !!k.pastNiet;
+    ['naam', 'bedrijf', 'email', 'telefoon', 'boekhouder', 'status', 'herkomst', 'start', 'startsituatie', 'voorstelLink', 'notitie'].forEach(function (n) { f.elements[n].value = k[n] || ''; });
+    var voorstel = sitUitAanvraag(k);
+    document.getElementById('sit-hint').textContent = !k.startsituatie && voorstel ? 'Volgens de aanvraag: ' + SIT[voorstel] + '. Bepaalt de welkomstpagina en het startformulier.' : 'Bepaalt de welkomstpagina en welk startformulier met de welkomstmail meegaat.'; f.elements.pastNiet.checked = !!k.pastNiet;
   }
 
   var IC = {
@@ -413,7 +421,8 @@
     var sit = klant.startsituatie || '', el = document.getElementById('vb-sit');
     el.hidden = huidig !== 'welkom';
     el.classList.toggle('is-leeg', !sit);
-    document.getElementById('vb-sit-vraag').textContent = sit ? 'Startsituatie: bepaalt de welkomstpagina' : 'Kies eerst de startsituatie van deze klant';
+    var voorstel = sitUitAanvraag(klant);
+    document.getElementById('vb-sit-vraag').textContent = sit ? 'Startsituatie: bepaalt de welkomstpagina en het startformulier in de bijlage' : 'Kies eerst de startsituatie van deze klant' + (voorstel ? ' (volgens de aanvraag: ' + SIT[voorstel] + ')' : '');
     document.querySelectorAll('#vb-sit-knoppen [data-sit]').forEach(function (k) { k.setAttribute('aria-pressed', k.dataset.sit === sit ? 'true' : 'false'); });
     var zonder = huidig === 'welkom' && !sit;
     stuurKnop.disabled = zonder; document.getElementById('vb-test').disabled = zonder;

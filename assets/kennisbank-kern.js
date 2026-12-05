@@ -240,7 +240,7 @@ ${a.foto ? `<div class="container kb-held"><img src="${fotoUrl(a.foto.id, 1600)}
 ${body}
       <div class="art-auteur">
         <span class="ph-av">${auteurs.map((x) => `<img src="${AUTEURS[x].foto}" alt="${esc(AUTEURS[x].naam)}" width="44" height="44">`).join("")}</span>
-        <p><strong>Geschreven door ${esc(door)}</strong>Boekhouders en oprichters van Avezaat &amp; Evers. Dagelijks bezig met de administratie en aangiftes van zzp’ers. <a href="/over-ons">Over ons</a></p>
+        <p><strong>Geschreven door ${esc(door)}</strong>${auteurs.length > 1 ? "Boekhouders en oprichters" : "Boekhouder en mede-oprichter"} van Avezaat &amp; Evers. Dagelijks bezig met de administratie en aangiftes van zzp’ers. <a href="/over-ons">Over ons</a></p>
       </div>
       <p class="meta">Dit artikel geeft algemene informatie. Voor je eigen situatie kun je het beste even contact met ons opnemen, of kijken op de website van de Belastingdienst.</p>
     </div>
@@ -266,13 +266,46 @@ export function pagina(sjabloon, a, opties = {}) {
 }
 
 // Kaart voor het kennisbankoverzicht (zelfde opbouw als de vaste artikelen)
+// Onderwerp als korte sleutel voor filter en kleur: "Inkomsten­belasting" -> "inkomstenbelasting"
+export const onderwerpSleutel = (s) => String(s || "kennisbank").replace(/\u00ad|&shy;/g, "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "kennisbank";
+const MAAND_KORT = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+export const maandKort = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : `${MAAND_KORT[d.getMonth()]} ${d.getFullYear()}`; };
+// "4 min lezen · nov 2026" (leestijd en datum zijn allebei optioneel)
+export const kaartMeta = (min, iso) => [min ? `${min} min lezen` : "", iso ? `<time datetime="${dag(iso)}">${maandKort(iso)}</time>` : ""].filter(Boolean).join(" · ");
+
+// Kaart voor het kennisbankoverzicht (zelfde opbouw als de vaste artikelen in kennisbank/index.html).
+// x: regel uit de lijst, eventueel aangevuld met leestijd, foto en fotoAlt uit het artikel.
 export function kaart(x) {
-  return `<a class="card article-card" href="/kennisbank/${escAttr(x.slug)}">
-        <span class="pill">${esc(x.categorie || "Kennisbank")}</span>
-        <h2 style="font-size:22px">${esc(x.titel)}</h2>
+  const cat = x.categorie || "Kennisbank";
+  const beeld = x.foto && x.foto.id
+    ? `<img class="kb-beeld" src="${fotoUrl(x.foto.id, 800)}" alt="${escAttr(x.fotoAlt || "")}" width="${x.foto.b || 1600}" height="${x.foto.h || 1000}" loading="lazy" decoding="async">`
+    : "";
+  return `<a class="kb-kaart${beeld ? " met-beeld" : ""}" href="/kennisbank/${escAttr(x.slug)}" data-cat="${onderwerpSleutel(cat)}">${beeld}
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-${onderwerpSleutel(cat)}">${esc(cat)}</span></span>
+        <h3>${esc(x.titel)}</h3>
         <p>${esc(x.samenvatting || "")}</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">${kaartMeta(x.leestijd, x.bijgewerkt || x.gepubliceerd)}</span>
       </a>`;
+}
+
+// Alle kaarten uit de html van het overzicht halen (voor buildscript, edge function en JSON-LD)
+export function kaartenUit(html) {
+  const t = (s) => String(s || "").replace(/<[^>]+>/g, "").replace(/&shy;|\u00ad/g, "").replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, " ").trim();
+  const uit = [];
+  for (const m of String(html).matchAll(/<a class="kb-kaart[^"]*" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const g = (re) => t((m[2].match(re) || [])[1]);
+    uit.push({ href: m[1].replace(/\.html$/, ""), titel: g(/<h3[^>]*>([\s\S]*?)<\/h3>/), samenvatting: g(/<p>([\s\S]*?)<\/p>/), categorie: g(/<span class="kb-onderwerp[^"]*">([\s\S]*?)<\/span>/) });
+  }
+  return uit;
+}
+
+// JSON-LD voor het overzicht: een ItemList met alle artikelen, in de volgorde van de pagina
+export function overzichtLd(kaarten) {
+  const ld = {
+    "@context": "https://schema.org", "@type": "ItemList", name: "Kennisbank voor zzp'ers",
+    itemListElement: kaarten.map((k, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + k.href, name: k.titel })),
+  };
+  return `<script type="application/ld+json" id="kb-lijst-ld">\n${JSON.stringify(ld, null, 1).replace(/</g, "\\u003c")}\n</script>`;
 }
 
 // Velden die naar de gepubliceerde versie gaan

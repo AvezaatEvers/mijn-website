@@ -4,7 +4,7 @@
 import { zoekKennis, tokens } from "./kennis.js";
 import { PROCESSEN, GROEPEN, proces } from "./processen.js";
 import { synchroniseer, dagplan, verwerkMissie, GIDS } from "./dagplan.js";
-import { TYPES, HANDMATIG } from "../klant-mails.js";
+import { TYPES, HANDMATIG, SITUATIES } from "../klant-mails.js";
 import { KANALEN, ONDERWERPEN, SOORTEN, GEVOEL } from "../inzichten.js";
 import { log as logboekRegel, leesLogboek } from "../logboek.js";
 import { urenOverzicht, urenToevoegen, urenAanpassen, urenVerwijderen } from "../uren.js";
@@ -153,13 +153,13 @@ const TOOLS = [
   { name: "klant_toevoegen", description: "Stel voor een nieuwe klant of lead toe te voegen. Wordt pas opgeslagen als de gebruiker op Bevestigen klikt. Naam en e-mailadres zijn verplicht; vraag ze na als ze ontbreken.",
     input_schema: { type: "object", properties: { naam: { type: "string", description: "Naam contactpersoon" }, bedrijf: { type: "string" }, email: { type: "string" }, telefoon: { type: "string" },
       status: { type: "string", enum: ["klant", "prospect"], description: "prospect = lead" }, herkomst: { type: "string", enum: ["moneymonk", "trustoo", "netwerk", "google", "website", "anders"], description: "Waar de lead vandaan kwam" }, boekhouder: { type: "string", enum: ["koen", "daan"] }, start: { type: "string", description: "Startdatum JJJJ-MM-DD" },
-      notitie: { type: "string" }, branche: { type: "string" }, kor: { type: "boolean" }, icp: { type: "boolean" }, partner: { type: "boolean" } }, required: ["naam", "email"] } },
-  { name: "klant_bijwerken", description: "Stel een wijziging voor aan een bestaande klant of lead: status (klant, prospect, gestopt, verloren), contactgegevens, boekhouder, startdatum, notitie of fiscaal profiel. Wordt pas opgeslagen na Bevestigen.",
+      notitie: { type: "string" }, startsituatie: { type: "string", enum: Object.keys(SITUATIES), description: "Hoe de klant start: moneymonk (werkt al in MoneyMonk), zelf (ander boekhoudprogramma), handmatig (geen boekhoudprogramma), overstap (van een andere boekhouder), starter (net gestart). Bepaalt welkomstpagina en startformulier." }, branche: { type: "string" }, kor: { type: "boolean" }, icp: { type: "boolean" }, partner: { type: "boolean" } }, required: ["naam", "email"] } },
+  { name: "klant_bijwerken", description: "Stel een wijziging voor aan een bestaande klant of lead: status (klant, prospect, gestopt, verloren), contactgegevens, boekhouder, startdatum, startsituatie, notitie of fiscaal profiel. Wordt pas opgeslagen na Bevestigen.",
     input_schema: { type: "object", properties: { klant_id: { type: "string" }, naam: { type: "string" }, bedrijf: { type: "string" }, email: { type: "string" }, telefoon: { type: "string" },
       status: { type: "string", enum: ["klant", "prospect", "gestopt", "verloren"] }, herkomst: { type: "string", enum: ["moneymonk", "trustoo", "netwerk", "google", "website", "anders"], description: "Waar de lead vandaan kwam" }, boekhouder: { type: "string", enum: ["koen", "daan"] }, start: { type: "string", description: "JJJJ-MM-DD" },
-      notitie: { type: "string", description: "Vervangt de vaste notitie" }, branche: { type: "string" }, kor: { type: "boolean" }, icp: { type: "boolean" }, partner: { type: "boolean" }, urencriterium: { type: "boolean" }, tevreden: { type: "boolean" } }, required: ["klant_id"] } },
+      notitie: { type: "string", description: "Vervangt de vaste notitie" }, startsituatie: { type: "string", enum: Object.keys(SITUATIES), description: "Hoe de klant start: moneymonk (werkt al in MoneyMonk), zelf (ander boekhoudprogramma), handmatig (geen boekhoudprogramma), overstap (van een andere boekhouder), starter (net gestart). Bepaalt welkomstpagina en startformulier." }, branche: { type: "string" }, kor: { type: "boolean" }, icp: { type: "boolean" }, partner: { type: "boolean" }, urencriterium: { type: "boolean" }, tevreden: { type: "boolean" } }, required: ["klant_id"] } },
   { name: "mail_versturen", description: "Stel voor een mail naar een klant te sturen: een vast sjabloon (welkom, checkIn, nps, kwartaal, kwartaalTweede, jaareinde, inkomstenbelasting, review, aanbevelen, jubileum, voorstelHerinnering) of type 'bericht' met een eigen onderwerp en tekst in onze huisstijl. De mail gaat pas na Bevestigen; de gebruiker kan eerst een voorbeeld zien. Schrijf bij 'bericht' in je-vorm, kort, zonder aanhef en zonder afsluiting (die voegt het sjabloon toe).",
-    input_schema: { type: "object", properties: { klant_id: { type: "string" }, type: { type: "string", enum: [...HANDMATIG, "bericht"] }, onderwerp: { type: "string" }, tekst: { type: "string", description: "Alleen bij type bericht. Alinea's scheiden met een lege regel." } }, required: ["klant_id", "type"] } },
+    input_schema: { type: "object", properties: { klant_id: { type: "string" }, type: { type: "string", enum: [...HANDMATIG, "bericht"] }, onderwerp: { type: "string" }, tekst: { type: "string", description: "Alleen bij type bericht. Alinea's scheiden met een lege regel." }, startsituatie: { type: "string", enum: Object.keys(SITUATIES), description: "Alleen bij type welkom: moneymonk = werkt al in MoneyMonk, zelf = deed de administratie zelf in een ander boekhoudprogramma, handmatig = gebruikte geen boekhoudprogramma (Excel, papier, map met bonnetjes), overstap = kwam van een andere boekhouder, starter = net gestart (geen beginbalans). Bepaalt de welkomstpagina. Verplicht als de klant nog geen startsituatie heeft; vraag het na als je het niet weet." } }, required: ["klant_id", "type"] } },
   { name: "contact_vastleggen", description: "Leg direct een contactmoment met een klant vast (telt mee voor de inzichten en NPS-adviezen).",
     input_schema: { type: "object", properties: { klant_id: { type: "string" }, kanaal: { type: "string", enum: Object.keys(KANALEN) }, richting: { type: "string", enum: ["klant", "wij"], description: "klant = de klant nam contact op" },
       onderwerp: { type: "string", enum: Object.keys(ONDERWERPEN) }, soort: { type: "string", enum: Object.keys(SOORTEN) }, opgelost: { type: "boolean" }, gevoel: { type: "string", enum: Object.keys(GEVOEL) },
@@ -275,9 +275,10 @@ async function voerUit(naam, input, c) {
       const body = { naam: schoon(input.naam), bedrijf: schoon(input.bedrijf || ""), email, telefoon: schoon(input.telefoon || "", 30), status: input.status === "prospect" ? "prospect" : "klant",
         boekhouder: ["koen", "daan"].includes(input.boekhouder) ? input.boekhouder : wie, start: datumOk(input.start), notitie: schoon(input.notitie || "", 2000) };
       if (["moneymonk", "trustoo", "netwerk", "google", "website", "anders"].includes(input.herkomst)) body.herkomst = input.herkomst;
+      if (Object.hasOwn(SITUATIES, input.startsituatie || "")) body.startsituatie = input.startsituatie;
       const pr = {}; ["kor", "icp", "partner"].forEach((x) => { if (typeof input[x] === "boolean") pr[x] = input[x]; }); if (input.branche) pr.branche = schoon(input.branche, 60);
       if (Object.keys(pr).length) body.profiel = pr;
-      const regels = [["Naam", body.naam], ["Bedrijf", body.bedrijf], ["E-mail", body.email], ["Telefoon", body.telefoon], ["Status", body.status === "prospect" ? "Lead" : "Klant"], ["Boekhouder", NAMEN[body.boekhouder]], ["Bron", body.herkomst], ["Start", body.start], ["Branche", pr.branche], ["Notitie", body.notitie]].filter((r) => r[1]);
+      const regels = [["Naam", body.naam], ["Bedrijf", body.bedrijf], ["E-mail", body.email], ["Telefoon", body.telefoon], ["Status", body.status === "prospect" ? "Lead" : "Klant"], ["Boekhouder", NAMEN[body.boekhouder]], ["Bron", body.herkomst], ["Start", body.start], ["Startsituatie", SITUATIES[body.startsituatie]], ["Branche", pr.branche], ["Notitie", body.notitie]].filter((r) => r[1]);
       stuur({ t: "bevestig", id: id(), titel: body.status === "prospect" ? "Nieuwe lead toevoegen" : "Nieuwe klant toevoegen", regels, knop: "Toevoegen", klaar: "Toegevoegd",
         verzoek: { method: "POST", url: "/intern/api/klanten", body } });
       return { status: "Wacht op bevestiging van de gebruiker (knop Toevoegen in de kaart). Nog niet opgeslagen." };
@@ -295,6 +296,7 @@ async function voerUit(naam, input, c) {
       const pr = {}; ["kor", "icp", "partner", "urencriterium"].forEach((x) => { if (typeof input[x] === "boolean") { pr[x] = input[x]; regels.push([x.toUpperCase() === "KOR" || x === "icp" ? x.toUpperCase() : x.charAt(0).toUpperCase() + x.slice(1), input[x] ? "ja" : "nee"]); } });
       if (input.branche) { pr.branche = schoon(input.branche, 60); regels.push(["Branche", pr.branche]); }
       if (Object.keys(pr).length) body.profiel = pr;
+      if (Object.hasOwn(SITUATIES, input.startsituatie || "")) { body.startsituatie = input.startsituatie; regels.push(["Startsituatie", (k.startsituatie && k.startsituatie !== input.startsituatie ? SITUATIES[k.startsituatie] + " → " : "") + SITUATIES[input.startsituatie]]); }
       if (regels.length === 0) return { fout: "Geen wijziging opgegeven" };
       stuur({ t: "bevestig", id: id(), titel: "Wijzigen: " + (k.bedrijf || k.naam), regels, knop: "Opslaan", klaar: "Opgeslagen", link: "/intern/klant.html?id=" + k.id,
         verzoek: { method: "PATCH", url: "/intern/api/klant", body } });
@@ -311,14 +313,20 @@ async function voerUit(naam, input, c) {
         body.onderwerp = schoon(input.onderwerp || "", 140); body.tekst = String(input.tekst || "").replace(/[<>]/g, "").trim().slice(0, 4000);
         if (!body.onderwerp || !body.tekst) return { fout: "Bij een eigen bericht zijn onderwerp en tekst nodig" };
       }
+      if (type === "welkom") {
+        const sit = Object.hasOwn(SITUATIES, input.startsituatie || "") ? input.startsituatie : k.startsituatie;
+        if (!sit) return { fout: "Welke startsituatie heeft deze klant? Kies uit: " + Object.entries(SITUATIES).map(([s, l]) => s + " (" + l + ")").join(", ") + ". Vraag het na en geef het mee als startsituatie." };
+        body.startsituatie = sit;
+      }
       const al = (k.log || []).find((l) => l.type === type && l.ok && !l.test && type !== "bericht");
       const regels = [["Aan", (k.naam || "") + " <" + k.email + ">"], ["Mail", type === "bericht" ? "Eigen bericht" : TYPES[type].label]];
       if (type === "bericht") { regels.push(["Onderwerp", body.onderwerp]); regels.push(["Tekst", body.tekst]); }
+      if (type === "welkom") { regels.push(["Startsituatie", SITUATIES[body.startsituatie]]); regels.push(["Bijlage", "Startformulier " + SITUATIES[body.startsituatie] + ".pdf"]); }
       if (al) regels.push(["Let op", "Deze mail is al eens verstuurd op " + al.op.slice(0, 10)]);
       stuur({ t: "bevestig", id: id(), titel: "Mail versturen", regels, knop: "Versturen", klaar: "Verstuurd", link: "/intern/klant.html?id=" + k.id,
         verzoek: { method: "POST", url: "/intern/api/klant/stuur", body },
         test: { method: "POST", url: "/intern/api/klant/stuur", body: { ...body, test: true } },
-        voorbeeld: "/intern/api/klant/voorbeeld?" + new URLSearchParams(type === "bericht" ? { id: k.id, type, onderwerp: body.onderwerp, tekst: body.tekst } : { id: k.id, type }) });
+        voorbeeld: "/intern/api/klant/voorbeeld?" + new URLSearchParams(type === "bericht" ? { id: k.id, type, onderwerp: body.onderwerp, tekst: body.tekst } : { id: k.id, type, ...(body.startsituatie ? { startsituatie: body.startsituatie } : {}) }) });
       return { status: "Mail staat klaar; de gebruiker kan een voorbeeld bekijken en moet op Versturen klikken. Nog niet verstuurd." };
     }
     case "mail_ontwerpen": {

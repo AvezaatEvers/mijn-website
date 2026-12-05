@@ -14,14 +14,14 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/style.css?v=157">
+<link rel="stylesheet" href="/assets/style.css?v=164">
 <link rel="stylesheet" href="/intern/klanten.css?v=7">
 <link rel="stylesheet" href="/intern/app.css?v=9">
 <style>
-  #f-status button { display: inline-flex; align-items: center; gap: 6px; }
-  #f-status .tel { font-size: 12px; font-weight: 500; color: #9CA3AF; }
-  #f-status .tel-o { font-size: 11px; font-weight: 700; line-height: 1; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #F97316; color: #fff; display: inline-grid; place-items: center; }
-  #f-status .tel-o[hidden] { display: none; }
+  #f-status button, #f-wie button { display: inline-flex; align-items: center; gap: 6px; }
+  #f-status .tel, #f-wie .tel { font-size: 12px; font-weight: 500; color: #9CA3AF; }
+  #f-status .tel-o, #f-wie .tel-o { font-size: 11px; font-weight: 700; line-height: 1; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #F97316; color: #fff; display: inline-grid; place-items: center; }
+  #f-status .tel-o[hidden], #f-wie .tel-o[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -40,9 +40,9 @@
       <div class="db-kop">
         <div class="filters" id="f-wie">
           <button type="button" data-v="ik" class="is-aan">Mijn klanten</button>
-          <button type="button" data-v="koen">Koen</button>
-          <button type="button" data-v="daan">Daan</button>
-          <button type="button" data-v="alle">Alle</button>
+          <button type="button" data-v="koen">Koen<span class="tel-o" hidden></span><span class="tel"></span></button>
+          <button type="button" data-v="daan">Daan<span class="tel-o" hidden></span><span class="tel"></span></button>
+          <button type="button" data-v="alle">Alle<span class="tel-o" hidden></span><span class="tel"></span></button>
         </div>
         <div class="filters" id="f-status">
           <button type="button" data-v="klant" class="is-aan">Klanten<span class="tel-o" hidden></span><span class="tel"></span></button>
@@ -98,6 +98,16 @@
       var o = b.querySelector('.tel-o');
       o.hidden = !open; o.textContent = open || '';
       o.title = open ? open + (open === 1 ? ' met een open melding' : ' met open meldingen') : '';
+      b.querySelector('.tel').textContent = klanten.length ? groep.length : '';
+    });
+    // Zelfde tellers per boekhouder, binnen het gekozen tabblad (Klanten, Leads, ...): zo zie je ook waar de ander actie nodig heeft.
+    document.querySelectorAll('#f-wie button').forEach(function (b) {
+      var o = b.querySelector('.tel-o'); if (!o) return;
+      var v = b.dataset.v;
+      var groep = klanten.filter(function (k) { return k.status === fStatus && (v === 'alle' || k.boekhouder === v || !k.boekhouder); });
+      var open = groep.filter(function (k) { return k.meldingen > 0; }).length;
+      o.hidden = !open; o.textContent = open || '';
+      o.title = open ? open + ' met actie nodig' : '';
       b.querySelector('.tel').textContent = klanten.length ? groep.length : '';
     });
   }

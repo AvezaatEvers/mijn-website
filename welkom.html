@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#26458F">
-<link rel="stylesheet" href="/assets/style.css?v=157">
+<link rel="stylesheet" href="/assets/style.css?v=164">
 <style>
   .wk { --wk-shadow: 0 1px 2px rgba(17,24,39,.04), 0 12px 32px -12px rgba(17,24,39,.14); }
 
@@ -150,6 +150,13 @@
   .wk-tip-klein { margin-top: 2px !important; font-size: 13px !important; }
   .wk-actie { margin-top: 4px; font-size: 14px; }
   .wk-stap .store-badges { margin-top: 8px; }
+  .wk-sublijst { margin: 4px 0 2px; padding-left: 18px; color: var(--text); font-size: 14.5px; line-height: 1.5; }
+  .wk-sublijst li { margin: 2px 0; }
+  .wk-acties { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 4px; }
+  .wk-acties { align-items: center; margin: 10px 0 2px; gap: 8px 18px; }
+  .wk-acties .wk-actie { margin-top: 0; }
+  .wk-download { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; transition: background .2s; }
+  .wk-download:hover { background: #1E3A7B; }
   .wk-stap .store-badges img { height: 32px; width: auto; }
   @media (max-width: 700px) {
     .wk-stap { padding: 12px 14px; gap: 12px; }
@@ -208,7 +215,12 @@
       <div class="stack" style="gap:20px">
         <span class="pill wk-pill wk-in"><i aria-hidden="true"></i>Welkom aan boord</span>
         <h1 class="wk-in" style="--d:.08s">Welkom<span id="wk-naam"></span>.</h1>
-        <p class="lead wk-in" style="--d:.16s">Fijn dat je voor ons kiest. Hier zie je precies wat er de komende weken gebeurt, en wat je zelf in een paar minuten regelt. De rest doen wij.</p>
+        <p class="lead wk-in" style="--d:.16s" data-voor="standaard">Fijn dat je voor ons kiest. Hier zie je precies wat er de komende weken gebeurt, en wat je zelf in een paar minuten regelt. De rest doen wij.</p>
+        <p class="lead wk-in" style="--d:.16s" data-voor="moneymonk">Fijn dat je voor ons kiest. Je werkt al in MoneyMonk, dus je hoeft niets opnieuw op te zetten: je geeft ons toegang en wij nemen het over. Hier zie je wat je daarvoor regelt.</p>
+        <p class="lead wk-in" style="--d:.16s" data-voor="zelf">Fijn dat je voor ons kiest. Je deed je administratie tot nu toe zelf. Wij zetten je beginstand over naar MoneyMonk; jij vult één startformulier in. Hier zie je precies wat je zelf regelt.</p>
+        <p class="lead wk-in" style="--d:.16s" data-voor="handmatig">Fijn dat je voor ons kiest. Je hield je administratie tot nu toe zelf bij, zonder boekhoudprogramma: in Excel, op papier of in een map met bonnetjes. Wij nemen je administratie over in MoneyMonk. Je oude bonnetjes bewaar je zelf. Hier zie je wat je zelf regelt.</p>
+        <p class="lead wk-in" style="--d:.16s" data-voor="overstap">Fijn dat je voor ons kiest. Overstappen is minder werk dan je denkt: jij zegt op bij je oude boekhouder, de overdracht van je gegevens regelen wij. Hier zie je wat je zelf regelt.</p>
+        <p class="lead wk-in" style="--d:.16s" data-voor="starter">Fijn dat je voor ons kiest, en gefeliciteerd met je nieuwe bedrijf! Je begint met een schone lei: geen oude cijfers en geen beginbalans. Hier zie je wat je zelf in een paar minuten regelt.</p>
         <div class="wk-wie wk-in" style="--d:.24s">
           <img class="wk-avatar" id="wk-foto" src="/assets/img/daan-160.webp?v=4" alt="" width="160" height="160">
           <p>Jouw vaste boekhouder is <strong id="wk-boekhouder">Koen of Daan</strong>.<br>Vragen? Je kunt altijd even bellen, mailen of appen.</p>
@@ -223,7 +235,7 @@
           </div>
           <div class="wk-ring-tekst">
             <strong>Jouw start</strong>
-            <span id="wk-teller">0 van 5 stappen klaar</span>
+            <span id="wk-teller">0 stappen klaar</span>
           </div>
         </div>
         <ul class="wk-mini" id="wk-mini"></ul>
@@ -237,20 +249,59 @@
       <div class="wk-check-grid">
       <div class="wk-kop wk-in">
         <span class="wk-label">Jouw checklist</span>
-        <h2>Vijf stappen, samen een kwartiertje</h2>
+        <h2 id="wk-check-kop">Een paar stappen, samen een kwartiertje</h2>
         <p>Vink af wat je gedaan hebt. Je voortgang blijft bewaard op dit apparaat, dus je kunt later verder.</p>
       </div>
       <ol class="wk-lijst" id="wk-lijst">
-        <li class="wk-stap wk-in" data-stap="id">
-          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: identiteitsbewijs en KvK-uittreksel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <li class="wk-stap wk-in" data-stap="formulier">
+          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: startformulier invullen en opsturen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
-            <div class="wk-stap-kop"><h3>Stuur ons je identiteits&shy;bewijs en KvK-uittreksel</h3><span class="wk-tijd">4 min</span></div>
-            <p>Dat zijn we wettelijk verplicht. Een foto van je paspoort of ID-kaart is genoeg, samen met een recent uittreksel van je inschrijving bij de KvK.</p>
-            <p class="wk-tip-klein"><strong>Tip:</strong> met de gratis app KopieID van de Rijksoverheid maak je een veilige kopie, met een watermerk erop.</p>
-            <a class="wk-actie" id="wk-mail-id" href="mailto:info@avezaatenevers.nl?subject=Identiteitsbewijs%20en%20KvK-uittreksel&amp;body=In%20de%20bijlage%20stuur%20ik%20een%20kopie%20van%20mijn%20identiteitsbewijs%20en%20een%20recent%20KvK-uittreksel.">Mail je kopie en uittreksel<small class="wk-actie-hint">Vergeet de bijlagen niet</small></a>
+            <div class="wk-stap-kop"><h3>Vul je startformulier in</h3><span class="wk-tijd" id="wk-formulier-tijd">15 min</span></div>
+            <p>Eén formulier met alles wat we van je nodig hebben, zoals je btw-nummer, je bankrekeningen<span data-voor="zelf handmatig overstap standaard"> en je cijfers op de dag dat wij beginnen</span><span data-voor="moneymonk starter"> en je voorlopige aanslag</span>. Je vult het in op je computer en mailt het ons terug, met de bijlagen die op het formulier staan.</p>
+            <p class="wk-tip-klein" data-voor="moneymonk">Met dit formulier controleren we of je gegevens in MoneyMonk volledig en juist zijn.</p>
+            <p class="wk-tip-klein" data-voor="zelf">Heb je een balans of jaarcijfers uit je programma? Stuur die dan mee.</p>
+            <p class="wk-tip-klein" data-voor="handmatig">Vul de bedragen van je beginbalans in. Weet je een bedrag niet zeker? Vul het dan niet in, dan zoeken we het samen uit. Stuur je Excel of eigen overzicht van dit jaar mee als je dat hebt.</p>
+            <p class="wk-tip-klein" data-voor="overstap">Je eindbalans en aangiftes vragen wij op bij je vorige boekhouder. Zet wel zijn of haar gegevens in het formulier.</p>
+            <p class="wk-tip-klein"><strong>Goed om te weten:</strong> bonnetjes en facturen van vóór je start bij ons hoef je niet te sturen. Die bewaar je zelf.</p>
+            <div class="wk-acties">
+              <a class="wk-download" id="wk-formulier" href="/downloads/startformulier.pdf" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download het startformulier</a>
+              <a class="wk-actie" id="wk-mail-formulier" href="mailto:info@avezaatenevers.nl?subject=Startformulier">Mail het ingevulde formulier</a>
+            </div>
+            <p class="wk-tip-klein">Liever samen invullen? App ons, dan lopen we het in tien minuten door.</p>
           </div>
         </li>
-        <li class="wk-stap wk-in" data-stap="moneymonk">
+        <li class="wk-stap wk-in" data-stap="mm-uitnodigen" data-voor="moneymonk">
+          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: ons uitnodigen in MoneyMonk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <div>
+            <div class="wk-stap-kop"><h3>Nodig ons uit in je MoneyMonk</h3><span class="wk-tijd">3 min</span></div>
+            <p>Ga in MoneyMonk naar <strong>Instellingen › Gebruikers › Gebruiker toevoegen</strong>. Vul <strong>info@avezaatenevers.nl</strong> in en vink aan dat wij je boekhouder zijn. Voor jou kost dat niets extra.</p>
+            <p class="wk-tip-klein"><strong>Let op:</strong> de uitnodiging is een week geldig. Wij accepteren hem meteen.</p>
+          </div>
+        </li>
+        <li class="wk-stap wk-in" data-stap="mm-bank" data-voor="moneymonk">
+          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: bankkoppeling controleren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <div>
+            <div class="wk-stap-kop"><h3>Check je bankkoppeling</h3><span class="wk-tijd">2 min</span></div>
+            <p>Kijk of al je zakelijke rekeningen gekoppeld zijn, ook een spaarrekening voor de belasting. Vraagt MoneyMonk om de koppeling te vernieuwen? Doe dat meteen, anders missen we transacties.</p>
+            <a class="wk-actie" href="/veelgestelde-vragen.html#welke-banken">Welke banken kun je koppelen?</a>
+          </div>
+        </li>
+        <li class="wk-stap wk-in" data-stap="zelf-opzeggen" data-voor="zelf">
+          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: export bewaren en oude abonnement opzeggen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <div>
+            <div class="wk-stap-kop"><h3>Bewaar een export en zeg dan pas op</h3><span class="wk-tijd">5 min</span></div>
+            <p>Je administratie moet je zeven jaar bewaren. Download daarom een export van alles uit je oude programma vóórdat je je abonnement opzegt: na het opzeggen ben je vaak snel je toegang kwijt. Die export bewaar je zelf; naar ons hoeft hij niet.</p>
+          </div>
+        </li>
+        <li class="wk-stap wk-in" data-stap="overstap-opzeggen" data-voor="overstap">
+          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: opzeggen bij je oude boekhouder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <div>
+            <div class="wk-stap-kop"><h3>Zeg op bij je oude boekhouder</h3><span class="wk-tijd">5 min</span></div>
+            <p>Kijk even naar je opzegtermijn. Spreek af wie de laatste aangiftes nog doet, bijvoorbeeld het lopende kwartaal en de aangifte inkomstenbelasting over vorig jaar. Twijfel je? Vraag het ons gerust.</p>
+            <a class="wk-actie" href="/kennisbank/overstappen-boekhouder.html">Waar let je op bij overstappen?</a>
+          </div>
+        </li>
+        <li class="wk-stap wk-in" data-stap="moneymonk" data-voor="standaard zelf handmatig overstap starter">
           <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: MoneyMonk-uitnodiging"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
             <div class="wk-stap-kop"><h3>Accepteer je uitnodiging van MoneyMonk</h3><span class="wk-tijd">3 min</span></div>
@@ -258,7 +309,7 @@
             <a class="wk-actie" href="/kennisbank/starten-met-moneymonk.html">Bekijk de handleiding</a>
           </div>
         </li>
-        <li class="wk-stap wk-in" data-stap="bank">
+        <li class="wk-stap wk-in" data-stap="bank" data-voor="standaard zelf handmatig overstap starter">
           <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: bank koppelen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
             <div class="wk-stap-kop"><h3>Koppel je zakelijke rekening</h3><span class="wk-tijd">5 min</span></div>
@@ -266,7 +317,7 @@
             <a class="wk-actie" href="/veelgestelde-vragen.html#welke-banken">Welke banken kun je koppelen?</a>
           </div>
         </li>
-        <li class="wk-stap wk-in" data-stap="app">
+        <li class="wk-stap wk-in" data-stap="app" data-voor="standaard zelf handmatig overstap starter">
           <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: app downloaden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
             <div class="wk-stap-kop"><h3>Download de app en maak je eerste foto</h3><span class="wk-tijd">2 min</span></div>
@@ -281,7 +332,7 @@
           <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: brief Belastingdienst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
             <div class="wk-stap-kop"><h3>Houd je post in de gaten</h3><span class="wk-tijd">1 min</span></div>
-            <p>Wij vragen een machtiging aan bij de Belastingdienst. Binnen een paar weken krijg je een brief met een code. Stuur ons daar een foto van, wij doen de rest.</p>
+            <p>Wij vragen een machtiging aan bij de Belastingdienst<span data-voor="overstap">, in plaats van die van je oude boekhouder</span>. Binnen een paar weken krijg je een brief met een code. Stuur ons daar een foto van, wij doen de rest.</p>
           </div>
         </li>
       </ol>
@@ -299,18 +350,29 @@
       <div class="wk-grid">
         <div class="wk-kaart wk-in">
           <div class="wk-icoon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg></div>
-          <h3>Administratie inrichten</h3>
-          <p>We zetten je grootboek, btw-instellingen en vaste posten klaar in MoneyMonk.</p>
+          <h3 data-voor="standaard zelf handmatig overstap starter">Administratie inrichten</h3>
+          <h3 data-voor="moneymonk">Inrichting nalopen</h3>
+          <p data-voor="standaard starter">We zetten je grootboek, btw-instellingen en vaste posten klaar in MoneyMonk.</p>
+          <p data-voor="zelf handmatig overstap">We zetten je grootboek en btw-instellingen klaar in MoneyMonk en boeken je beginbalans.</p>
+          <p data-voor="moneymonk">We controleren je btw-instellingen, bedrijfsgegevens en facturen, en vullen aan wat ontbreekt.</p>
         </div>
         <div class="wk-kaart wk-in" style="--d:.08s">
           <div class="wk-icoon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <h3>Machtiging aanvragen</h3>
+          <h3 data-voor="standaard moneymonk zelf handmatig starter">Machtiging aanvragen</h3>
+          <h3 data-voor="overstap">Machtiging overzetten</h3>
           <p>Zodat wij je btw- en inkomsten&shy;belasting&shy;aangifte namens jou mogen indienen.</p>
         </div>
         <div class="wk-kaart wk-in" style="--d:.16s">
           <div class="wk-icoon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></div>
-          <h3>Overstap regelen</h3>
-          <p>Stap je over? Dan vragen wij je gegevens op bij je vorige boekhouder.</p>
+          <h3 data-voor="standaard overstap">Overstap regelen</h3>
+          <p data-voor="standaard">Stap je over? Dan vragen wij je gegevens op bij je vorige boekhouder.</p>
+          <p data-voor="overstap">We vragen je gegevens op bij je vorige boekhouder en nemen zijn eindbalans over als beginbalans. Zo lopen je cijfers gewoon door.</p>
+          <h3 data-voor="zelf handmatig">Je cijfers overzetten</h3>
+          <p data-voor="zelf handmatig">Met je startformulier zetten we je beginstand in MoneyMonk, zodat er geen gat in je cijfers of aangiftes valt.</p>
+          <h3 data-voor="moneymonk">Stand van zaken bekijken</h3>
+          <p data-voor="moneymonk">We kijken wat er nog openstaat, welke btw-aangiftes al gedaan zijn en of je banksaldo klopt. Daarna weet je precies waar je staat.</p>
+          <h3 data-voor="starter">Starten vanaf dag één</h3>
+          <p data-voor="starter">We richten alles in vanaf je startdatum. Geen beginbalans of oude cijfers nodig, en je eerste btw-aangifte staat al in de planning.</p>
         </div>
         <div class="wk-kaart wk-in" style="--d:.24s">
           <div class="wk-icoon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
@@ -394,8 +456,15 @@
 
 <script>
 (function () {
-  // Persoonlijk maken via de link: /welkom.html?naam=Sanne&boekhouder=Daan
+  // Persoonlijk maken via de link: /welkom.html?naam=Sanne&boekhouder=Daan&situatie=overstap
   var q = new URLSearchParams(location.search);
+  // Startsituatie (gekozen in het dashboard vóór de welkomstmail): moneymonk, zelf, overstap of starter.
+  // Alles met data-voor dat niet bij deze situatie hoort, gaat weg.
+  var sit = (q.get('situatie') || '').toLowerCase();
+  if (['moneymonk', 'zelf', 'handmatig', 'overstap', 'starter'].indexOf(sit) < 0) sit = 'standaard';
+  [].slice.call(document.querySelectorAll('[data-voor]')).forEach(function (el) {
+    if (el.getAttribute('data-voor').split(' ').indexOf(sit) < 0) el.parentNode.removeChild(el);
+  });
   var naam = (q.get('naam') || '').trim().slice(0, 40);
   // Zonder (geldige) boekhouder in de link noemen we niet zomaar iemand
   var b = (q.get('boekhouder') || '').trim();
@@ -406,12 +475,25 @@
   if (wie) document.getElementById('wk-foto').src = '/assets/img/' + wie.toLowerCase() + '-160.webp'; else document.getElementById('wk-foto').hidden = true;
   wie = wie || 'Koen en Daan';
   if (naam) document.title = 'Welkom, ' + naam + ' | Avezaat & Evers';
-  var idTekst = 'Hoi ' + wie + ',\n\nIn de bijlage stuur ik een kopie van mijn identiteitsbewijs en een recent KvK-uittreksel.\n\nGroet,\n' + (naam || '');
-  document.getElementById('wk-mail-id').href = 'mailto:info@avezaatenevers.nl?subject=' + encodeURIComponent('Identiteitsbewijs en KvK-uittreksel' + (naam ? ' ' + naam : '') + ' (t.a.v. ' + wie + ')') + '&body=' + encodeURIComponent(idTekst);
+  function mailLink(elId, onderwerp, tekst) {
+    var el = document.getElementById(elId); if (!el) return;
+    el.href = 'mailto:info@avezaatenevers.nl?subject=' + encodeURIComponent(onderwerp + (naam ? ' ' + naam : '') + ' (t.a.v. ' + wie + ')') + '&body=' + encodeURIComponent('Hoi ' + wie + ',\n\n' + tekst + '\n\nGroet,\n' + (naam || ''));
+  }
+
+  // Startformulier voor deze situatie (gemaakt met scripts/maak-startformulier.py)
+  if (sit !== 'standaard') {
+    document.getElementById('wk-formulier').href = '/downloads/startformulier-' + sit + '.pdf';
+    document.getElementById('wk-formulier-tijd').textContent = ({ starter: 10, moneymonk: 10, overstap: 10, zelf: 15, handmatig: 20 })[sit] + ' min';
+  }
+  mailLink('wk-mail-formulier', 'Startformulier', 'In de bijlage stuur ik mijn ingevulde startformulier en de bijlagen die erop staan.');
 
   // Checklist met voortgang, bewaard in deze browser
-  var SLEUTEL = 'ae-welkom-' + (naam || 'klant').toLowerCase();
+  var SLEUTEL = 'ae-welkom-' + (naam || 'klant').toLowerCase() + (sit === 'standaard' ? '' : '-' + sit);
   var stappen = [].slice.call(document.querySelectorAll('.wk-stap'));
+  // Kop van de checklist: aantal stappen en totale tijd
+  var TAL = ['', 'Eén', 'Twee', 'Drie', 'Vier', 'Vijf', 'Zes', 'Zeven', 'Acht', 'Negen', 'Tien'];
+  var minuten = stappen.reduce(function (t, li) { var m = li.querySelector('.wk-tijd'); return t + (m ? parseInt(m.textContent, 10) || 0 : 0); }, 0);
+  document.getElementById('wk-check-kop').textContent = (TAL[stappen.length] || stappen.length) + ' stappen, samen ' + (minuten <= 15 ? 'een kwartiertje' : minuten <= 35 ? 'een halfuurtje' : 'ongeveer ' + Math.round(minuten / 5) * 5 + ' minuten');
   var mini = document.getElementById('wk-mini');
   var ring = document.getElementById('wk-ring');
   var omtrek = 2 * Math.PI * 42;

@@ -1,5 +1,5 @@
 // Logica van de interne omgeving (inloggen per persoon, gedeelde takenlijst en klanten met hun mails).
-import { BASE, TYPES, AUTOMATISCH, HANDMATIG, gepland, maakMail, handmatigeData, verstuur, vandaag, actueelKwartaal, kwartalenRond, kwartaalInfo } from "./klant-mails.js";
+import { BASE, TYPES, AUTOMATISCH, HANDMATIG, SITUATIES, welkomBijlagen, gepland, maakMail, handmatigeData, verstuur, vandaag, actueelKwartaal, kwartalenRond, kwartaalInfo } from "./klant-mails.js";
 import { mails } from "./functions/lib/mails.js";
 import { overzicht, leadInfo, aandachtVoor } from "./overzicht.js";
 import { agentApi } from "./agent/agent.js";
@@ -286,6 +286,7 @@ function velden(body, k) {
     };
   }
   if ("tevreden" in body) k.tevreden = !!body.tevreden;
+  if ("startsituatie" in body && (body.startsituatie === "" || Object.hasOwn(SITUATIES, body.startsituatie))) k.startsituatie = body.startsituatie;
 }
 
 // Welke planningssleutel hoort bij een handmatig verstuurde mail (zodat hij niet nog eens automatisch gaat)
@@ -366,10 +367,13 @@ async function klantenApi(request, url, pad, wie, store, env) {
     const k = vind(body.id);
     if (!k || !TYPES[body.type]) return json({ fout: "Niet gevonden" }, 404);
     const data = body.type === "bericht" ? berichtData(body) : body.sleutel ? (gepland(k).find((m) => m.sleutel === body.sleutel) || {}).data : handmatigeData(body.type);
+    // Welkomstmail: de startsituatie kan voor het voorbeeld worden meegegeven (de agent), anders die van de klant
+    if (body.type === "welkom" && Object.hasOwn(SITUATIES, body.startsituatie || "")) Object.assign(data || {}, { situatie: body.startsituatie });
     const m = maakMail(k, body.type, data || {}, env);
     // In het voorbeeld de afbeeldingen van deze site laden (ook als ze nog niet live staan)
     const html = m.html.split("https://avezaatenevers.nl/assets/").join(url.origin + "/assets/");
-    return json({ onderwerp: m.subject, html, aan: k.email });
+    const bijlagen = body.type === "welkom" ? welkomBijlagen((data || {}).situatie || k.startsituatie).map((b) => b.filename) : [];
+    return json({ onderwerp: m.subject, html, aan: k.email, bijlagen });
   }
 
   if (pad === "/intern/api/klant/stuur" && request.method === "POST") {
@@ -378,10 +382,14 @@ async function klantenApi(request, url, pad, wie, store, env) {
     const test = body.test === true;
     const aan = test ? (String(env("MAIL_TO") || "info@avezaatenevers.nl").split(",")[0].trim()) : k.email;
     if (body.type === "bericht" && !String(body.tekst || "").trim()) return json({ fout: "Het bericht is leeg" }, 400);
+    if (body.type === "welkom") {
+      if (Object.hasOwn(SITUATIES, body.startsituatie || "")) k.startsituatie = body.startsituatie;
+      if (!k.startsituatie) return json({ fout: "Kies eerst de startsituatie van deze klant (bij de welkomstmail), dan krijgt hij de juiste welkomstpagina." }, 400);
+    }
     const data = body.type === "bericht" ? berichtData(body) : handmatigeData(body.type);
     const m = maakMail(k, body.type, data, env);
     if (test) m.subject = "[TEST] " + m.subject;
-    const r = await verstuur(env, { aan, mail: m });
+    const r = await verstuur(env, { aan, mail: m, bijlagen: body.type === "welkom" ? welkomBijlagen(k.startsituatie) : undefined });
     k.log = k.log || [];
     k.log.unshift({ type: body.type, onderwerp: m.subject, aan, op: nu, door: wie, via, test, ok: r.ok, fout: r.fout || null, handmatig: true });
     k.log = k.log.slice(0, 100);

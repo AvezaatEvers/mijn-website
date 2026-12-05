@@ -149,6 +149,71 @@ function prijsRegels(d) {
 }
 
 // ---------- Mails ----------
+// Startsituaties van een nieuwe klant (zelfde sleutels als op /welkom.html en in het dashboard).
+// Inhoud volgens het handboek (hoofdstuk 1, route A/B/C) en de werkstromen onboarding en overstap.
+const WELKOM_SITUATIES = {
+  moneymonk: {
+    label: 'Werkt al in MoneyMonk',
+    intro: 'Je werkt al in MoneyMonk, dus je hoeft niets opnieuw op te zetten. Om te beginnen:',
+    preheader: 'Je werkt al in MoneyMonk. Nodig ons uit, vul je startformulier in en wij nemen het over.',
+    stappen: [
+      ['Nodig ons uit in MoneyMonk', 'Ga naar Instellingen › Gebruikers › Gebruiker toevoegen, vul info@avezaatenevers.nl in en vink aan dat wij je boekhouder zijn. De uitnodiging is een week geldig.'],
+      ['Vul je startformulier in', 'Je vindt het als bijlage bij deze mail: één formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen en terugmailen, met de bijlagen die op het formulier staan.'],
+      ['Check je bankkoppeling', 'Zijn al je zakelijke rekeningen gekoppeld en is de koppeling niet verlopen? Dan missen we geen transacties.'],
+    ],
+  },
+  zelf: {
+    label: 'Ander boekhoudprogramma',
+    intro: 'Je deed je administratie tot nu toe zelf in een boekhoudprogramma. Wij zetten je beginstand over naar MoneyMonk. Om te beginnen:',
+    preheader: 'Vul je startformulier in, bewaar een export van je oude programma en koppel je bank.',
+    stappen: [
+      ['Vul je startformulier in', 'Je vindt het als bijlage bij deze mail: één formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen en terugmailen, met de bijlagen die op het formulier staan. Heb je een eindbalans van vorig jaar? Stuur die mee.'],
+      ['Bewaar een export en zeg dan pas op', 'Download alles uit je oude programma vóórdat je je abonnement opzegt. Die export bewaar je zelf; naar ons hoeft hij niet.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
+    ],
+  },
+  handmatig: {
+    label: 'Geen boekhoudprogramma',
+    intro: 'Je hield je administratie tot nu toe zelf bij, zonder boekhoudprogramma. Wij zetten je beginstand in MoneyMonk; je oude bonnetjes bewaar je gewoon zelf. Om te beginnen:',
+    preheader: 'Vul je startformulier in, activeer MoneyMonk en koppel je bank. Oude bonnetjes hoef je niet te sturen.',
+    stappen: [
+      ['Vul je startformulier in', 'Je vindt het als bijlage bij deze mail: één formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen en terugmailen, met de bijlagen die op het formulier staan. Weet je een bedrag van je beginbalans niet zeker? Vul het dan niet in, dan zoeken we het samen uit.'],
+      ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
+    ],
+  },
+  overstap: {
+    label: 'Van een andere boekhouder',
+    intro: 'Je stapt over van een andere boekhouder. De overdracht regelen wij; jij hoeft alleen op te zeggen. Om te beginnen:',
+    preheader: 'Zeg op bij je oude boekhouder en vul je startformulier in. De overdracht regelen wij.',
+    stappen: [
+      ['Zeg op bij je oude boekhouder', 'Spreek af wie de laatste aangiftes nog doet, bijvoorbeeld het lopende kwartaal en de aangifte over vorig jaar.'],
+      ['Vul je startformulier in', 'Je vindt het als bijlage bij deze mail: één formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen en terugmailen, met de bijlagen die op het formulier staan. Zet daarin ook de gegevens van je vorige boekhouder, dan vragen wij je eindbalans op.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
+    ],
+  },
+  starter: {
+    label: 'Net gestart',
+    intro: 'Je bent net begonnen, dus we starten met een schone lei: geen oude cijfers en geen beginbalans. Om te beginnen:',
+    preheader: 'Net gestart? Vul je startformulier in, activeer MoneyMonk en koppel je bank.',
+    stappen: [
+      ['Vul je startformulier in', 'Je vindt het als bijlage bij deze mail: één formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen en terugmailen, met de bijlagen die op het formulier staan.'],
+      ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
+    ],
+  },
+  // Zonder gekozen situatie (voorbeelden, oude links)
+  '': {
+    intro: 'Om te beginnen zijn er maar drie stappen:',
+    preheader: 'Drie stappen en je bent klaar: startformulier, MoneyMonk activeren, bank koppelen.',
+    stappen: [
+      ['Vul je startformulier in', 'Op je welkomstpagina staat één formulier met alles wat we van je nodig hebben. Invullen en terugmailen, met de bijlagen die op het formulier staan.'],
+      ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
+    ],
+  },
+};
+
 const mails = {
   // 1. Bevestiging kennismaking (naar bezoeker)
   kennismaking(d, base = '') {
@@ -293,25 +358,25 @@ ${tabel(regels)}`) +
   },
 
   // 5. Welkom
+  // d.situatie: moneymonk (werkt al in MoneyMonk), zelf (eigen boekhoudprogramma), handmatig (geen programma: Excel, papier), overstap (andere boekhouder), starter (net begonnen)
   welkom(d, base = '') {
-    // Welkomstpagina persoonlijk maken: zelfde voornaam en vaste boekhouder als in deze mail
-    const welkomUrl = `${base}/welkom.html` + (d.wie === 'koen' || d.wie === 'daan' || voornaam(d.naam) ? '?' + [voornaam(d.naam) ? 'naam=' + encodeURIComponent(voornaam(d.naam)) : '', d.wie === 'koen' || d.wie === 'daan' ? 'boekhouder=' + wieNaam(d.wie) : ''].filter(Boolean).join('&') : '');
+    const sit = Object.hasOwn(WELKOM_SITUATIES, d.situatie || '') ? (d.situatie || '') : '';
+    const s = WELKOM_SITUATIES[sit];
+    // Welkomstpagina persoonlijk maken: zelfde voornaam, vaste boekhouder en startsituatie als in deze mail
+    const qs = [voornaam(d.naam) ? 'naam=' + encodeURIComponent(voornaam(d.naam)) : '', d.wie === 'koen' || d.wie === 'daan' ? 'boekhouder=' + wieNaam(d.wie) : '', sit ? 'situatie=' + sit : ''].filter(Boolean).join('&');
+    const welkomUrl = `${base}/welkom.html` + (qs ? '?' + qs : '');
     const inhoud = kop(`Welkom, ${esc(voornaam(d.naam) || 'fijn dat je er bent')}!`) +
       p(voornaam(d.naam) ? `Fijn dat je voor ons kiest. Vanaf nu ben ik je vaste boekhouder. Je hebt dus altijd hetzelfde aanspreekpunt, dat jouw bedrijf kent.` : 'Fijn dat je voor ons kiest. Vanaf nu heb je één vaste boekhouder, die jouw bedrijf kent.') +
-      p('Om te beginnen zijn er maar drie stappen:') +
-      stappen([
-        ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
-        ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
-        ['Fotografeer je eerste bonnetje', 'Dan weet je meteen hoe het werkt. Meer hoef je eigenlijk niet te doen.'],
-      ]) +
+      p(s.intro) +
+      stappen(s.stappen) +
       knop(welkomUrl, 'Open je welkomstpagina') +
-      p(`Liever stap voor stap met plaatjes? Lees ${link(`${base}/kennisbank/starten-met-moneymonk.html`, 'Van start met MoneyMonk')}. Hoe we met je gegevens omgaan, staat in de ${link(`${base}/verwerkersovereenkomst.html`, 'verwerkersovereenkomst')}.`) +
+      p(`Op je welkomstpagina staat je complete checklist. Liever stap voor stap met plaatjes? Lees ${link(`${base}/kennisbank/starten-met-moneymonk.html`, 'Van start met MoneyMonk')}. Hoe we met je gegevens omgaan, staat in de ${link(`${base}/verwerkersovereenkomst.html`, 'verwerkersovereenkomst')}.`) +
       p('Loop je ergens tegenaan? Stuur me gerust een appje, daar ben ik voor.', 'margin-bottom:22px') +
       groet(base, d.wie);
     return {
       subject: 'Welkom! Zo ga je van start',
-      html: omhulsel(base, { preheader: 'Drie stappen en je bent klaar: account activeren, bank koppelen, eerste bonnetje.', inhoud, wie: d.wie }),
-      text: `${hoiTekst(d.naam)}\n\nFijn dat je voor ons kiest. Vanaf nu ben ik je vaste boekhouder.\n\nOm te beginnen:\n1. Activeer je MoneyMonk-account via de uitnodiging in je mail.\n2. Download de app en koppel je bank.\n3. Fotografeer je eerste bonnetje.\n\nWelkomstpagina: ${welkomUrl}\nHandleiding: ${base}/kennisbank/starten-met-moneymonk.html\n\nLoop je ergens tegenaan? Stuur me gerust een appje.${voet(d.wie)}`,
+      html: omhulsel(base, { preheader: s.preheader, inhoud, wie: d.wie }),
+      text: `${hoiTekst(d.naam)}\n\nFijn dat je voor ons kiest. Vanaf nu ben ik je vaste boekhouder.\n\n${s.intro}\n${s.stappen.map((x, i) => `${i + 1}. ${x[0]}: ${x[1]}`).join('\n')}\n\nWelkomstpagina met je complete checklist: ${welkomUrl}\nHandleiding: ${base}/kennisbank/starten-met-moneymonk.html\n\nLoop je ergens tegenaan? Stuur me gerust een appje.${voet(d.wie)}`,
     };
   },
 
@@ -640,4 +705,4 @@ function afspraakTekst(d) {
   return `${cap(d.datum)}, ${d.tijd}${d.eindtijd ? '-' + d.eindtijd : ''} (${d.duur} minuten)\n${hoeVan(d)} met ${metWie(d.wie)}${!d.video && d.telefoon ? `, we bellen je op ${d.telefoon}` : ''}${d.video ? `\nDeelnemen: ${d.video}` : ''}`;
 }
 
-export { mails, voornaam };
+export { mails, voornaam, WELKOM_SITUATIES };

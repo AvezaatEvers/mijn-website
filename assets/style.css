@@ -222,6 +222,8 @@ table.compare tr:last-child td { border-bottom: 0; }
 .plan-single .plan ul.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 28px; flex-grow: 0; }
 .plan-single .plan .btn { align-self: flex-start; }
 .plan-single .side { gap: 16px; }
+.plan-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: -6px; }
+.plan-cta-noot { font-size: 14px; color: var(--muted); }
 .extra-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: 15px; }
 .extra-list li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--text); }
 .extra-list li:last-child { border-bottom: 0; }
@@ -233,6 +235,7 @@ table.compare tr:last-child td { border-bottom: 0; }
 @media (max-width: 600px) {
   .plan-single .plan ul.two-col { grid-template-columns: 1fr; }
   .plan-single .plan .btn { align-self: stretch; }
+  .plan-cta { flex-direction: column; align-items: stretch; text-align: center; gap: 10px; }
   .plan, .plan-single .side { padding: 28px 22px; }
 }
 
@@ -1781,7 +1784,7 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .kb-cat { align-self: flex-start; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
 .kb-intro { max-width: 720px; }
 .kb-held { margin-top: -8px; }
-.kb-held img { display: block; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; }
+.kb-held img { display: block; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 12 / 5; object-fit: cover; border-radius: 18px; }
 .kb-body { padding-top: 40px; }
 .prose .kb-foto { margin: 28px 0; }
 .prose .kb-foto img { display: block; width: 100%; height: auto; border-radius: 14px; }
@@ -1802,3 +1805,58 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .kb-voorbeeld-balk { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 99; background: #111827; color: #fff; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 @media (max-width: 700px) { .kb-held { padding: 0; } .kb-held img { border-radius: 0; aspect-ratio: 4 / 3; } .prose .kb-citaat p { font-size: 18px; } }
 .page-head.kb-head:has(+ .kb-held) { border-bottom: 0; }
+
+/* ===== Kennisbankoverzicht (/kennisbank/) ===== */
+.kb-head .kb-zoek { max-width: 640px; margin-top: 12px; }
+.kb-sectie { padding-top: 48px; }
+.kb-kop { font-size: 22px; letter-spacing: -0.01em; }
+
+.kb-lijst-kop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.kb-aantal { font-size: 14px; color: var(--muted); }
+.kb-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.kb-filter { font: inherit; font-size: 14px; font-weight: 500; padding: 8px 16px; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--text); cursor: pointer; }
+.kb-filter:hover { border-color: var(--ink); color: var(--ink); }
+.kb-filter[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.kb-lijst { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.kb-kaart { display: flex; flex-direction: column; gap: 10px; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); color: var(--ink); text-decoration: none; overflow: hidden; transition: border-color .15s; }
+.kb-kaart:hover { color: var(--ink); border-color: var(--accent); }
+.kb-kaart:hover h3 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.kb-kaart h3 { font-size: 19px; line-height: 1.35; letter-spacing: -0.01em; }
+.kb-kaart p { font-size: 15px; line-height: 1.55; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.kb-meta { margin-top: auto; padding-top: 6px; font-size: 13px; color: var(--muted); }
+.kb-meta:empty { display: none; }
+.kb-kaart.met-beeld { padding-top: 0; }
+.kb-beeld { margin: 0 -28px 8px; width: calc(100% + 56px); max-width: none; aspect-ratio: 16 / 9; object-fit: cover; background: var(--soft); }
+
+.kb-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.kb-onderwerp { color: var(--accent); }
+.kb-label { color: var(--muted); }
+.kb-label::before { content: '·'; margin-right: 8px; }
+
+.kb-leeg { padding: 32px; border: 1px dashed var(--line); border-radius: var(--radius); color: var(--text); }
+
+@media (max-width: 700px) {
+  .kb-sectie { padding-top: 32px; }
+  .kb-filters { flex-wrap: nowrap; overflow-x: auto; margin: 0 -24px 20px; padding: 2px 24px 4px; scrollbar-width: none; }
+  .kb-filters::-webkit-scrollbar { display: none; }
+  .kb-filter { flex: none; }
+  .kb-lijst { grid-template-columns: 1fr; gap: 12px; }
+  .kb-kaart { padding: 20px; gap: 8px; }
+  .kb-kaart h3 { font-size: 17px; }
+  .kb-kaart p { font-size: 14px; -webkit-line-clamp: 2; }
+  .kb-beeld { margin: 0 -20px 4px; width: calc(100% + 40px); }
+}
+
+/* Teamfoto's op Over ons */
+.over-fotos { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; margin-top: 56px; }
+.over-fotos img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; display: block; }
+.over-fotos img + img { aspect-ratio: auto; object-position: 50% 40%; }
+@media (max-width: 900px) { .over-fotos { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 32px; } .over-fotos img + img { aspect-ratio: 4 / 3; } }
+
+/* Teamfoto's op Overstappen en Starters */
+.wij-teamfoto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; display: block; margin-bottom: 18px; }
+.wij-duo-klein figure { display: flex; align-items: center; gap: 12px; }
+.wij-duo-klein img { width: 56px; height: 56px; aspect-ratio: 1 / 1; border-radius: 50%; flex: none; }
+.home-wij .wij-duo-klein figcaption, .wij-duo-klein figcaption { padding-top: 0; }
+.section-head h2 .accent { color: var(--accent); }

@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#26458F">
-<link rel="stylesheet" href="/assets/style.css?v=157">
+<link rel="stylesheet" href="/assets/style.css?v=164">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -44,6 +44,99 @@
      "item": "https://avezaatenevers.nl/kennisbank/"
     }
    ]
+  }
+ ]
+}
+</script>
+<script type="application/ld+json" id="kb-lijst-ld">
+{
+ "@context": "https://schema.org",
+ "@type": "ItemList",
+ "name": "Kennisbank voor zzp'ers",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "url": "https://avezaatenevers.nl/kennisbank/wat-kost-een-boekhouder",
+   "name": "Wat kost een boekhouder voor een zzp’er?"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "url": "https://avezaatenevers.nl/kennisbank/starten-met-moneymonk",
+   "name": "Van start met MoneyMonk"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "url": "https://avezaatenevers.nl/kennisbank/mkb-pakket-2026",
+   "name": "Mkb-pakket aangekondigd: wat betekent het voor zzp’ers?"
+  },
+  {
+   "@type": "ListItem",
+   "position": 4,
+   "url": "https://avezaatenevers.nl/kennisbank/hoeveel-opzij-zetten-belasting",
+   "name": "Hoeveel moet je opzijzetten voor belasting?"
+  },
+  {
+   "@type": "ListItem",
+   "position": 5,
+   "url": "https://avezaatenevers.nl/kennisbank/kleineondernemersregeling-kor",
+   "name": "Kleineondernemersregeling (KOR): wel of niet?"
+  },
+  {
+   "@type": "ListItem",
+   "position": 6,
+   "url": "https://avezaatenevers.nl/kennisbank/jaareinde-checklist-zzp",
+   "name": "Jaareinde-checklist voor zzp’ers: 10 punten om vóór 31 december te regelen"
+  },
+  {
+   "@type": "ListItem",
+   "position": 7,
+   "url": "https://avezaatenevers.nl/kennisbank/investeren-voor-jaareinde",
+   "name": "Investeren vóór de jaarwisseling: levert het je wat op?"
+  },
+  {
+   "@type": "ListItem",
+   "position": 8,
+   "url": "https://avezaatenevers.nl/kennisbank/voorlopige-aanslag",
+   "name": "Voorlopige aanslag inkomstenbelasting: zo voorkom je een naheffing"
+  },
+  {
+   "@type": "ListItem",
+   "position": 9,
+   "url": "https://avezaatenevers.nl/kennisbank/schijnzelfstandigheid",
+   "name": "Schijnzelfstandigheid in 2026: wat betekent het voor jou als zzp’er?"
+  },
+  {
+   "@type": "ListItem",
+   "position": 10,
+   "url": "https://avezaatenevers.nl/kennisbank/netto-inkomen-berekenen",
+   "name": "Wat houd je netto over als zzp’er?"
+  },
+  {
+   "@type": "ListItem",
+   "position": 11,
+   "url": "https://avezaatenevers.nl/kennisbank/zelfstandigenaftrek",
+   "name": "Zelfstandigenaftrek 2026 en 2027"
+  },
+  {
+   "@type": "ListItem",
+   "position": 12,
+   "url": "https://avezaatenevers.nl/kennisbank/btw-aangifte-deadlines",
+   "name": "Btw-aangifte als zzp’er: deadlines en hoe het werkt"
+  },
+  {
+   "@type": "ListItem",
+   "position": 13,
+   "url": "https://avezaatenevers.nl/kennisbank/bonnetjes-bewaren",
+   "name": "Welke bonnetjes moet je bewaren, en hoe lang?"
+  },
+  {
+   "@type": "ListItem",
+   "position": 14,
+   "url": "https://avezaatenevers.nl/kennisbank/overstappen-boekhouder",
+   "name": "Overstappen van boekhouder: waar let je op?"
   }
  ]
 }
@@ -71,101 +164,114 @@
 
 <main id="main">
 
-<section class="page-head">
+<section class="page-head kb-head">
   <div class="container stack">
     <p class="crumbs"><a href="/">Home</a> / Kennisbank</p>
     <h1>Kennisbank</h1>
-    <p class="lead">Praktische uitleg over je administratie als zzp’er. Kort, helder en zonder vakjargon.</p>
+    <p class="lead">Antwoorden op de vragen die we het vaakst krijgen van zzp’ers, over btw, inkomstenbelasting en je administratie.</p>
+    <form class="faq-search kb-zoek" role="search" id="kb-zoek-form" hidden>
+      <label for="kb-zoek" class="sr-only">Zoek in de kennisbank</label>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="kb-zoek" type="search" placeholder="Zoek in de kennisbank" autocomplete="off">
+    </form>
   </div>
 </section>
 
-<section class="section">
+<section class="section kb-sectie">
   <div class="container">
-    <div class="article-list m-slider" aria-label="Schuif voor meer artikelen">
-      <a class="card article-card" href="/kennisbank/wat-kost-een-boekhouder">
-        <span class="pill">Kosten</span>
-        <h2 style="font-size:22px">Wat kost een boekhouder voor een zzp’er?</h2>
+    <div class="kb-lijst-kop">
+      <h2 class="kb-kop" id="kb-lijst-titel">Alle artikelen</h2>
+      <p class="kb-aantal" id="kb-aantal" aria-live="polite"></p>
+    </div>
+    <div class="kb-filters" id="kb-filters" role="group" aria-label="Filter op onderwerp" hidden></div>
+    <div class="kb-lijst" id="kb-lijst">
+      <a class="kb-kaart" href="/kennisbank/wat-kost-een-boekhouder" data-cat="ondernemen">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-ondernemen">Ondernemen</span></span>
+        <h3>Wat kost een boekhouder voor een zzp’er?</h3>
         <p>Maandprijs, uurtarief of per aangifte: de marktprijzen op een rij, en waar je op let bij vergelijken.</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">5 min lezen · <time datetime="2026-12-01">dec 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/starten-met-moneymonk">
-        <span class="pill"><img src="/assets/img/moneymonk.svg" alt="" width="16" height="16" style="display:inline-block;vertical-align:-3px;margin-right:6px">Voor nieuwe klanten</span>
-        <h2 style="font-size:22px">Van start met MoneyMonk</h2>
+      <a class="kb-kaart" href="/kennisbank/starten-met-moneymonk" data-cat="administratie">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-administratie">Administratie</span><span class="kb-label">Voor klanten</span></span>
+        <h3>Van start met MoneyMonk</h3>
         <p>Account activeren, app downloaden, bank koppelen en aanleveren: in 20 minuten klaar.</p>
-        <span class="more">Lees handleiding</span>
+        <span class="kb-meta">7 min lezen · <time datetime="2026-10-10">okt 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/mkb-pakket-2026">
-        <span class="pill">Nieuws · 17 nov 2026</span>
-        <h2 style="font-size:22px">Mkb-pakket aangekondigd: wat betekent het voor zzp’ers?</h2>
+      <a class="kb-kaart" href="/kennisbank/mkb-pakket-2026" data-cat="inkomstenbelasting">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-inkomstenbelasting">Inkomsten&shy;belasting</span><span class="kb-label">Nieuws</span></span>
+        <h3>Mkb-pakket aangekondigd: wat betekent het voor zzp’ers?</h3>
         <p>Ruimere MKB-winst&shy;vrijstelling en hogere MIA aangekondigd. Wat staat vast, wat nog niet, en moet je nu iets doen?</p>
-        <span class="more">Lees bericht</span>
+        <span class="kb-meta">2 min lezen · <time datetime="2026-11-17">nov 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/hoeveel-opzij-zetten-belasting">
-        <span class="pill">Belasting</span>
-        <h2 style="font-size:22px">Hoeveel moet je opzijzetten voor belasting?</h2>
+      <a class="kb-kaart" href="/kennisbank/hoeveel-opzij-zetten-belasting" data-cat="inkomstenbelasting">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-inkomstenbelasting">Inkomsten&shy;belasting</span><span class="kb-label">Rekentool</span></span>
+        <h3>Hoeveel moet je opzijzetten voor belasting?</h3>
         <p>Met calculator: zie per factuur hoeveel je apart zet voor btw en inkomsten&shy;belasting.</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">4 min lezen · <time datetime="2026-10-28">okt 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/kleineondernemersregeling-kor">
-        <span class="pill">Btw</span>
-        <h2 style="font-size:22px">Kleine&shy;ondernemers&shy;regeling (KOR): wel of niet?</h2>
+      <a class="kb-kaart" href="/kennisbank/kleineondernemersregeling-kor" data-cat="btw">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-btw">Btw</span><span class="kb-label">Rekentool</span></span>
+        <h3>Kleine&shy;ondernemers&shy;regeling (KOR): wel of niet?</h3>
         <p>Met KOR-check: zie in een minuut of de KOR jou geld oplevert. Deadline voor 1 januari 2027: begin december.</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">5 min lezen · <time datetime="2026-12-01">dec 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/jaareinde-checklist-zzp">
-        <span class="pill">Jaareinde</span>
-        <h2 style="font-size:22px">Jaareinde-checklist voor zzp’ers: 10 punten om vóór 31 december te regelen</h2>
+      <a class="kb-kaart" href="/kennisbank/jaareinde-checklist-zzp" data-cat="administratie">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-administratie">Administratie</span></span>
+        <h3>Jaareinde-checklist voor zzp’ers: 10 punten om vóór 31 december te regelen</h3>
         <p>Urencriterium, investeringen, oninbare facturen en je voorlopige aanslag: wat je vóór 31 december regelt.</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">4 min lezen · <time datetime="2026-10-15">okt 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/investeren-voor-jaareinde">
-        <span class="pill">Inkomsten&shy;belasting</span>
-        <h2 style="font-size:22px">Investeren vóór de jaarwisseling: levert het je wat op?</h2>
+      <a class="kb-kaart" href="/kennisbank/investeren-voor-jaareinde" data-cat="inkomstenbelasting">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-inkomstenbelasting">Inkomsten&shy;belasting</span></span>
+        <h3>Investeren vóór de jaarwisseling: levert het je wat op?</h3>
         <p>De KIA in 2026, wat het je echt oplevert en wanneer een aankoop vóór 31 december slim is.</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">4 min lezen · <time datetime="2026-10-15">okt 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/voorlopige-aanslag">
-        <span class="pill">Inkomsten&shy;belasting</span>
-        <h2 style="font-size:22px">Voorlopige aanslag inkomsten&shy;belasting: zo voorkom je een naheffing</h2>
+      <a class="kb-kaart" href="/kennisbank/voorlopige-aanslag" data-cat="inkomstenbelasting">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-inkomstenbelasting">Inkomsten&shy;belasting</span></span>
+        <h3>Voorlopige aanslag inkomsten&shy;belasting: zo voorkom je een naheffing</h3>
         <p>Hoe de voorlopige aanslag werkt, wanneer je hem aanpast en hoe je belastingrente voorkomt.</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">4 min lezen · <time datetime="2026-10-15">okt 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/schijnzelfstandigheid">
-        <span class="pill">Ondernemen</span>
-        <h2 style="font-size:22px">Schijn&shy;zelfstandig&shy;heid in 2026: wat betekent het voor jou als zzp’er?</h2>
+      <a class="kb-kaart" href="/kennisbank/schijnzelfstandigheid" data-cat="ondernemen">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-ondernemen">Ondernemen</span></span>
+        <h3>Schijn&shy;zelfstandig&shy;heid in 2026: wat betekent het voor jou als zzp’er?</h3>
         <p>Hoe de Belastingdienst toetst, wat het rechtsvermoeden en de Zelfstandigenwet veranderen, en hoe je laat zien dat je ondernemer bent.</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">4 min lezen · <time datetime="2026-10-15">okt 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/netto-inkomen-berekenen">
-        <span class="pill">Rekentool</span>
-        <h2 style="font-size:22px">Wat houd je netto over als zzp’er?</h2>
+      <a class="kb-kaart" href="/kennisbank/netto-inkomen-berekenen" data-cat="inkomstenbelasting">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-inkomstenbelasting">Inkomsten&shy;belasting</span><span class="kb-label">Rekentool</span></span>
+        <h3>Wat houd je netto over als zzp’er?</h3>
         <p>Vul je omzet en kosten in en zie direct je netto-inkomen en hoeveel je opzij moet zetten voor de belasting.</p>
-        <span class="more">Naar de calculator</span>
+        <span class="kb-meta">5 min lezen · <time datetime="2026-10-15">okt 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/zelfstandigenaftrek">
-        <span class="pill">Inkomsten&shy;belasting</span>
-        <h2 style="font-size:22px">Zelfstandigen&shy;aftrek 2026 en 2027</h2>
+      <a class="kb-kaart" href="/kennisbank/zelfstandigenaftrek" data-cat="inkomstenbelasting">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-inkomstenbelasting">Inkomsten&shy;belasting</span></span>
+        <h3>Zelfstandigen&shy;aftrek 2026 en 2027</h3>
         <p>Hoe hoog is de aftrek, wie heeft er recht op en welke uren tellen mee voor het urencriterium?</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">8 min lezen · <time datetime="2026-10-10">okt 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/btw-aangifte-deadlines">
-        <span class="pill">Btw</span>
-        <h2 style="font-size:22px">Btw-aangifte als zzp’er: deadlines en hoe het werkt</h2>
+      <a class="kb-kaart" href="/kennisbank/btw-aangifte-deadlines" data-cat="btw">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-btw">Btw</span></span>
+        <h3>Btw-aangifte als zzp’er: deadlines en hoe het werkt</h3>
         <p>Wanneer moet je aangifte doen, wanneer moet je betalen en wat gebeurt er als je te laat bent?</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">4 min lezen · <time datetime="2026-10-15">okt 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/bonnetjes-bewaren">
-        <span class="pill">Administratie</span>
-        <h2 style="font-size:22px">Welke bonnetjes moet je bewaren, en hoe lang?</h2>
+      <a class="kb-kaart" href="/kennisbank/bonnetjes-bewaren" data-cat="administratie">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-administratie">Administratie</span></span>
+        <h3>Welke bonnetjes moet je bewaren, en hoe lang?</h3>
         <p>De bewaarplicht uitgelegd, en hoe je het jezelf makkelijk maakt met een foto in de app.</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">4 min lezen · <time datetime="2026-10-15">okt 2026</time></span>
       </a>
-      <a class="card article-card" href="/kennisbank/overstappen-boekhouder">
-        <span class="pill">Overstappen</span>
-        <h2 style="font-size:22px">Overstappen van boekhouder: waar let je op?</h2>
+      <a class="kb-kaart" href="/kennisbank/overstappen-boekhouder" data-cat="ondernemen">
+        <span class="kb-top"><span class="kb-onderwerp kb-onderwerp-ondernemen">Ondernemen</span></span>
+        <h3>Overstappen van boekhouder: waar let je op?</h3>
         <p>Het beste moment, je opzegtermijn en welke gegevens je nieuwe boekhouder nodig heeft.</p>
-        <span class="more">Lees artikel</span>
+        <span class="kb-meta">4 min lezen · <time datetime="2026-10-15">okt 2026</time></span>
       </a>
+    </div>
+    <div class="kb-leeg" id="kb-leeg" hidden>
+      <p><strong>Geen artikel gevonden.</strong> Staat je vraag er niet tussen? Stel hem gerust via <a href="https://wa.me/31850604363">WhatsApp</a> of kijk bij de <a href="/veelgestelde-vragen">veelgestelde vragen</a>.</p>
     </div>
   </div>
 </section>
@@ -251,6 +357,7 @@
 </a>
 
 <script src="/assets/main.js?v=126" defer></script>
+<script src="/assets/kennisbank-overzicht.js?v=2" defer></script>
 <script src="/assets/analytics.js?v=127" defer></script>
 </body>
 </html>

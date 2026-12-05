@@ -430,7 +430,8 @@ def deel_cijfers(f, sit):
                'of jaarcijfers van vorig jaar, of een balans uit je programma? Stuur die mee, dan mag je de bedragen hieronder overslaan.')
     else:
         sub = ('Dit heet je beginbalans: hoe je bedrijf er financieel voor staat op de dag dat je bij ons begint. '
-               'Een schatting is prima. Weet je iets niet? Laat het leeg, dan zoeken we het samen uit.')
+               'Deze bedragen zetten we als beginbalans in je administratie, dus ze moeten kloppen. '
+               'Weet je een bedrag niet zeker? Vul het dan niet in, dan zoeken we het samen uit.')
     f.sectie('Je cijfers bij de start', sub)
     f.veld_rij([('Openstaande facturen van klanten (€)', 'debiteuren', 1, 'nog niet betaald'), ('Nog te betalen rekeningen (€)', 'crediteuren', 1, 'aan leveranciers')])
     f.veld_rij([('Btw te betalen of terug te krijgen (€)', 'btw_saldo', 1, 'vorig kwartaal'), ('Voorraad (€)', 'voorraad', 1, 'alleen als je die hebt')])
@@ -512,7 +513,7 @@ SITUATIES = {
                  delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank_auto, deel_cijfers, deel_wwft, deel_opmerkingen]),
     'handmatig': dict(label='Geen boekhoudprogramma', minuten=20,
                       notitie=('Je werkte zonder boekhoudprogramma', 'In Excel, op papier of met een map bonnetjes: dat is prima. '
-                               'Vul de bedragen zo goed als het gaat in, een schatting is goed. Daarna hoef je zelf niets meer bij te houden.'),
+                               'Vul de bedragen van je beginbalans in. Weet je een bedrag niet zeker? Vul het dan niet in, dan zoeken we het samen uit. Daarna hoef je zelf niets meer bij te houden.'),
                       delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank_auto, deel_cijfers, deel_wwft, deel_opmerkingen]),
     'overstap': dict(label='Van een andere boekhouder', minuten=10,
                      notitie=('Je stapt over van een andere boekhouder', 'De overdracht regelen wij: je eindbalans en aangiftes vragen we op bij je '

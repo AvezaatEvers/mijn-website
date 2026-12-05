@@ -177,7 +177,7 @@ const WELKOM_SITUATIES = {
     intro: 'Je hield je administratie tot nu toe zelf bij, zonder boekhoudprogramma. Wij zetten je beginstand in MoneyMonk; je oude bonnetjes bewaar je gewoon zelf. Om te beginnen:',
     preheader: 'Vul je startformulier in, activeer MoneyMonk en koppel je bank. Oude bonnetjes hoef je niet te sturen.',
     stappen: [
-      ['Vul je startformulier in', 'Op je welkomstpagina staat een formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen, opslaan en terugmailen, samen met je identiteitsbewijs en KvK-uittreksel. Een schatting is prima.'],
+      ['Vul je startformulier in', 'Op je welkomstpagina staat een formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen, opslaan en terugmailen, samen met je identiteitsbewijs en KvK-uittreksel. Weet je een bedrag van je beginbalans niet zeker? Vul het dan niet in, dan zoeken we het samen uit.'],
       ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
       ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen. Vanaf nu hoef je zelf niets meer bij te houden.'],
     ],

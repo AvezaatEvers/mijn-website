@@ -561,7 +561,7 @@ SITUATIES = {
     'overstap': dict(label='Van een andere boekhouder', minuten=10,
                      notitie=('Je stapt over van een andere boekhouder', 'De overdracht regelen wij: je eindbalans en aangiftes vragen we op bij je '
                               'vorige boekhouder.'),
-                     delen=[deel_bedrijf, deel_vorige_boekhouder, deel_btw, deel_ib, deel_bank, deel_bezittingen, deel_wwft, deel_opmerkingen]),
+                     delen=[deel_bedrijf, deel_vorige_boekhouder, deel_btw, deel_ib, deel_bank, deel_wwft, deel_opmerkingen]),  # bezittingen: uit de eindbalans van de vorige boekhouder
     '': dict(label='', minuten=15,
              notitie=('Niet alles geldt voor jou', 'Sla over wat niet bij je past. Net gestart of stap je over van een boekhouder? '
                       'Dan mag het deel over je cijfers bij de start leeg blijven.'),

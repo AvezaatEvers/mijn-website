@@ -428,11 +428,12 @@ def deel_bezittingen(f, sit):
         'overstap': 'Auto van de zaak (de bedragen staan in je eindbalans, die vragen wij op):',
     }.get(sit, 'Auto van de zaak:')
     f.alinea(kop, grootte=8.8, font=FM, kleur=INK, na=2)
-    f.veld_rij([('Merk en type', 'auto_type', 1.4), ('Kenteken', 'kenteken', 1)])
-    if sit == 'starter':
-        f.veld_rij([('In gebruik sinds', 'auto_sinds', 1, 'datum'), ('Prijs zonder btw (€)', 'auto_prijs', 1)])
-    elif sit != 'overstap':
-        f.veld_rij([('In gebruik sinds', 'auto_sinds', 1, 'datum'), ('Prijs zonder btw (€)', 'auto_prijs', 1),
+    if sit == 'overstap':
+        f.veld_rij([('Kenteken', 'kenteken', 1)])
+    elif sit == 'starter':
+        f.veld_rij([('Kenteken', 'kenteken', 1), ('In gebruik sinds', 'auto_sinds', 1, 'datum'), ('Prijs zonder btw (€)', 'auto_prijs', 1)])
+    else:
+        f.veld_rij([('Kenteken', 'kenteken', 1), ('In gebruik sinds', 'auto_sinds', 1, 'datum'), ('Prijs zonder btw (€)', 'auto_prijs', 1),
                     ('Boekwaarde nu (€)', 'auto_boekwaarde', 1)])
 
     # 2. Overige bezittingen

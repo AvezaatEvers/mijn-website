@@ -544,8 +544,7 @@ SITUATIES = {
                                'formulier controleren we of je gegevens daar volledig en juist zijn.'),
                       delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_bezittingen, deel_wwft, deel_opmerkingen]),
     'zelf': dict(label='Ander boekhoudprogramma', minuten=15,
-                 notitie=('Je komt van een ander boekhoudprogramma', 'We nemen je administratie over in MoneyMonk. Heb je een eindbalans of de '
-                          'jaarcijfers van vorig jaar? Stuur die dan mee, dan hoef je minder in te vullen. Maak ook een export uit je huidige '
+                 notitie=('Je komt van een ander boekhoudprogramma', 'We nemen je administratie over in MoneyMonk. Maak een export uit je huidige '
                           'programma en bewaar die zelf: je administratie moet je zeven jaar bewaren.'),
                  delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_cijfers, deel_bezittingen, deel_wwft, deel_opmerkingen]),
     'handmatig': dict(label='Geen boekhoudprogramma', minuten=20,

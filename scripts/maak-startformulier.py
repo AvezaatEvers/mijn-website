@@ -385,7 +385,7 @@ def deel_ib(f, sit):
             + (' Als starter heb je die meestal nog niet.' if sit == 'starter' else ''))
     f.veld_rij([('Zo ja: bedrag per maand', 'va_per_maand', 1, '€'), ('Of het totaalbedrag voor het jaar', 'va_totaal', 1, '€')])
     f.keuze('Heb je een fiscaal partner?', 'partner', ['Ja', 'Nee'], 'Meestal je echtgenoot, geregistreerd partner of iemand met wie je samenwoont en een koophuis hebt.')
-    f.keuze('Zo ja: willen we ook de aangifte van je partner doen?', 'partner_aangifte', ['Ja', 'Nee', 'Bespreken'], 'Dat kost € 150 per jaar.')
+    f.keuze('Zo ja: wil je dat wij ook de aangifte van je partner doen?', 'partner_aangifte', ['Ja', 'Nee', 'Bespreken'], 'Dat kost € 150 per jaar.')
     f.keuze('Werk je naar verwachting minstens 1.225 uur per jaar aan je bedrijf?', 'urencriterium', ['Ja', 'Nee', 'Weet ik niet'],
             'Dat is het urencriterium voor de zelfstandigenaftrek: gemiddeld ruim 23,5 uur per week.')
     if sit != 'starter':

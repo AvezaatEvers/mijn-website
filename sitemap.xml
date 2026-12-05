@@ -1,38 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://avezaatenevers.nl/</loc><lastmod>2026-12-05</lastmod><priority>1.0</priority></url>
-  <url><loc>https://avezaatenevers.nl/tarieven</loc><lastmod>2026-11-17</lastmod><priority>0.9</priority></url>
-  <url><loc>https://avezaatenevers.nl/prijscheck</loc><lastmod>2026-12-01</lastmod><priority>0.9</priority></url>
+  <url><loc>https://avezaatenevers.nl/tarieven</loc><lastmod>2026-12-05</lastmod><priority>0.9</priority></url>
+  <url><loc>https://avezaatenevers.nl/prijscheck</loc><lastmod>2026-12-05</lastmod><priority>0.9</priority></url>
   <url><loc>https://avezaatenevers.nl/starters</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://avezaatenevers.nl/branches/bouw</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
-  <url><loc>https://avezaatenevers.nl/branches/maatwerk</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
-  <url><loc>https://avezaatenevers.nl/branches/hoveniers</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
-  <url><loc>https://avezaatenevers.nl/branches/kappers-barbers</loc><lastmod>2026-11-30</lastmod><priority>0.8</priority></url>
-  <url><loc>https://avezaatenevers.nl/branches/installateurs</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
-  <url><loc>https://avezaatenevers.nl/branches/schilders-stukadoors</loc><lastmod>2026-12-01</lastmod><priority>0.8</priority></url>
-  <url><loc>https://avezaatenevers.nl/branches/e-commerce</loc><lastmod>2026-11-30</lastmod><priority>0.8</priority></url>
-  <url><loc>https://avezaatenevers.nl/branches/zorgverleners</loc><lastmod>2026-11-30</lastmod><priority>0.8</priority></url>
+  <url><loc>https://avezaatenevers.nl/branches/bouw</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://avezaatenevers.nl/branches/maatwerk</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://avezaatenevers.nl/branches/hoveniers</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://avezaatenevers.nl/branches/kappers-barbers</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://avezaatenevers.nl/branches/installateurs</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://avezaatenevers.nl/branches/schilders-stukadoors</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://avezaatenevers.nl/branches/e-commerce</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://avezaatenevers.nl/branches/zorgverleners</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
   <url><loc>https://avezaatenevers.nl/overstappen</loc><lastmod>2026-12-05</lastmod><priority>0.8</priority></url>
-  <url><loc>https://avezaatenevers.nl/aanbevelen</loc><lastmod>2026-11-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/aanbevelen</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
   <url><loc>https://avezaatenevers.nl/veelgestelde-vragen</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
   <url><loc>https://avezaatenevers.nl/over-ons</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
   <url><loc>https://avezaatenevers.nl/contact</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/</loc><lastmod>2026-12-03</lastmod><priority>0.6</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/starten-met-moneymonk</loc><lastmod>2026-11-17</lastmod><priority>0.6</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/kleineondernemersregeling-kor</loc><lastmod>2026-12-01</lastmod><priority>0.7</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/hoeveel-opzij-zetten-belasting</loc><lastmod>2026-11-17</lastmod><priority>0.7</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/wat-kost-een-boekhouder</loc><lastmod>2026-12-01</lastmod><priority>0.7</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/mkb-pakket-2026</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/zelfstandigenaftrek</loc><lastmod>2026-12-01</lastmod><priority>0.7</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/btw-aangifte-deadlines</loc><lastmod>2026-11-17</lastmod><priority>0.6</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/bonnetjes-bewaren</loc><lastmod>2026-11-17</lastmod><priority>0.6</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/netto-inkomen-berekenen</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/overstappen-boekhouder</loc><lastmod>2026-12-01</lastmod><priority>0.6</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/voorlopige-aanslag</loc><lastmod>2026-11-17</lastmod><priority>0.6</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/schijnzelfstandigheid</loc><lastmod>2026-11-17</lastmod><priority>0.6</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/investeren-voor-jaareinde</loc><lastmod>2026-11-17</lastmod><priority>0.6</priority></url>
-  <url><loc>https://avezaatenevers.nl/kennisbank/jaareinde-checklist-zzp</loc><lastmod>2026-11-17</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/starten-met-moneymonk</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/kleineondernemersregeling-kor</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/hoeveel-opzij-zetten-belasting</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/wat-kost-een-boekhouder</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/mkb-pakket-2026</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/zelfstandigenaftrek</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/btw-aangifte-deadlines</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/bonnetjes-bewaren</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/netto-inkomen-berekenen</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/overstappen-boekhouder</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/voorlopige-aanslag</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/schijnzelfstandigheid</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/investeren-voor-jaareinde</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
+  <url><loc>https://avezaatenevers.nl/kennisbank/jaareinde-checklist-zzp</loc><lastmod>2026-12-05</lastmod><priority>0.6</priority></url>
   <url><loc>https://avezaatenevers.nl/voorwaarden</loc><lastmod>2026-11-28</lastmod><priority>0.3</priority></url>
   <url><loc>https://avezaatenevers.nl/privacy</loc><lastmod>2026-11-17</lastmod><priority>0.3</priority></url>
   <url><loc>https://avezaatenevers.nl/verwerkersovereenkomst</loc><lastmod>2026-11-17</lastmod><priority>0.3</priority></url>
+  <url><loc>https://avezaatenevers.nl/boekhouder-krimpen-aan-den-ijssel</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://avezaatenevers.nl/boekhouder-krimpenerwaard</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://avezaatenevers.nl/boekhouder-capelle-aan-den-ijssel</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://avezaatenevers.nl/boekhouder-rotterdam</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://avezaatenevers.nl/boekhouder-ridderkerk</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://avezaatenevers.nl/boekhouder-dordrecht</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
+  <url><loc>https://avezaatenevers.nl/boekhouder-gouda</loc><lastmod>2026-12-05</lastmod><priority>0.7</priority></url>
 </urlset>

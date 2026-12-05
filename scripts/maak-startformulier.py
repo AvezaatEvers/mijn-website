@@ -540,8 +540,9 @@ SITUATIES = {
                     delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_bezittingen,
                            deel_wwft, deel_opmerkingen]),
     'moneymonk': dict(label='Werkt al in MoneyMonk', minuten=10,
-                      notitie=('Je werkt al in MoneyMonk', 'Je cijfers en banktransacties zien we zodra je ons hebt uitgenodigd. '
-                               'Daarom vragen we hier alleen wat niet in MoneyMonk staat.'),
+                      notitie=('Je werkt al in MoneyMonk', 'Zodra je ons hebt uitgenodigd, zien we je administratie in MoneyMonk. Toch vragen we '
+                               'hier je gegevens, zoals je KvK-nummer en btw-id. Die leggen we naast wat er in MoneyMonk staat, '
+                               'zodat we zeker weten dat alles klopt.'),
                       delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_bezittingen, deel_wwft, deel_opmerkingen]),
     'zelf': dict(label='Ander boekhoudprogramma', minuten=15,
                  notitie=('Je komt van een ander boekhoudprogramma', 'Wij zetten je beginstand over naar MoneyMonk. Heb je een balans of '

@@ -423,11 +423,13 @@ def deel_bezittingen(f, sit):
     # 1. Auto
     f.keuze('Rijd je voor je werk in een auto?', 'auto', ['Nee', 'Privéauto', 'Auto van de zaak'],
             'Rijd je privé? Dan houd je je zakelijke kilometers bij in de app. Verder hoeven we niets te weten.')
-    kop = {
-        'moneymonk': 'Auto van de zaak (staat hij al in MoneyMonk? Dan mogen de bedragen leeg blijven):',
-        'overstap': 'Auto van de zaak (de bedragen staan in je eindbalans, die vragen wij op):',
-    }.get(sit, 'Auto van de zaak:')
-    f.alinea(kop, grootte=8.8, font=FM, kleur=INK, na=2)
+    f.alinea('Auto (indien van toepassing):', grootte=8.8, font=FM, kleur=INK, na=2)
+    noot = {
+        'moneymonk': 'Staat je auto al in MoneyMonk? Dan mogen de bedragen leeg blijven.',
+        'overstap': 'De bedragen staan in je eindbalans; die vragen wij op.',
+    }.get(sit)
+    if noot:
+        f.alinea(noot, grootte=8, kleur=MUTED, na=2)
     if sit == 'overstap':
         f.veld_rij([('Kenteken', 'kenteken', 1)])
     elif sit == 'starter':

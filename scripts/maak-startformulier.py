@@ -504,27 +504,31 @@ BASIS_BIJLAGEN = [
     ('Recent uittreksel van de KvK', 'Te downloaden via kvk.nl.'),
     ('Bankafschrift met je naam en IBAN', 'Een schermafbeelding uit je bankapp is genoeg. Bedragen mag je afdekken.'),
 ]
-BIJLAGEN = {
-    'starter': [('Facturen van wat je al kocht', 'Van je auto van de zaak en je andere bezittingen.')],
-    'moneymonk': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Jaarcijfers van vorig jaar', 'Als je die hebt en ze niet in MoneyMonk staan.'),
-                  ('Aankoopfacturen van je bezittingen', 'Alleen van wat nog niet in MoneyMonk staat.')],
-    'zelf': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Eindbalans of jaarcijfers van vorig jaar', 'Of een balans uit je programma.'),
+BIJLAGEN = {  # indien van toepassing
+    'starter': [('Facturen van wat je al kocht', 'Van je auto en je andere bezittingen.')],
+    'moneymonk': [('Brief van je voorlopige aanslag', None), ('Jaarcijfers van vorig jaar', 'Als ze niet in MoneyMonk staan.'),
+                  ('Aankoopfacturen van je bezittingen', 'Van wat nog niet in MoneyMonk staat.')],
+    'zelf': [('Brief van je voorlopige aanslag', None), ('Eindbalans of jaarcijfers van vorig jaar', 'Of een balans uit je programma.'),
              ('Je laatst ingediende btw-aangifte', None), ('Lijst met openstaande facturen', 'Van klanten en van leveranciers.'),
-             ('Aankoopfacturen van je bezittingen', 'Van je auto van de zaak, machines en andere bezittingen die je invulde.'), ('Laatste jaarrekening of aangifte inkomstenbelasting', 'Als je de boekwaarde van je bezittingen niet zeker weet.')],
-    'handmatig': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Je overzicht van dit jaar', 'Je Excel of eigen overzicht met omzet en kosten, als je dat hebt.'),
-                  ('Je laatst ingediende btw-aangifte', 'Als je die zelf hebt gedaan.'), ('Lijst met openstaande facturen', 'Als je die hebt.'),
-                  ('Aankoopfacturen van je bezittingen', 'Van je auto van de zaak, machines en andere bezittingen die je invulde.'), ('Laatste jaarrekening of aangifte inkomstenbelasting', 'Als je de boekwaarde van je bezittingen niet zeker weet.')],
-    'overstap': [('Brief van je voorlopige aanslag', 'Als je die hebt.')],
-    '': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Eindbalans of jaarcijfers van vorig jaar', 'Als je die hebt.'),
-         ('Je laatst ingediende btw-aangifte', 'Als je die zelf hebt gedaan.'), ('Lijst met openstaande facturen', 'Als je die hebt.'),
-         ('Aankoopfacturen van je bezittingen', 'Van je auto van de zaak, machines en andere bezittingen die je invulde.'), ('Laatste jaarrekening of aangifte inkomstenbelasting', 'Als je de boekwaarde van je bezittingen niet zeker weet.')],
+             ('Aankoopfacturen van je bezittingen', 'Van je auto en je andere bezittingen.'), ('Laatste jaarrekening of aangifte inkomstenbelasting', 'Als je de boekwaarde van je bezittingen niet zeker weet.')],
+    'handmatig': [('Brief van je voorlopige aanslag', None), ('Je overzicht van dit jaar', 'Je Excel of eigen overzicht met omzet en kosten.'),
+                  ('Je laatst ingediende btw-aangifte', 'Als je die zelf hebt gedaan.'), ('Lijst met openstaande facturen', 'Van klanten en van leveranciers.'),
+                  ('Aankoopfacturen van je bezittingen', 'Van je auto en je andere bezittingen.'), ('Laatste jaarrekening of aangifte inkomstenbelasting', 'Als je de boekwaarde van je bezittingen niet zeker weet.')],
+    'overstap': [('Brief van je voorlopige aanslag', None)],
+    '': [('Brief van je voorlopige aanslag', None), ('Eindbalans of jaarcijfers van vorig jaar', None),
+         ('Je laatst ingediende btw-aangifte', 'Als je die zelf hebt gedaan.'), ('Lijst met openstaande facturen', 'Van klanten en van leveranciers.'),
+         ('Aankoopfacturen van je bezittingen', 'Van je auto en je andere bezittingen.'), ('Laatste jaarrekening of aangifte inkomstenbelasting', 'Als je de boekwaarde van je bezittingen niet zeker weet.')],
 }
 
 
 def deel_bijlagen_en_ondertekening(f, sit):
     sub = 'Vink aan wat je meestuurt.' + (' Je jaarcijfers en aangiftes vragen wij op bij je vorige boekhouder.' if sit == 'overstap' else '')
     f.sectie('Stuur dit mee', sub)
-    f.vinkjes(BASIS_BIJLAGEN + BIJLAGEN[sit], 'bijlage', kolommen=2)
+    f.alinea('Verplicht', grootte=9.5, font=FB, kleur=INK, na=2)
+    f.vinkjes(BASIS_BIJLAGEN, 'verplicht', kolommen=2)
+    f.y -= 4
+    f.alinea('Indien van toepassing', grootte=9.5, font=FB, kleur=INK, na=2)
+    f.vinkjes(BIJLAGEN[sit], 'bijlage', kolommen=2)
     f.y -= 6
     f.alinea('Ik heb dit formulier naar waarheid ingevuld.', grootte=8.8, font=FM, kleur=INK, na=2)
     f.veld_rij([('Naam', 'onderteken_naam', 1.4), ('Datum', 'onderteken_datum', 1)])

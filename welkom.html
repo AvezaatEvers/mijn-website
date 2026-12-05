@@ -152,6 +152,11 @@
   .wk-stap .store-badges { margin-top: 8px; }
   .wk-sublijst { margin: 4px 0 2px; padding-left: 18px; color: var(--text); font-size: 14.5px; line-height: 1.5; }
   .wk-sublijst li { margin: 2px 0; }
+  .wk-acties { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 4px; }
+  .wk-acties { align-items: center; margin: 10px 0 2px; gap: 8px 18px; }
+  .wk-acties .wk-actie { margin-top: 0; }
+  .wk-download { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; transition: background .2s; }
+  .wk-download:hover { background: #1E3A7B; }
   .wk-stap .store-badges img { height: 32px; width: auto; }
   @media (max-width: 700px) {
     .wk-stap { padding: 12px 14px; gap: 12px; }
@@ -212,8 +217,8 @@
         <h1 class="wk-in" style="--d:.08s">Welkom<span id="wk-naam"></span>.</h1>
         <p class="lead wk-in" style="--d:.16s" data-voor="standaard">Fijn dat je voor ons kiest. Hier zie je precies wat er de komende weken gebeurt, en wat je zelf in een paar minuten regelt. De rest doen wij.</p>
         <p class="lead wk-in" style="--d:.16s" data-voor="moneymonk">Fijn dat je voor ons kiest. Je werkt al in MoneyMonk, dus je hoeft niets opnieuw op te zetten: je geeft ons toegang en wij nemen het over. Hier zie je wat je daarvoor regelt.</p>
-        <p class="lead wk-in" style="--d:.16s" data-voor="zelf">Fijn dat je voor ons kiest. Je deed je administratie tot nu toe zelf. Wij zetten je cijfers over naar MoneyMonk, jij levert de export aan. Hier zie je precies wat je zelf regelt.</p>
-        <p class="lead wk-in" style="--d:.16s" data-voor="handmatig">Fijn dat je voor ons kiest. Je hield je administratie tot nu toe zelf bij, zonder boekhoudprogramma: in Excel, op papier of in een map met bonnetjes. Wij zetten alles over naar MoneyMonk, en daarna is dat bijhouden voorbij. Hier zie je wat je zelf regelt.</p>
+        <p class="lead wk-in" style="--d:.16s" data-voor="zelf">Fijn dat je voor ons kiest. Je deed je administratie tot nu toe zelf. Wij zetten je beginstand over naar MoneyMonk; jij vult één startformulier in. Hier zie je precies wat je zelf regelt.</p>
+        <p class="lead wk-in" style="--d:.16s" data-voor="handmatig">Fijn dat je voor ons kiest. Je hield je administratie tot nu toe zelf bij, zonder boekhoudprogramma: in Excel, op papier of in een map met bonnetjes. Wij zetten je beginstand in MoneyMonk en daarna is dat bijhouden voorbij. Je oude bonnetjes bewaar je gewoon zelf. Hier zie je wat je zelf regelt.</p>
         <p class="lead wk-in" style="--d:.16s" data-voor="overstap">Fijn dat je voor ons kiest. Overstappen is minder werk dan je denkt: jij zegt op bij je oude boekhouder, de overdracht van je gegevens regelen wij. Hier zie je wat je zelf regelt.</p>
         <p class="lead wk-in" style="--d:.16s" data-voor="starter">Fijn dat je voor ons kiest, en gefeliciteerd met je nieuwe bedrijf! Je begint met een schone lei: geen oude cijfers en geen beginbalans. Hier zie je wat je zelf in een paar minuten regelt.</p>
         <div class="wk-wie wk-in" style="--d:.24s">
@@ -248,13 +253,22 @@
         <p>Vink af wat je gedaan hebt. Je voortgang blijft bewaard op dit apparaat, dus je kunt later verder.</p>
       </div>
       <ol class="wk-lijst" id="wk-lijst">
-        <li class="wk-stap wk-in" data-stap="id">
-          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: identiteitsbewijs en KvK-uittreksel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <li class="wk-stap wk-in" data-stap="formulier">
+          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: startformulier invullen en opsturen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
-            <div class="wk-stap-kop"><h3>Stuur ons je identiteits&shy;bewijs en KvK-uittreksel</h3><span class="wk-tijd">4 min</span></div>
-            <p>Dat zijn we wettelijk verplicht. Een foto van je paspoort of ID-kaart is genoeg, samen met een recent uittreksel van je inschrijving bij de KvK.</p>
-            <p class="wk-tip-klein"><strong>Tip:</strong> met de gratis app KopieID van de Rijksoverheid maak je een veilige kopie, met een watermerk erop.</p>
-            <a class="wk-actie" id="wk-mail-id" href="mailto:info@avezaatenevers.nl?subject=Identiteitsbewijs%20en%20KvK-uittreksel&amp;body=In%20de%20bijlage%20stuur%20ik%20een%20kopie%20van%20mijn%20identiteitsbewijs%20en%20een%20recent%20KvK-uittreksel.">Mail je kopie en uittreksel<small class="wk-actie-hint">Vergeet de bijlagen niet</small></a>
+            <div class="wk-stap-kop"><h3>Vul je startformulier in</h3><span class="wk-tijd">15 min</span></div>
+            <p>Eén formulier met alles wat we van je nodig hebben, zoals je btw-nummer, je bankrekeningen<span data-voor="zelf handmatig overstap standaard"> en je cijfers op de dag dat wij beginnen</span><span data-voor="moneymonk starter"> en je voorlopige aanslag</span>. Je vult het in op je computer, slaat het op en mailt het ons, samen met een kopie van je identiteitsbewijs en een uittreksel van de KvK.</p>
+            <p class="wk-tip-klein" data-voor="starter">Je bent net gestart, dus delen 5 en 7 sla je over. Dat scheelt.</p>
+            <p class="wk-tip-klein" data-voor="moneymonk">Je cijfers zien we al in MoneyMonk, dus delen 5 en 7 sla je over.</p>
+            <p class="wk-tip-klein" data-voor="zelf">Heb je een eindbalans of jaarcijfers van vorig jaar? Stuur die mee, dan hoef je de bedragen in deel 5 niet in te vullen.</p>
+            <p class="wk-tip-klein" data-voor="handmatig">Vul deel 5 zo goed als het gaat in, een schatting is prima. Stuur je Excel of eigen overzicht van dit jaar mee als je dat hebt.</p>
+            <p class="wk-tip-klein" data-voor="overstap">Deel 5 mag leeg blijven: je eindbalans vragen wij op bij je vorige boekhouder. Vul wel deel 7 in.</p>
+            <p class="wk-tip-klein"><strong>Goed om te weten:</strong> bonnetjes en facturen van vóór je start bij ons hoef je niet te sturen. Die bewaar je zelf.</p>
+            <div class="wk-acties">
+              <a class="wk-download" href="/downloads/startformulier.pdf" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download het startformulier</a>
+              <a class="wk-actie" id="wk-mail-formulier" href="mailto:info@avezaatenevers.nl?subject=Startformulier">Mail het ingevulde formulier<small class="wk-actie-hint">Met de bijlagen</small></a>
+            </div>
+            <p class="wk-tip-klein"><strong>Tip:</strong> met de gratis app KopieID van de Rijksoverheid maak je een veilige kopie van je identiteitsbewijs. Liever samen invullen? App ons, dan lopen we het in tien minuten door.</p>
           </div>
         </li>
         <li class="wk-stap wk-in" data-stap="mm-uitnodigen" data-voor="moneymonk">
@@ -273,48 +287,11 @@
             <a class="wk-actie" href="/veelgestelde-vragen.html#welke-banken">Welke banken kun je koppelen?</a>
           </div>
         </li>
-        <li class="wk-stap wk-in" data-stap="mm-bij" data-voor="moneymonk">
-          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: bonnetjes bijwerken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-          <div>
-            <div class="wk-stap-kop"><h3>Vul ontbrekende bonnetjes aan</h3><span class="wk-tijd">10 min</span></div>
-            <p>Staan er transacties zonder bon of factuur? Voeg toe wat je hebt. Wij kijken daarna hoe je administratie ervoor staat: wat er nog openstaat, welke btw-aangiftes al gedaan zijn en of je banksaldo klopt.</p>
-            <p class="wk-tip-klein">Is er een achterstand? Dan bespreken we die eerst met je, zodat je vooraf weet waar je aan toe bent.</p>
-          </div>
-        </li>
-        <li class="wk-stap wk-in" data-stap="zelf-export" data-voor="zelf">
-          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: administratie exporteren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-          <div>
-            <div class="wk-stap-kop"><h3>Exporteer je administratie en stuur hem op</h3><span class="wk-tijd">15 min</span></div>
-            <p>Uit je huidige boekhoudprogramma of Excel hebben we nodig:</p>
-            <ul class="wk-sublijst">
-              <li>een export van je grootboek, of een overzicht van je omzet en kosten van dit jaar</li>
-              <li>je openstaande facturen, van klanten en van leveranciers</li>
-              <li>je bezittingen, zoals een laptop, bus of machines, met aankoopdatum en prijs</li>
-              <li>je ingediende btw-aangiftes van dit jaar</li>
-            </ul>
-            <a class="wk-actie" id="wk-mail-export" href="mailto:info@avezaatenevers.nl?subject=Export%20van%20mijn%20administratie">Mail je export<small class="wk-actie-hint">Vergeet de bijlagen niet</small></a>
-          </div>
-        </li>
         <li class="wk-stap wk-in" data-stap="zelf-opzeggen" data-voor="zelf">
-          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: oude abonnement opzeggen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: export bewaren en oude abonnement opzeggen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
-            <div class="wk-stap-kop"><h3>Zeg je oude abonnement pas daarna op</h3><span class="wk-tijd">1 min</span></div>
-            <p>Na het opzeggen ben je vaak snel je toegang kwijt. Exporteer dus eerst alles en zeg pas op als wij hebben laten weten dat de export compleet is.</p>
-          </div>
-        </li>
-        <li class="wk-stap wk-in" data-stap="handmatig-overzicht" data-voor="handmatig">
-          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: overzicht van dit jaar sturen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-          <div>
-            <div class="wk-stap-kop"><h3>Stuur ons je overzicht van dit jaar</h3><span class="wk-tijd">10 min</span></div>
-            <p>Een Excel-bestand, een schrift of een map met bonnetjes: alles is goed. Op papier? Maak er foto's of scans van. Dit hebben we nodig:</p>
-            <ul class="wk-sublijst">
-              <li>je omzet en kosten van dit jaar, als overzicht of als losse facturen en bonnetjes</li>
-              <li>je openstaande facturen, van klanten en van leveranciers</li>
-              <li>je bezittingen, zoals een laptop, bus of machines, met aankoopdatum en prijs</li>
-              <li>je ingediende btw-aangiftes van dit jaar</li>
-            </ul>
-            <p class="wk-tip-klein">Mist er iets of is het niet compleet? Stuur wat je hebt, dan vullen we het samen aan.</p>
-            <a class="wk-actie" id="wk-mail-handmatig" href="mailto:info@avezaatenevers.nl?subject=Mijn%20overzicht%20van%20dit%20jaar">Mail je overzicht of foto's<small class="wk-actie-hint">Vergeet de bijlagen niet</small></a>
+            <div class="wk-stap-kop"><h3>Bewaar een export en zeg dan pas op</h3><span class="wk-tijd">5 min</span></div>
+            <p>Je administratie moet je zeven jaar bewaren. Download daarom een export van alles uit je oude programma vóórdat je je abonnement opzegt: na het opzeggen ben je vaak snel je toegang kwijt. Die export bewaar je zelf; naar ons hoeft hij niet.</p>
           </div>
         </li>
         <li class="wk-stap wk-in" data-stap="overstap-opzeggen" data-voor="overstap">
@@ -323,28 +300,6 @@
             <div class="wk-stap-kop"><h3>Zeg op bij je oude boekhouder</h3><span class="wk-tijd">5 min</span></div>
             <p>Kijk even naar je opzegtermijn. Spreek af wie de laatste aangiftes nog doet, bijvoorbeeld het lopende kwartaal en de aangifte inkomstenbelasting over vorig jaar. Twijfel je? Vraag het ons gerust.</p>
             <a class="wk-actie" href="/kennisbank/overstappen-boekhouder.html">Waar let je op bij overstappen?</a>
-          </div>
-        </li>
-        <li class="wk-stap wk-in" data-stap="overstap-wie" data-voor="overstap">
-          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: gegevens oude boekhouder doorgeven"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-          <div>
-            <div class="wk-stap-kop"><h3>Laat ons weten wie je boekhouder was</h3><span class="wk-tijd">2 min</span></div>
-            <p>Stuur ons de naam en het mailadres van je vorige boekhouder. Wij vragen je jaarcijfers, je laatste balans, je openstaande posten en je ingediende btw-aangiftes op. Daar merk je weinig van: je kunt gewoon doorwerken.</p>
-            <a class="wk-actie" id="wk-mail-overstap" href="mailto:info@avezaatenevers.nl?subject=Mijn%20vorige%20boekhouder">Mail de gegevens</a>
-          </div>
-        </li>
-        <li class="wk-stap wk-in" data-stap="starter-gegevens" data-voor="starter">
-          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: bedrijfsgegevens sturen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-          <div>
-            <div class="wk-stap-kop"><h3>Stuur ons je bedrijfsgegevens</h3><span class="wk-tijd">5 min</span></div>
-            <p>Daarmee richten we je administratie in vanaf je startdatum:</p>
-            <ul class="wk-sublijst">
-              <li>je startdatum en KvK-nummer</li>
-              <li>je btw-id en omzetbelastingnummer, uit de brief van de Belastingdienst na je inschrijving</li>
-              <li>het IBAN van je zakelijke rekening</li>
-              <li>of je de kleineondernemersregeling (KOR) gebruikt, en of je met een auto van de zaak of privé rijdt</li>
-            </ul>
-            <a class="wk-actie" id="wk-mail-starter" href="mailto:info@avezaatenevers.nl?subject=Mijn%20bedrijfsgegevens">Mail je gegevens</a>
           </div>
         </li>
         <li class="wk-stap wk-in" data-stap="moneymonk" data-voor="standaard zelf handmatig overstap starter">
@@ -414,7 +369,7 @@
           <p data-voor="standaard">Stap je over? Dan vragen wij je gegevens op bij je vorige boekhouder.</p>
           <p data-voor="overstap">We vragen je gegevens op bij je vorige boekhouder en nemen zijn eindbalans over als beginbalans. Zo lopen je cijfers gewoon door.</p>
           <h3 data-voor="zelf handmatig">Je cijfers overzetten</h3>
-          <p data-voor="zelf handmatig">Met jouw gegevens zetten we je stand van zaken over naar MoneyMonk, zodat er geen gat in je cijfers of aangiftes valt.</p>
+          <p data-voor="zelf handmatig">Met je startformulier zetten we je beginstand in MoneyMonk, zodat er geen gat in je cijfers of aangiftes valt.</p>
           <h3 data-voor="moneymonk">Stand van zaken bekijken</h3>
           <p data-voor="moneymonk">We kijken wat er nog openstaat, welke btw-aangiftes al gedaan zijn en of je banksaldo klopt. Daarna weet je precies waar je staat.</p>
           <h3 data-voor="starter">Starten vanaf dag één</h3>
@@ -521,16 +476,12 @@
   if (wie) document.getElementById('wk-foto').src = '/assets/img/' + wie.toLowerCase() + '-160.webp'; else document.getElementById('wk-foto').hidden = true;
   wie = wie || 'Koen en Daan';
   if (naam) document.title = 'Welkom, ' + naam + ' | Avezaat & Evers';
-  var idTekst = 'Hoi ' + wie + ',\n\nIn de bijlage stuur ik een kopie van mijn identiteitsbewijs en een recent KvK-uittreksel.\n\nGroet,\n' + (naam || '');
-  document.getElementById('wk-mail-id').href = 'mailto:info@avezaatenevers.nl?subject=' + encodeURIComponent('Identiteitsbewijs en KvK-uittreksel' + (naam ? ' ' + naam : '') + ' (t.a.v. ' + wie + ')') + '&body=' + encodeURIComponent(idTekst);
   function mailLink(elId, onderwerp, tekst) {
     var el = document.getElementById(elId); if (!el) return;
     el.href = 'mailto:info@avezaatenevers.nl?subject=' + encodeURIComponent(onderwerp + (naam ? ' ' + naam : '') + ' (t.a.v. ' + wie + ')') + '&body=' + encodeURIComponent('Hoi ' + wie + ',\n\n' + tekst + '\n\nGroet,\n' + (naam || ''));
   }
-  mailLink('wk-mail-export', 'Export van mijn administratie', 'In de bijlage stuur ik de export van mijn administratie:\n- grootboek of overzicht omzet en kosten van dit jaar\n- openstaande facturen (klanten en leveranciers)\n- overzicht van mijn bezittingen met aankoopdatum en prijs\n- ingediende btw-aangiftes van dit jaar');
-  mailLink('wk-mail-handmatig', 'Mijn overzicht van dit jaar', 'In de bijlage stuur ik wat ik heb van dit jaar:\n- overzicht of facturen en bonnetjes van mijn omzet en kosten\n- openstaande facturen (klanten en leveranciers)\n- overzicht van mijn bezittingen met aankoopdatum en prijs\n- ingediende btw-aangiftes van dit jaar');
-  mailLink('wk-mail-overstap', 'Mijn vorige boekhouder', 'Mijn vorige boekhouder is:\n\nNaam kantoor:\nContactpersoon:\nMailadres:\n\nAfgesproken is dat mijn vorige boekhouder nog doet:\n');
-  mailLink('wk-mail-starter', 'Mijn bedrijfsgegevens', 'Hierbij mijn bedrijfsgegevens:\n\nStartdatum:\nKvK-nummer:\nBtw-id:\nOmzetbelastingnummer:\nIBAN zakelijke rekening:\nKOR (ja/nee):\nAuto (van de zaak / privé / geen):\n');
+
+  mailLink('wk-mail-formulier', 'Startformulier', 'In de bijlage stuur ik:\n- mijn ingevulde startformulier\n- een kopie van mijn identiteitsbewijs\n- een recent KvK-uittreksel\n- een bankafschrift met mijn naam en IBAN');
 
   // Checklist met voortgang, bewaard in deze browser
   var SLEUTEL = 'ae-welkom-' + (naam || 'klant').toLowerCase() + (sit === 'standaard' ? '' : '-' + sit);

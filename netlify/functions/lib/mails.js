@@ -155,49 +155,49 @@ const WELKOM_SITUATIES = {
   moneymonk: {
     label: 'Werkt al in MoneyMonk',
     intro: 'Je werkt al in MoneyMonk, dus je hoeft niets opnieuw op te zetten. Om te beginnen:',
-    preheader: 'Je werkt al in MoneyMonk. Nodig ons uit, check je bankkoppeling en wij nemen het over.',
+    preheader: 'Je werkt al in MoneyMonk. Nodig ons uit, vul je startformulier in en wij nemen het over.',
     stappen: [
       ['Nodig ons uit in MoneyMonk', 'Ga naar Instellingen › Gebruikers › Gebruiker toevoegen, vul info@avezaatenevers.nl in en vink aan dat wij je boekhouder zijn. De uitnodiging is een week geldig.'],
+      ['Vul je startformulier in', 'Op je welkomstpagina staat één formulier met alles wat we van je nodig hebben. Invullen, opslaan en terugmailen, samen met je identiteitsbewijs en KvK-uittreksel. Je cijfers zien we al in MoneyMonk, dus dat deel sla je over.'],
       ['Check je bankkoppeling', 'Zijn al je zakelijke rekeningen gekoppeld en is de koppeling niet verlopen? Dan missen we geen transacties.'],
-      ['Stuur je identiteitsbewijs en KvK-uittreksel', 'Dat zijn we wettelijk verplicht. Daarna kijken wij hoe je administratie ervoor staat.'],
     ],
   },
   zelf: {
     label: 'Ander boekhoudprogramma',
-    intro: 'Je deed je administratie tot nu toe zelf. Wij zetten je cijfers over naar MoneyMonk. Om te beginnen:',
-    preheader: 'Exporteer je administratie uit je oude programma, activeer MoneyMonk en koppel je bank.',
+    intro: 'Je deed je administratie tot nu toe zelf in een boekhoudprogramma. Wij zetten je beginstand over naar MoneyMonk. Om te beginnen:',
+    preheader: 'Vul je startformulier in, bewaar een export van je oude programma en koppel je bank.',
     stappen: [
-      ['Exporteer je administratie', 'Uit je huidige programma: je grootboek of een overzicht van omzet en kosten, openstaande facturen, je bezittingen en je btw-aangiftes van dit jaar. Doe dit vóórdat je je abonnement opzegt.'],
-      ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
+      ['Vul je startformulier in', 'Op je welkomstpagina staat één formulier met alles wat we van je nodig hebben. Invullen, opslaan en terugmailen, samen met je identiteitsbewijs en KvK-uittreksel. Heb je een eindbalans van vorig jaar? Stuur die mee.'],
+      ['Bewaar een export en zeg dan pas op', 'Download alles uit je oude programma vóórdat je je abonnement opzegt. Die export bewaar je zelf; naar ons hoeft hij niet.'],
       ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
     ],
   },
   handmatig: {
     label: 'Geen boekhoudprogramma',
-    intro: 'Je hield je administratie tot nu toe zelf bij, zonder boekhoudprogramma: in Excel, op papier of in een map met bonnetjes. Wij zetten alles over naar MoneyMonk. Om te beginnen:',
-    preheader: 'Stuur wat je hebt van dit jaar (Excel, foto\'s of scans), activeer MoneyMonk en koppel je bank.',
+    intro: 'Je hield je administratie tot nu toe zelf bij, zonder boekhoudprogramma. Wij zetten je beginstand in MoneyMonk; je oude bonnetjes bewaar je gewoon zelf. Om te beginnen:',
+    preheader: 'Vul je startformulier in, activeer MoneyMonk en koppel je bank. Oude bonnetjes hoef je niet te sturen.',
     stappen: [
-      ['Stuur ons wat je hebt van dit jaar', 'Een Excel-overzicht, of foto\'s en scans van je facturen en bonnetjes. Plus je openstaande facturen, je bezittingen (met aankoopdatum en prijs) en je ingediende btw-aangiftes.'],
+      ['Vul je startformulier in', 'Op je welkomstpagina staat één formulier met alles wat we van je nodig hebben. Invullen, opslaan en terugmailen, samen met je identiteitsbewijs en KvK-uittreksel. Een schatting is prima.'],
       ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
-      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen en hoef je zelf niets meer bij te houden.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen. Vanaf nu hoef je zelf niets meer bij te houden.'],
     ],
   },
   overstap: {
     label: 'Van een andere boekhouder',
     intro: 'Je stapt over van een andere boekhouder. De overdracht regelen wij; jij hoeft alleen op te zeggen. Om te beginnen:',
-    preheader: 'Zeg op bij je oude boekhouder, wij regelen de overdracht. Activeer MoneyMonk en koppel je bank.',
+    preheader: 'Zeg op bij je oude boekhouder en vul je startformulier in. De overdracht regelen wij.',
     stappen: [
-      ['Zeg op bij je oude boekhouder', 'Spreek af wie de laatste aangiftes nog doet, bijvoorbeeld het laatste kwartaal. Laat ons weten wie je boekhouder was, dan vragen wij je gegevens op.'],
-      ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
+      ['Zeg op bij je oude boekhouder', 'Spreek af wie de laatste aangiftes nog doet, bijvoorbeeld het lopende kwartaal en de aangifte over vorig jaar.'],
+      ['Vul je startformulier in', 'Op je welkomstpagina staat één formulier met alles wat we van je nodig hebben. Invullen, opslaan en terugmailen, samen met je identiteitsbewijs en KvK-uittreksel. Zet daarin ook de gegevens van je vorige boekhouder, dan vragen wij je eindbalans op.'],
       ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
     ],
   },
   starter: {
     label: 'Net gestart',
     intro: 'Je bent net begonnen, dus we starten met een schone lei: geen oude cijfers en geen beginbalans. Om te beginnen:',
-    preheader: 'Net gestart? Stuur je bedrijfsgegevens, activeer MoneyMonk en koppel je bank.',
+    preheader: 'Net gestart? Vul je startformulier in, activeer MoneyMonk en koppel je bank.',
     stappen: [
-      ['Stuur ons je bedrijfsgegevens', 'Je startdatum, je btw-id en omzetbelastingnummer (uit de brief van de Belastingdienst), je zakelijke IBAN en of je de KOR gebruikt.'],
+      ['Vul je startformulier in', 'Op je welkomstpagina staat één formulier met alles wat we van je nodig hebben. Invullen, opslaan en terugmailen, samen met je identiteitsbewijs en KvK-uittreksel. Als starter sla je een flink deel over.'],
       ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
       ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
     ],
@@ -205,11 +205,11 @@ const WELKOM_SITUATIES = {
   // Zonder gekozen situatie (voorbeelden, oude links)
   '': {
     intro: 'Om te beginnen zijn er maar drie stappen:',
-    preheader: 'Drie stappen en je bent klaar: account activeren, bank koppelen, eerste bonnetje.',
+    preheader: 'Drie stappen en je bent klaar: startformulier, MoneyMonk activeren, bank koppelen.',
     stappen: [
+      ['Vul je startformulier in', 'Op je welkomstpagina staat één formulier met alles wat we van je nodig hebben. Invullen, opslaan en terugmailen, samen met je identiteitsbewijs en KvK-uittreksel.'],
       ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
       ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
-      ['Fotografeer je eerste bonnetje', 'Dan weet je meteen hoe het werkt. Meer hoef je eigenlijk niet te doen.'],
     ],
   },
 };

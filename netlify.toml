@@ -11,6 +11,12 @@
 
 # Openbare agenda met btw- en belastingdeadlines (abonneren via webcal)
 [[headers]]
+  for = "/downloads/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
   for = "/btw-deadlines.ics"
   [headers.values]
     Content-Type = "text/calendar; charset=utf-8"

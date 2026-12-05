@@ -407,20 +407,43 @@ def deel_bank_auto(f, sit):
             f.veld_rij([('Contant geld in je kas op de startdatum (€)', 'kas', 1, 'alleen als je met contant geld werkt')])
     f.keuze('Betaal je weleens zakelijke kosten met je privérekening?', 'prive_betalingen', ['Ja', 'Nee', 'Soms'],
             'Geen probleem, maar dan weten we dat we die apart moeten opvragen.')
-    f.ruimte(95)  # autovraag en kenteken bij elkaar houden
-    f.keuze('Welke auto gebruik je voor je werk?', 'auto', ['Geen', 'Privéauto', 'Auto van de zaak'])
-    f.veld_rij([('Kenteken', 'kenteken', 1, 'als je een auto gebruikt'), ('Merk en type', 'auto_type', 1.4)])
+    deel_auto(f, sit)
+
+
+def deel_auto(f, sit):
+    """Auto. Een auto van de zaak (op de balans) is een bezitting: aanschaf en boekwaarde vraagt het
+    formulier bij de bezittingen. Bij een privéauto gaat het alleen om de kilometerregistratie in de app
+    (handboek hoofdstuk 1 route A stap 1, hoofdstuk 7 en 8)."""
+    f.ruimte(110)  # vraag en vervolgveld bij elkaar houden
+    f.keuze('Welke auto gebruik je voor je werk?', 'auto', ['Geen', 'Privéauto', 'Auto van de zaak'],
+            'Van de zaak: de auto hoort bij je bedrijf en staat op je balans. Rijd je privé? Dan houd je je '
+            'zakelijke kilometers bij in de app en hoef je hieronder niets in te vullen.')
+    vervolg = {
+        'moneymonk': 'Staat hij nog niet bij Bezittingen in MoneyMonk? Zet dat bij Vragen of opmerkingen.',
+        'overstap': 'De boekwaarde staat in je eindbalans; die vragen wij op.',
+        'starter': 'Zet hem ook bij Wat je al kocht voor je bedrijf, met de datum en de prijs.',
+    }.get(sit, 'Zet hem ook in de lijst met bezittingen verderop, met aanschafprijs en boekwaarde.')
+    f.veld_rij([('Merk en type', 'auto_type', 1.4, 'alleen bij een auto van de zaak'), ('Kenteken', 'kenteken', 1)])
+    f.alinea(vervolg, grootte=8, kleur=MUTED, na=4)
 
 
 def deel_bezittingen(f, sit, eigen_deel=False):
-    tekst = ('Alles wat je voor je bedrijf kocht vanaf € 450 (zonder btw) en dat langer dan een jaar meegaat, '
-             'zoals een laptop, gereedschap, machines of een bus. Een auto van de zaak hoort er ook bij.')
-    if eigen_deel:
-        f.sectie('Wat je al kocht voor je bedrijf', tekst + ' Ook als je het kocht vlak voordat je je inschreef. Bewaar de factuur.')
-    else:
-        f.ruimte(230)
-        f.alinea('Je bezittingen: ' + tekst[0].lower() + tekst[1:], grootte=8.6, kleur=TEKST, na=4)
-    f.tabel([('Wat is het?', 2.4), ('Aankoopdatum', 1), ('Prijs zonder btw (€)', 1.1)], 3 if eigen_deel else 6, 'bezitting')
+    """Vaste activa (bezittingen), ook een auto van de zaak. Voor de openingsbalans is de boekwaarde nodig
+    (handboek hoofdstuk 8: bezitting via de openingsbalans activeren met de boekwaarde)."""
+    wat = ('Alles wat je voor je bedrijf kocht vanaf € 450 (zonder btw) en dat langer dan een jaar meegaat, '
+           'zoals een auto van de zaak, machines, gereedschap of een laptop.')
+    if eigen_deel:  # starter: nog niets afgeschreven, dus geen boekwaarde
+        f.sectie('Wat je al kocht voor je bedrijf', wat + ' Ook als je het kocht vlak voordat je je inschreef. Bewaar de factuur.')
+        f.tabel([('Wat is het?', 2.4), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.1)], 3, 'bezitting')
+        return
+    uitleg = ('De boekwaarde is wat er nog niet is afgeschreven en staat op je laatste balans of jaarrekening. '
+              'Weet je een bedrag niet zeker? Vul het dan niet in en stuur de aankoopfactuur en je laatste jaarrekening '
+              'of aangifte inkomstenbelasting mee, dan zoeken wij het uit.')
+    if sit == 'zelf':
+        uitleg = 'Staan je bezittingen op je eindbalans en stuur je die mee? Dan mag je dit overslaan. ' + uitleg
+    f.ruimte(250)
+    f.alinea('Je bezittingen. ' + wat + ' ' + uitleg, grootte=8.6, kleur=TEKST, na=4)
+    f.tabel([('Wat is het?', 2.1), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.15), ('Boekwaarde nu (€)', 1)], 6, 'bezitting')
 
 
 def deel_cijfers(f, sit):
@@ -469,15 +492,18 @@ BASIS_BIJLAGEN = [
     ('Bankafschrift met je naam en IBAN', 'Een schermafbeelding uit je bankapp is genoeg. Bedragen mag je afdekken.'),
 ]
 BIJLAGEN = {
-    'starter': [('Facturen van wat je al kocht', 'Alleen van de bezittingen die je hierboven invulde.')],
+    'starter': [('Facturen van wat je al kocht', 'Van de bezittingen die je hierboven invulde, ook je auto van de zaak.')],
     'moneymonk': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Jaarcijfers van vorig jaar', 'Als je die hebt en ze niet in MoneyMonk staan.')],
     'zelf': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Eindbalans of jaarcijfers van vorig jaar', 'Of een balans uit je programma.'),
-             ('Je laatst ingediende btw-aangifte', None), ('Lijst met openstaande facturen', 'Van klanten en van leveranciers.')],
+             ('Je laatst ingediende btw-aangifte', None), ('Lijst met openstaande facturen', 'Van klanten en van leveranciers.'),
+             ('Aankoopfacturen van je bezittingen', 'Van je auto van de zaak, machines en andere bezittingen die je invulde.'), ('Laatste jaarrekening of aangifte inkomstenbelasting', 'Als je de boekwaarde van je bezittingen niet zeker weet.')],
     'handmatig': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Je overzicht van dit jaar', 'Je Excel of eigen overzicht met omzet en kosten, als je dat hebt.'),
-                  ('Je laatst ingediende btw-aangifte', 'Als je die zelf hebt gedaan.'), ('Lijst met openstaande facturen', 'Als je die hebt.')],
+                  ('Je laatst ingediende btw-aangifte', 'Als je die zelf hebt gedaan.'), ('Lijst met openstaande facturen', 'Als je die hebt.'),
+                  ('Aankoopfacturen van je bezittingen', 'Van je auto van de zaak, machines en andere bezittingen die je invulde.'), ('Laatste jaarrekening of aangifte inkomstenbelasting', 'Als je de boekwaarde van je bezittingen niet zeker weet.')],
     'overstap': [('Brief van je voorlopige aanslag', 'Als je die hebt.')],
     '': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Eindbalans of jaarcijfers van vorig jaar', 'Als je die hebt.'),
-         ('Je laatst ingediende btw-aangifte', 'Als je die zelf hebt gedaan.'), ('Lijst met openstaande facturen', 'Als je die hebt.')],
+         ('Je laatst ingediende btw-aangifte', 'Als je die zelf hebt gedaan.'), ('Lijst met openstaande facturen', 'Als je die hebt.'),
+         ('Aankoopfacturen van je bezittingen', 'Van je auto van de zaak, machines en andere bezittingen die je invulde.'), ('Laatste jaarrekening of aangifte inkomstenbelasting', 'Als je de boekwaarde van je bezittingen niet zeker weet.')],
 }
 
 

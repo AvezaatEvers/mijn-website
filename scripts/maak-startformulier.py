@@ -408,7 +408,7 @@ def deel_bank(f, sit):
             f.tabel([('Bank', 1), ('IBAN', 2.1), ('Saldo op de startdatum (€)', 1.3)], 3, 'rekening')
             f.veld_rij([('Contant geld in je kas op de startdatum (€)', 'kas', 1, 'alleen als je met contant geld werkt')])
     f.keuze('Betaal je weleens zakelijke kosten met je privérekening?', 'prive_betalingen', ['Ja', 'Nee', 'Soms'],
-            'Geen probleem, dat gebeurt iedereen. Dan weten we dat we die apart opvragen.')
+            'Dan weten we dat we die apart opvragen.')
 
 
 def deel_bezittingen(f, sit):
@@ -542,7 +542,7 @@ def deel_bijlagen_en_ondertekening(f, sit):
 # ---------------------------------------------------------------------------
 SITUATIES = {
     'starter': dict(label='Net gestart', minuten=10, bonnetjes=False,
-                    notitie=('Je bent net gestart', 'Dus geen oude cijfers en geen beginbalans: dit formulier is kort. '
+                    notitie=('Je bent net gestart', 'Je begint zonder oude cijfers en zonder beginbalans. '
                              'Vul in wat je al weet; de rest regelen we samen.'),
                     delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_bezittingen,
                            deel_wwft, deel_opmerkingen]),
@@ -556,7 +556,7 @@ SITUATIES = {
                  delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_cijfers, deel_bezittingen, deel_wwft, deel_opmerkingen]),
     'handmatig': dict(label='Geen boekhoudprogramma', minuten=20,
                       notitie=('Je werkte zonder boekhoudprogramma', 'In Excel, op papier of met een map bonnetjes: dat is prima. '
-                               'Vul de bedragen van je beginbalans in. Weet je een bedrag niet zeker? Vul het dan niet in, dan zoeken we het samen uit. Daarna hoef je zelf niets meer bij te houden.'),
+                               'Vul de bedragen van je beginbalans in. Weet je een bedrag niet zeker? Vul het dan niet in, dan zoeken we het samen uit.'),
                       delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_cijfers, deel_bezittingen, deel_wwft, deel_opmerkingen]),
     'overstap': dict(label='Van een andere boekhouder', minuten=10,
                      notitie=('Je stapt over van een andere boekhouder', 'De overdracht regelen wij: je eindbalans en aangiftes vragen we op bij je '

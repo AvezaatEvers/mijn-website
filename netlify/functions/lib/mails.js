@@ -158,7 +158,7 @@ const WELKOM_SITUATIES = {
     preheader: 'Je werkt al in MoneyMonk. Nodig ons uit, vul je startformulier in en wij nemen het over.',
     stappen: [
       ['Nodig ons uit in MoneyMonk', 'Ga naar Instellingen › Gebruikers › Gebruiker toevoegen, vul info@avezaatenevers.nl in en vink aan dat wij je boekhouder zijn. De uitnodiging is een week geldig.'],
-      ['Vul je startformulier in', 'Je vindt het als bijlage bij deze mail: één formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen en terugmailen, met de bijlagen die op het formulier staan. Je cijfers zien we al in MoneyMonk, dus het is kort.'],
+      ['Vul je startformulier in', 'Je vindt het als bijlage bij deze mail: één formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen en terugmailen, met de bijlagen die op het formulier staan.'],
       ['Check je bankkoppeling', 'Zijn al je zakelijke rekeningen gekoppeld en is de koppeling niet verlopen? Dan missen we geen transacties.'],
     ],
   },
@@ -179,7 +179,7 @@ const WELKOM_SITUATIES = {
     stappen: [
       ['Vul je startformulier in', 'Je vindt het als bijlage bij deze mail: één formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen en terugmailen, met de bijlagen die op het formulier staan. Weet je een bedrag van je beginbalans niet zeker? Vul het dan niet in, dan zoeken we het samen uit.'],
       ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
-      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen. Vanaf nu hoef je zelf niets meer bij te houden.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
     ],
   },
   overstap: {
@@ -197,7 +197,7 @@ const WELKOM_SITUATIES = {
     intro: 'Je bent net begonnen, dus we starten met een schone lei: geen oude cijfers en geen beginbalans. Om te beginnen:',
     preheader: 'Net gestart? Vul je startformulier in, activeer MoneyMonk en koppel je bank.',
     stappen: [
-      ['Vul je startformulier in', 'Je vindt het als bijlage bij deze mail: één formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen en terugmailen, met de bijlagen die op het formulier staan. Als starter is het kort.'],
+      ['Vul je startformulier in', 'Je vindt het als bijlage bij deze mail: één formulier met alles wat we van je nodig hebben, speciaal voor jouw situatie. Invullen en terugmailen, met de bijlagen die op het formulier staan.'],
       ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
       ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
     ],

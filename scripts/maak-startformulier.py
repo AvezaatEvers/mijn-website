@@ -85,6 +85,8 @@ class Formulier:
         c.drawRightString(B - M, 26, f'Pagina {self.pagina}')
 
     def ruimte(self, nodig):
+        if getattr(self, 'meten', False) or getattr(self, 'vast', False):
+            return  # bij het meten, of als de ruimte voor dit deel al is vrijgehouden: geen nieuwe pagina
         if self.y - nodig < 50:
             self.nieuwe_pagina()
 
@@ -318,7 +320,7 @@ class Formulier:
         ]
         kol = (W - 36 - 16) / 2
         hoogte = 36 + 2 * 36
-        if self.y - hoogte < 40:  # mag tot vlak boven de voettekst
+        if not (getattr(self, 'meten', False) or getattr(self, 'vast', False)) and self.y - hoogte < 40:
             self.nieuwe_pagina()
         top = self.y
         c.setFillColor(TINT); c.roundRect(M, top - hoogte, W, hoogte, 12, stroke=0, fill=1)
@@ -391,15 +393,15 @@ def deel_ib(f, sit):
         f.keuze('Wie doet de aangifte inkomstenbelasting over vorig jaar?', 'ib_vorig_jaar', opties)
 
 
-def deel_bank_auto(f, sit):
+def deel_bank(f, sit):
     if sit == 'moneymonk':
-        f.sectie('Bank en auto')
+        f.sectie('Bank')
         f.keuze('Zijn al je zakelijke rekeningen gekoppeld in MoneyMonk?', 'alle_rekeningen', ['Ja', 'Nee', 'Weet ik niet'],
                 'Ook een spaarrekening voor de belasting.')
     else:
         sub = ('Vermeld je zakelijke rekeningen, ook een spaarrekening voor de belasting. Het saldo vul je in per de datum waarop je bij ons begint.'
                if sit != 'starter' else 'Vermeld je zakelijke rekeningen, ook een spaarrekening voor de belasting.')
-        f.sectie('Bank en auto', sub)
+        f.sectie('Bank', sub)
         if sit == 'starter':
             f.tabel([('Bank', 1), ('IBAN', 2.1), ('Saldo nu (€)', 1)], 2, 'rekening')
         else:
@@ -407,42 +409,40 @@ def deel_bank_auto(f, sit):
             f.veld_rij([('Contant geld in je kas op de startdatum (€)', 'kas', 1, 'alleen als je met contant geld werkt')])
     f.keuze('Betaal je weleens zakelijke kosten met je privérekening?', 'prive_betalingen', ['Ja', 'Nee', 'Soms'],
             'Geen probleem, maar dan weten we dat we die apart moeten opvragen.')
-    deel_auto(f, sit)
 
 
-def deel_auto(f, sit):
-    """Auto. Een auto van de zaak (op de balans) is een bezitting: aanschaf en boekwaarde vraagt het
-    formulier bij de bezittingen. Bij een privéauto gaat het alleen om de kilometerregistratie in de app
-    (handboek hoofdstuk 1 route A stap 1, hoofdstuk 7 en 8)."""
-    f.ruimte(110)  # vraag en vervolgveld bij elkaar houden
-    f.keuze('Welke auto gebruik je voor je werk?', 'auto', ['Geen', 'Privéauto', 'Auto van de zaak'],
-            'Van de zaak: de auto hoort bij je bedrijf en staat op je balans. Rijd je privé? Dan houd je je '
-            'zakelijke kilometers bij in de app en hoef je hieronder niets in te vullen.')
-    vervolg = {
-        'moneymonk': 'Staat hij nog niet bij Bezittingen in MoneyMonk? Zet dat bij Vragen of opmerkingen.',
-        'overstap': 'De boekwaarde staat in je eindbalans; die vragen wij op.',
-        'starter': 'Zet hem ook bij Wat je al kocht voor je bedrijf, met de datum en de prijs.',
-    }.get(sit, 'Zet hem ook in de lijst met bezittingen verderop, met aanschafprijs en boekwaarde.')
-    f.veld_rij([('Merk en type', 'auto_type', 1.4, 'alleen bij een auto van de zaak'), ('Kenteken', 'kenteken', 1)])
-    f.alinea(vervolg, grootte=8, kleur=MUTED, na=4)
-
-
-def deel_bezittingen(f, sit, eigen_deel=False):
-    """Vaste activa (bezittingen), ook een auto van de zaak. Voor de openingsbalans is de boekwaarde nodig
-    (handboek hoofdstuk 8: bezitting via de openingsbalans activeren met de boekwaarde)."""
+def deel_bezittingen(f, sit):
+    """Bezittingen (vaste activa): auto van de zaak, machines, gereedschap, laptop. Voor de openingsbalans is
+    de boekwaarde nodig (handboek hoofdstuk 8). Een privéauto is geen bezitting: dan gaat het alleen om de
+    kilometerregistratie in de app (hoofdstuk 1 route A stap 1, hoofdstuk 7)."""
     wat = ('Alles wat je voor je bedrijf kocht vanaf € 450 (zonder btw) en dat langer dan een jaar meegaat, '
            'zoals een auto van de zaak, machines, gereedschap of een laptop.')
-    if eigen_deel:  # starter: nog niets afgeschreven, dus geen boekwaarde
-        f.sectie('Wat je al kocht voor je bedrijf', wat + ' Ook als je het kocht vlak voordat je je inschreef. Bewaar de factuur.')
-        f.tabel([('Wat is het?', 2.4), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.1)], 3, 'bezitting')
+    sub = {
+        'starter': wat + ' Ook als je het kocht vlak voordat je je inschreef.',
+        'moneymonk': 'Je bezittingen zien we in MoneyMonk. We vragen alleen naar je auto.',
+        'overstap': 'Je bezittingen en hun boekwaarde staan in je eindbalans; die vragen wij op bij je vorige boekhouder. We vragen alleen naar je auto.',
+    }.get(sit, wat)
+    f.sectie('Bezittingen', sub)
+    f.keuze('Welke auto gebruik je voor je werk?', 'auto', ['Geen', 'Privéauto', 'Auto van de zaak'],
+            'Van de zaak: de auto hoort bij je bedrijf en staat op je balans. Rijd je privé? Dan houd je je '
+            'zakelijke kilometers bij in de app; verder hoeven we niets te weten.')
+    if sit in ('moneymonk', 'overstap'):
+        f.veld_rij([('Auto van de zaak: merk en type', 'auto_type', 1.4), ('Kenteken', 'kenteken', 1)])
+        if sit == 'moneymonk':
+            f.keuze('Staan al je bezittingen bij Bezittingen in MoneyMonk?', 'bezittingen_in_mm', ['Ja', 'Nee', 'Weet ik niet'],
+                    'Ook je auto van de zaak, als je die hebt.')
         return
-    uitleg = ('De boekwaarde is wat er nog niet is afgeschreven en staat op je laatste balans of jaarrekening. '
-              'Weet je een bedrag niet zeker? Vul het dan niet in en stuur de aankoopfactuur en je laatste jaarrekening '
-              'of aangifte inkomstenbelasting mee, dan zoeken wij het uit.')
+    if sit == 'starter':
+        f.alinea('Zet hieronder wat je al kocht. Bij een auto van de zaak: merk, type en kenteken. Bewaar de facturen.',
+                 grootte=8.6, kleur=TEKST, na=4)
+        f.tabel([('Wat is het?', 2.4), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.1)], 4, 'bezitting')
+        return
+    uitleg = ('Zet hieronder al je bezittingen, ook je auto van de zaak (met merk, type en kenteken). De boekwaarde is wat er nog '
+              'niet is afgeschreven; die staat op je laatste balans of jaarrekening. Weet je een bedrag niet zeker? Vul het dan '
+              'niet in en stuur de aankoopfactuur en je laatste jaarrekening of aangifte inkomstenbelasting mee, dan zoeken wij het uit.')
     if sit == 'zelf':
-        uitleg = 'Staan je bezittingen op je eindbalans en stuur je die mee? Dan mag je dit overslaan. ' + uitleg
-    f.ruimte(250)
-    f.alinea('Je bezittingen. ' + wat + ' ' + uitleg, grootte=8.6, kleur=TEKST, na=4)
+        uitleg = 'Staan je bezittingen op je eindbalans en stuur je die mee? Dan mag je de lijst overslaan. ' + uitleg
+    f.alinea(uitleg, grootte=8.6, kleur=TEKST, na=4)
     f.tabel([('Wat is het?', 2.1), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.15), ('Boekwaarde nu (€)', 1)], 6, 'bezitting')
 
 
@@ -461,7 +461,6 @@ def deel_cijfers(f, sit):
     f.alinea('Start je niet op 1 januari? Dan hebben we voor je jaarcijfers ook de totalen nodig van dit jaar tot je startdatum.',
              grootte=8.6, kleur=TEKST, na=2)
     f.veld_rij([('Omzet dit jaar tot de startdatum (€)', 'omzet_tot_start', 1, 'zonder btw'), ('Kosten dit jaar tot de startdatum (€)', 'kosten_tot_start', 1, 'zonder btw')])
-    deel_bezittingen(f, sit)
 
 
 def deel_vorige_boekhouder(f, sit):
@@ -492,7 +491,7 @@ BASIS_BIJLAGEN = [
     ('Bankafschrift met je naam en IBAN', 'Een schermafbeelding uit je bankapp is genoeg. Bedragen mag je afdekken.'),
 ]
 BIJLAGEN = {
-    'starter': [('Facturen van wat je al kocht', 'Van de bezittingen die je hierboven invulde, ook je auto van de zaak.')],
+    'starter': [('Facturen van wat je al kocht', 'Van de bezittingen die je invulde, ook je auto van de zaak.')],
     'moneymonk': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Jaarcijfers van vorig jaar', 'Als je die hebt en ze niet in MoneyMonk staan.')],
     'zelf': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Eindbalans of jaarcijfers van vorig jaar', 'Of een balans uit je programma.'),
              ('Je laatst ingediende btw-aangifte', None), ('Lijst met openstaande facturen', 'Van klanten en van leveranciers.'),
@@ -516,7 +515,6 @@ def deel_bijlagen_en_ondertekening(f, sit):
     f.veld_rij([('Naam', 'onderteken_naam', 1.4), ('Datum', 'onderteken_datum', 1)])
     f.alinea('Mail het ingevulde formulier met de bijlagen naar info@avezaatenevers.nl. Liever even samen invullen? '
              'App of bel ons op 085 060 4363, dan lopen we het in tien minuten door.', grootte=8.6, kleur=MUTED, na=8)
-    f.hierna()
 
 
 # ---------------------------------------------------------------------------
@@ -526,29 +524,39 @@ SITUATIES = {
     'starter': dict(label='Net gestart', minuten=10, bonnetjes=False,
                     notitie=('Je bent net gestart', 'Dus geen oude cijfers en geen beginbalans: dit formulier is kort. '
                              'Vul in wat je al weet; de rest regelen we samen.'),
-                    delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank_auto, lambda f, s: deel_bezittingen(f, s, eigen_deel=True),
+                    delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_bezittingen,
                            deel_wwft, deel_opmerkingen]),
     'moneymonk': dict(label='Werkt al in MoneyMonk', minuten=10,
                       notitie=('Je werkt al in MoneyMonk', 'Je cijfers en banktransacties zien we zodra je ons hebt uitgenodigd. '
                                'Daarom vragen we hier alleen wat niet in MoneyMonk staat.'),
-                      delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank_auto, deel_wwft, deel_opmerkingen]),
+                      delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_bezittingen, deel_wwft, deel_opmerkingen]),
     'zelf': dict(label='Ander boekhoudprogramma', minuten=15,
                  notitie=('Je komt van een ander boekhoudprogramma', 'Wij zetten je beginstand over naar MoneyMonk. Heb je een balans of '
                           'jaarcijfers uit je programma? Stuur die mee, dat scheelt je invulwerk. Bewaar zelf een export van je oude programma.'),
-                 delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank_auto, deel_cijfers, deel_wwft, deel_opmerkingen]),
+                 delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_cijfers, deel_bezittingen, deel_wwft, deel_opmerkingen]),
     'handmatig': dict(label='Geen boekhoudprogramma', minuten=20,
                       notitie=('Je werkte zonder boekhoudprogramma', 'In Excel, op papier of met een map bonnetjes: dat is prima. '
                                'Vul de bedragen van je beginbalans in. Weet je een bedrag niet zeker? Vul het dan niet in, dan zoeken we het samen uit. Daarna hoef je zelf niets meer bij te houden.'),
-                      delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank_auto, deel_cijfers, deel_wwft, deel_opmerkingen]),
+                      delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_cijfers, deel_bezittingen, deel_wwft, deel_opmerkingen]),
     'overstap': dict(label='Van een andere boekhouder', minuten=10,
                      notitie=('Je stapt over van een andere boekhouder', 'De overdracht regelen wij: je eindbalans en aangiftes vragen we op bij je '
                               'vorige boekhouder. Daarom is dit formulier kort.'),
-                     delen=[deel_bedrijf, deel_vorige_boekhouder, deel_btw, deel_ib, deel_bank_auto, deel_wwft, deel_opmerkingen]),
+                     delen=[deel_bedrijf, deel_vorige_boekhouder, deel_btw, deel_ib, deel_bank, deel_bezittingen, deel_wwft, deel_opmerkingen]),
     '': dict(label='', minuten=15,
              notitie=('Niet alles geldt voor jou', 'Sla over wat niet bij je past. Net gestart of stap je over van een boekhouder? '
                       'Dan mag het deel over je cijfers bij de start leeg blijven.'),
-             delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank_auto, deel_cijfers, deel_vorige_boekhouder, deel_wwft, deel_opmerkingen]),
+             delen=[deel_bedrijf, deel_btw, deel_ib, deel_bank, deel_cijfers, deel_bezittingen, deel_vorige_boekhouder, deel_wwft, deel_opmerkingen]),
 }
+
+
+def hoogte_van(deel, sit, cfg):
+    """Meet hoe hoog een deel wordt door het op een kladformulier te tekenen."""
+    import io
+    klad = Formulier(io.BytesIO(), cfg['label'], cfg['minuten'])
+    klad.meten = True
+    klad.y = start = 100000
+    deel(klad, sit)
+    return start - klad.y
 
 
 def maak(sit):
@@ -558,9 +566,17 @@ def maak(sit):
     f = Formulier(pad, cfg['label'], cfg['minuten'])
     f.kop()
     f.uitleg_blok(cfg['notitie'], cfg.get('bonnetjes', True))
-    for deel in cfg['delen']:
+    # Elk deel komt in zijn geheel op één pagina: past het niet meer, dan begint het op de volgende
+    for deel in cfg['delen'] + [deel_bijlagen_en_ondertekening]:
+        hoogte = hoogte_van(deel, sit, cfg)
+        f.ruimte(hoogte + 4)
+        f.vast = hoogte < H - 120  # past het deel op een pagina? Dan binnen het deel niet meer splitsen
         deel(f, sit)
-    deel_bijlagen_en_ondertekening(f, sit)
+        f.vast = False
+    # 'Wat gebeurt er hierna?' alleen als het nog op de laatste pagina past (het staat ook op de welkomstpagina)
+    if f.y - hoogte_van(lambda k, s: k.hierna(), sit, cfg) >= 40:
+        f.vast = True
+        f.hierna()
     f.opslaan()
     print('Gemaakt:', os.path.relpath(pad), '-', f.pagina, "pagina's,", len(f.namen), 'velden')
 

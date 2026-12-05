@@ -148,11 +148,10 @@ class Formulier:
         c = self.c
         stappen = [
             ('Vul in wat je weet.', 'Weet je iets niet of heb je het niet? Laat het leeg. We lopen het samen door.'),
-            ('Sla het op.', 'In Voorvertoning op de Mac of in Adobe Acrobat Reader: Bestand > Bewaar.'),
-            ('Stuur het naar ons.', 'Mail het naar info@avezaatenevers.nl, samen met de bijlagen van het laatste deel.'),
+            ('Stuur het naar ons.', 'Mail het ingevulde formulier naar info@avezaatenevers.nl, samen met de bijlagen van het laatste deel.'),
         ]
         self.ruimte(70)
-        kol = (W - 20) / 3
+        kol = (W - 10 * (len(stappen) - 1)) / len(stappen)
         top = self.y
         for i, (t, u) in enumerate(stappen):
             x = M + i * (kol + 10)

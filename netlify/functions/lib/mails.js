@@ -172,6 +172,16 @@ const WELKOM_SITUATIES = {
       ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
     ],
   },
+  excel: {
+    label: 'Houdt het bij in Excel',
+    intro: 'Je hield je administratie tot nu toe bij in Excel of een ander overzicht. Wij zetten het over naar MoneyMonk. Om te beginnen:',
+    preheader: 'Stuur je Excel-overzicht van dit jaar, activeer MoneyMonk en koppel je bank.',
+    stappen: [
+      ['Stuur ons je overzicht van dit jaar', 'Je Excel-bestand met omzet en kosten, je openstaande facturen, je bezittingen (met aankoopdatum en prijs) en je ingediende btw-aangiftes van dit jaar.'],
+      ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen. Je Excel heb je daarna niet meer nodig.'],
+    ],
+  },
   overstap: {
     label: 'Van een andere boekhouder',
     intro: 'Je stapt over van een andere boekhouder. De overdracht regelen wij; jij hoeft alleen op te zeggen. Om te beginnen:',
@@ -348,7 +358,7 @@ ${tabel(regels)}`) +
   },
 
   // 5. Welkom
-  // d.situatie: moneymonk (werkt al in MoneyMonk), zelf (eigen boekhoudprogramma), overstap (andere boekhouder), starter (net begonnen)
+  // d.situatie: moneymonk (werkt al in MoneyMonk), zelf (eigen boekhoudprogramma), excel (Excel of eigen overzicht), overstap (andere boekhouder), starter (net begonnen)
   welkom(d, base = '') {
     const sit = Object.hasOwn(WELKOM_SITUATIES, d.situatie || '') ? (d.situatie || '') : '';
     const s = WELKOM_SITUATIES[sit];

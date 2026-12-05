@@ -213,6 +213,7 @@
         <p class="lead wk-in" style="--d:.16s" data-voor="standaard">Fijn dat je voor ons kiest. Hier zie je precies wat er de komende weken gebeurt, en wat je zelf in een paar minuten regelt. De rest doen wij.</p>
         <p class="lead wk-in" style="--d:.16s" data-voor="moneymonk">Fijn dat je voor ons kiest. Je werkt al in MoneyMonk, dus je hoeft niets opnieuw op te zetten: je geeft ons toegang en wij nemen het over. Hier zie je wat je daarvoor regelt.</p>
         <p class="lead wk-in" style="--d:.16s" data-voor="zelf">Fijn dat je voor ons kiest. Je deed je administratie tot nu toe zelf. Wij zetten je cijfers over naar MoneyMonk, jij levert de export aan. Hier zie je precies wat je zelf regelt.</p>
+        <p class="lead wk-in" style="--d:.16s" data-voor="excel">Fijn dat je voor ons kiest. Je hield je administratie tot nu toe zelf bij in Excel. Wij zetten je cijfers over naar MoneyMonk, en daarna is dat bijhouden voorbij. Hier zie je wat je zelf regelt.</p>
         <p class="lead wk-in" style="--d:.16s" data-voor="overstap">Fijn dat je voor ons kiest. Overstappen is minder werk dan je denkt: jij zegt op bij je oude boekhouder, de overdracht van je gegevens regelen wij. Hier zie je wat je zelf regelt.</p>
         <p class="lead wk-in" style="--d:.16s" data-voor="starter">Fijn dat je voor ons kiest, en gefeliciteerd met je nieuwe bedrijf! Je begint met een schone lei: geen oude cijfers en geen beginbalans. Hier zie je wat je zelf in een paar minuten regelt.</p>
         <div class="wk-wie wk-in" style="--d:.24s">
@@ -301,6 +302,21 @@
             <p>Na het opzeggen ben je vaak snel je toegang kwijt. Exporteer dus eerst alles en zeg pas op als wij hebben laten weten dat de export compleet is.</p>
           </div>
         </li>
+        <li class="wk-stap wk-in" data-stap="excel-overzicht" data-voor="excel">
+          <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: Excel-overzicht sturen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <div>
+            <div class="wk-stap-kop"><h3>Stuur ons je overzicht van dit jaar</h3><span class="wk-tijd">10 min</span></div>
+            <p>Je Excel-bestand (of ander overzicht) is prima, zolang dit erin staat:</p>
+            <ul class="wk-sublijst">
+              <li>je omzet en kosten van dit jaar</li>
+              <li>je openstaande facturen, van klanten en van leveranciers</li>
+              <li>je bezittingen, zoals een laptop, bus of machines, met aankoopdatum en prijs</li>
+              <li>je ingediende btw-aangiftes van dit jaar</li>
+            </ul>
+            <p class="wk-tip-klein">Mist er iets? Stuur wat je hebt, dan vullen we het samen aan.</p>
+            <a class="wk-actie" id="wk-mail-excel" href="mailto:info@avezaatenevers.nl?subject=Mijn%20overzicht%20van%20dit%20jaar">Mail je overzicht<small class="wk-actie-hint">Vergeet de bijlagen niet</small></a>
+          </div>
+        </li>
         <li class="wk-stap wk-in" data-stap="overstap-opzeggen" data-voor="overstap">
           <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: opzeggen bij je oude boekhouder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
@@ -331,7 +347,7 @@
             <a class="wk-actie" id="wk-mail-starter" href="mailto:info@avezaatenevers.nl?subject=Mijn%20bedrijfsgegevens">Mail je gegevens</a>
           </div>
         </li>
-        <li class="wk-stap wk-in" data-stap="moneymonk" data-voor="standaard zelf overstap starter">
+        <li class="wk-stap wk-in" data-stap="moneymonk" data-voor="standaard zelf excel overstap starter">
           <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: MoneyMonk-uitnodiging"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
             <div class="wk-stap-kop"><h3>Accepteer je uitnodiging van MoneyMonk</h3><span class="wk-tijd">3 min</span></div>
@@ -339,7 +355,7 @@
             <a class="wk-actie" href="/kennisbank/starten-met-moneymonk.html">Bekijk de handleiding</a>
           </div>
         </li>
-        <li class="wk-stap wk-in" data-stap="bank" data-voor="standaard zelf overstap starter">
+        <li class="wk-stap wk-in" data-stap="bank" data-voor="standaard zelf excel overstap starter">
           <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: bank koppelen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
             <div class="wk-stap-kop"><h3>Koppel je zakelijke rekening</h3><span class="wk-tijd">5 min</span></div>
@@ -347,7 +363,7 @@
             <a class="wk-actie" href="/veelgestelde-vragen.html#welke-banken">Welke banken kun je koppelen?</a>
           </div>
         </li>
-        <li class="wk-stap wk-in" data-stap="app" data-voor="standaard zelf overstap starter">
+        <li class="wk-stap wk-in" data-stap="app" data-voor="standaard zelf excel overstap starter">
           <button class="wk-vink" type="button" aria-pressed="false" aria-label="Markeer als klaar: app downloaden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <div>
             <div class="wk-stap-kop"><h3>Download de app en maak je eerste foto</h3><span class="wk-tijd">2 min</span></div>
@@ -380,15 +396,15 @@
       <div class="wk-grid">
         <div class="wk-kaart wk-in">
           <div class="wk-icoon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg></div>
-          <h3 data-voor="standaard zelf overstap starter">Administratie inrichten</h3>
+          <h3 data-voor="standaard zelf excel overstap starter">Administratie inrichten</h3>
           <h3 data-voor="moneymonk">Inrichting nalopen</h3>
           <p data-voor="standaard starter">We zetten je grootboek, btw-instellingen en vaste posten klaar in MoneyMonk.</p>
-          <p data-voor="zelf overstap">We zetten je grootboek en btw-instellingen klaar in MoneyMonk en boeken je beginbalans.</p>
+          <p data-voor="zelf excel overstap">We zetten je grootboek en btw-instellingen klaar in MoneyMonk en boeken je beginbalans.</p>
           <p data-voor="moneymonk">We controleren je btw-instellingen, bedrijfsgegevens en facturen, en vullen aan wat ontbreekt.</p>
         </div>
         <div class="wk-kaart wk-in" style="--d:.08s">
           <div class="wk-icoon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <h3 data-voor="standaard moneymonk zelf starter">Machtiging aanvragen</h3>
+          <h3 data-voor="standaard moneymonk zelf excel starter">Machtiging aanvragen</h3>
           <h3 data-voor="overstap">Machtiging overzetten</h3>
           <p>Zodat wij je btw- en inkomsten&shy;belasting&shy;aangifte namens jou mogen indienen.</p>
         </div>
@@ -397,8 +413,8 @@
           <h3 data-voor="standaard overstap">Overstap regelen</h3>
           <p data-voor="standaard">Stap je over? Dan vragen wij je gegevens op bij je vorige boekhouder.</p>
           <p data-voor="overstap">We vragen je gegevens op bij je vorige boekhouder en nemen zijn eindbalans over als beginbalans. Zo lopen je cijfers gewoon door.</p>
-          <h3 data-voor="zelf">Je cijfers overzetten</h3>
-          <p data-voor="zelf">Met jouw export zetten we je stand van zaken over naar MoneyMonk, zodat er geen gat in je cijfers of aangiftes valt.</p>
+          <h3 data-voor="zelf excel">Je cijfers overzetten</h3>
+          <p data-voor="zelf excel">Met jouw gegevens zetten we je stand van zaken over naar MoneyMonk, zodat er geen gat in je cijfers of aangiftes valt.</p>
           <h3 data-voor="moneymonk">Stand van zaken bekijken</h3>
           <p data-voor="moneymonk">We kijken wat er nog openstaat, welke btw-aangiftes al gedaan zijn en of je banksaldo klopt. Daarna weet je precies waar je staat.</p>
           <h3 data-voor="starter">Starten vanaf dag één</h3>
@@ -491,7 +507,7 @@
   // Startsituatie (gekozen in het dashboard vóór de welkomstmail): moneymonk, zelf, overstap of starter.
   // Alles met data-voor dat niet bij deze situatie hoort, gaat weg.
   var sit = (q.get('situatie') || '').toLowerCase();
-  if (['moneymonk', 'zelf', 'overstap', 'starter'].indexOf(sit) < 0) sit = 'standaard';
+  if (['moneymonk', 'zelf', 'excel', 'overstap', 'starter'].indexOf(sit) < 0) sit = 'standaard';
   [].slice.call(document.querySelectorAll('[data-voor]')).forEach(function (el) {
     if (el.getAttribute('data-voor').split(' ').indexOf(sit) < 0) el.parentNode.removeChild(el);
   });
@@ -512,6 +528,7 @@
     el.href = 'mailto:info@avezaatenevers.nl?subject=' + encodeURIComponent(onderwerp + (naam ? ' ' + naam : '') + ' (t.a.v. ' + wie + ')') + '&body=' + encodeURIComponent('Hoi ' + wie + ',\n\n' + tekst + '\n\nGroet,\n' + (naam || ''));
   }
   mailLink('wk-mail-export', 'Export van mijn administratie', 'In de bijlage stuur ik de export van mijn administratie:\n- grootboek of overzicht omzet en kosten van dit jaar\n- openstaande facturen (klanten en leveranciers)\n- overzicht van mijn bezittingen met aankoopdatum en prijs\n- ingediende btw-aangiftes van dit jaar');
+  mailLink('wk-mail-excel', 'Mijn overzicht van dit jaar', 'In de bijlage stuur ik mijn overzicht van dit jaar:\n- omzet en kosten\n- openstaande facturen (klanten en leveranciers)\n- overzicht van mijn bezittingen met aankoopdatum en prijs\n- ingediende btw-aangiftes van dit jaar');
   mailLink('wk-mail-overstap', 'Mijn vorige boekhouder', 'Mijn vorige boekhouder is:\n\nNaam kantoor:\nContactpersoon:\nMailadres:\n\nAfgesproken is dat mijn vorige boekhouder nog doet:\n');
   mailLink('wk-mail-starter', 'Mijn bedrijfsgegevens', 'Hierbij mijn bedrijfsgegevens:\n\nStartdatum:\nKvK-nummer:\nBtw-id:\nOmzetbelastingnummer:\nIBAN zakelijke rekening:\nKOR (ja/nee):\nAuto (van de zaak / privé / geen):\n');
 

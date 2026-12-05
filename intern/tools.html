@@ -52,6 +52,7 @@
 
   /* Welkomstlink */
   .db-form { display: grid; grid-template-columns: 1fr 140px; gap: 10px; }
+  .db-form .w-sit { grid-column: 1 / -1; }
   .db-form input, .db-form select { font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--vlak, #fff); width: 100%; }
   .db-uit { display: flex; gap: 8px; margin-top: 10px; }
   .db-uit input { flex: 1; font: inherit; font-size: 13px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); color: var(--text); min-width: 0; }
@@ -234,6 +235,14 @@
       <div class="db-form">
         <input id="w-naam" type="text" placeholder="Voornaam klant" autocomplete="off">
         <select id="w-wie"><option>Daan</option><option>Koen</option></select>
+        <select id="w-sit" class="w-sit" aria-label="Startsituatie">
+          <option value="">Kies de startsituatie…</option>
+          <option value="moneymonk">Werkt al in MoneyMonk</option>
+          <option value="zelf">Eigen boekhoudprogramma</option>
+          <option value="excel">Houdt het bij in Excel</option>
+          <option value="overstap">Van een andere boekhouder</option>
+          <option value="starter">Net gestart</option>
+        </select>
       </div>
       <div class="db-uit">
         <input id="w-link" type="text" readonly value="https://avezaatenevers.nl/welkom.html">
@@ -241,7 +250,7 @@
         <a class="db-knop is-licht" id="w-open" href="/welkom.html" target="_blank" rel="noopener">Bekijk</a>
       </div>
       <p class="db-ok" id="w-ok"></p>
-      <p class="db-noot" style="margin-top:4px">Stuur deze link mee met de opdracht&shy;bevestiging.</p>
+      <p class="db-noot" style="margin-top:4px">De startsituatie bepaalt welke checklist de klant ziet. Normaal gaat de link mee in de welkomstmail vanaf de klantpagina.</p>
     </div>
 
     <!-- Tools -->
@@ -293,7 +302,11 @@
           <li><a href="/kennisbank/starten-met-moneymonk.html" target="_blank" rel="noopener">Van start met MoneyMonk</a></li>
         </ul></div>
         <div><h3>Klantreis en overig</h3><ul>
-          <li><a href="/welkom.html?naam=Sanne&amp;boekhouder=Daan" target="_blank" rel="noopener">Welkomstpagina</a><em>niet gelinkt</em></li>
+          <li><a href="/welkom.html?naam=Sanne&amp;boekhouder=Daan&amp;situatie=moneymonk" target="_blank" rel="noopener">Welkomst&shy;pagina: werkt al in MoneyMonk</a><em>niet gelinkt</em></li>
+          <li><a href="/welkom.html?naam=Sanne&amp;boekhouder=Daan&amp;situatie=zelf" target="_blank" rel="noopener">Welkomst&shy;pagina: eigen boekhoudprogramma</a><em>niet gelinkt</em></li>
+          <li><a href="/welkom.html?naam=Sanne&amp;boekhouder=Daan&amp;situatie=excel" target="_blank" rel="noopener">Welkomst&shy;pagina: houdt het bij in Excel</a><em>niet gelinkt</em></li>
+          <li><a href="/welkom.html?naam=Sanne&amp;boekhouder=Daan&amp;situatie=overstap" target="_blank" rel="noopener">Welkomst&shy;pagina: van een andere boekhouder</a><em>niet gelinkt</em></li>
+          <li><a href="/welkom.html?naam=Sanne&amp;boekhouder=Daan&amp;situatie=starter" target="_blank" rel="noopener">Welkomst&shy;pagina: net gestart</a><em>niet gelinkt</em></li>
           <li><a href="/aanbevelen.html" target="_blank" rel="noopener">Aanbevelen</a><em>niet gelinkt</em></li>
           <li><a href="/bedankt.html" target="_blank" rel="noopener">Bedankpagina</a><em>na formulier/afspraak</em></li>
           <li><a href="/voorstel.html">Voorstel-mail</a><em>intern</em></li>
@@ -311,14 +324,14 @@
 <script>
 (function () {
   // Welkomstlink
-  var naam = document.getElementById('w-naam'), wie = document.getElementById('w-wie'), link = document.getElementById('w-link'), open = document.getElementById('w-open');
+  var naam = document.getElementById('w-naam'), wie = document.getElementById('w-wie'), sit = document.getElementById('w-sit'), link = document.getElementById('w-link'), open = document.getElementById('w-open');
   function maak() {
     var n = naam.value.trim();
-    var pad = '/welkom.html?' + (n ? 'naam=' + encodeURIComponent(n) + '&' : '') + 'boekhouder=' + wie.value;
+    var pad = '/welkom.html?' + (n ? 'naam=' + encodeURIComponent(n) + '&' : '') + 'boekhouder=' + wie.value + (sit.value ? '&situatie=' + sit.value : '');
     link.value = 'https://avezaatenevers.nl' + pad;
     open.href = pad;
   }
-  naam.addEventListener('input', maak); wie.addEventListener('change', maak); maak();
+  naam.addEventListener('input', maak); wie.addEventListener('change', maak); sit.addEventListener('change', maak); maak();
   document.getElementById('w-kopieer').addEventListener('click', function () {
     var ok = document.getElementById('w-ok');
     function klaar() { ok.textContent = 'Link gekopieerd.'; setTimeout(function () { ok.textContent = ''; }, 2500); }

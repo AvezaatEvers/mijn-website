@@ -399,8 +399,8 @@ def deel_bank(f, sit):
         f.keuze('Zijn al je zakelijke rekeningen gekoppeld in MoneyMonk?', 'alle_rekeningen', ['Ja', 'Nee', 'Weet ik niet'],
                 'Ook een spaarrekening voor de belasting.')
     else:
-        sub = ('Vermeld je zakelijke rekeningen, ook een spaarrekening voor de belasting. Het saldo vul je in per de datum waarop je bij ons begint.'
-               if sit != 'starter' else 'Vermeld je zakelijke rekeningen, ook een spaarrekening voor de belasting.')
+        sub = ('Zet hier je zakelijke rekeningen, ook je spaarrekening voor de belasting. Vul het saldo in op de dag dat je bij ons begint.'
+               if sit != 'starter' else 'Zet hier je zakelijke rekeningen, ook je spaarrekening voor de belasting.')
         f.sectie('Bank', sub)
         if sit == 'starter':
             f.tabel([('Bank', 1), ('IBAN', 2.1), ('Saldo nu (€)', 1)], 2, 'rekening')
@@ -408,44 +408,40 @@ def deel_bank(f, sit):
             f.tabel([('Bank', 1), ('IBAN', 2.1), ('Saldo op de startdatum (€)', 1.3)], 3, 'rekening')
             f.veld_rij([('Contant geld in je kas op de startdatum (€)', 'kas', 1, 'alleen als je met contant geld werkt')])
     f.keuze('Betaal je weleens zakelijke kosten met je privérekening?', 'prive_betalingen', ['Ja', 'Nee', 'Soms'],
-            'Geen probleem, maar dan weten we dat we die apart moeten opvragen.')
+            'Geen probleem, dat gebeurt iedereen. Dan weten we dat we die apart opvragen.')
 
 
 def deel_bezittingen(f, sit):
-    """Bezittingen (vaste activa): auto van de zaak, machines, gereedschap, laptop, inventaris. Voor de
+    """Bezittingen (vaste activa): auto van de zaak, machines, gereedschap, laptop, inrichting. Voor de
     openingsbalans is de boekwaarde nodig (handboek hoofdstuk 8). Een privéauto is geen bezitting: dan gaat
     het alleen om de kilometerregistratie in de app (hoofdstuk 1 route A stap 1, hoofdstuk 7)."""
-    wat = ('Een bezitting is iets wat je voor je bedrijf koopt, langer dan een jaar gebruikt en dat € 450 of meer kost '
-           '(zonder btw). Bijvoorbeeld een auto of bus van de zaak, machines, gereedschap, een laptop of inventaris. '
-           'Gewone kosten zoals boodschappen, abonnementen of kantoorartikelen horen hier niet bij. '
-           'Bezittingen staan op je balans en schrijven we in een aantal jaren af.')
-    f.sectie('Bezittingen', wat)
-
-    if sit == 'moneymonk':
-        f.keuze('Staan al je bezittingen bij Bezittingen in MoneyMonk?', 'bezittingen_in_mm', ['Ja', 'Nee', 'Weet ik niet', 'Ik heb geen'],
-                'Nee of weet je het niet? Dan kijken we het samen na.')
-    elif sit == 'overstap':
-        f.keuze('Heb je bezittingen?', 'heeft_bezittingen', ['Ja', 'Nee', 'Weet ik niet'],
-                'Je hoeft ze niet op te sommen: ze staan met hun boekwaarde in je eindbalans, en die vragen wij op bij je vorige boekhouder.')
-    elif sit == 'starter':
-        f.alinea('Zet hieronder wat je al voor je bedrijf kocht, ook als dat vlak voor je inschrijving was. Bewaar de facturen.',
-                 grootte=8.6, kleur=TEKST, na=4)
+    f.sectie('Bezittingen',
+             'Denk aan een auto of bus van de zaak, machines, gereedschap, een laptop of je inrichting. Alles wat je voor je '
+             'bedrijf kocht, langer dan een jaar meegaat en minstens € 450 kostte (zonder btw). Bonnetjes, abonnementen en '
+             'kleine spullen horen hier niet bij.')
+    intro = {
+        'starter': 'Zet hieronder wat je al voor je bedrijf kocht, ook als dat vlak voor je inschrijving was. Bewaar de facturen.',
+        'moneymonk': 'Zet hieronder wat je hebt. Staat het al in MoneyMonk? Dan mag je de bedragen leeg laten.',
+        'overstap': 'Zet hieronder wat je hebt. De bedragen hoeven niet: die staan in je eindbalans, en die vragen wij op.',
+        'zelf': 'Zet hieronder wat je hebt. Staat alles op je eindbalans en stuur je die mee? Dan mag je dit overslaan. '
+                'De boekwaarde vind je op je laatste balans of jaarrekening. Weet je een bedrag niet zeker? Laat het leeg en '
+                'stuur de aankoopfactuur mee. Dan zoeken wij het uit.',
+    }.get(sit, 'Zet hieronder wat je hebt. De boekwaarde vind je op je laatste balans of jaarrekening. Weet je een bedrag niet '
+               'zeker? Laat het leeg en stuur de aankoopfactuur mee. Dan zoeken wij het uit.')
+    f.alinea(intro, grootte=8.6, kleur=TEKST, na=4)
+    if sit == 'starter':
         f.tabel([('Wat is het?', 2.4), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.1)], 4, 'bezitting')
+    elif sit == 'overstap':
+        f.tabel([('Wat is het?', 3), ('In gebruik sinds', 1)], 4, 'bezitting')
     else:
-        uitleg = ('Zet hieronder je bezittingen. De boekwaarde is wat er nog niet is afgeschreven; die staat op je laatste balans of '
-                  'jaarrekening. Weet je een bedrag niet zeker? Vul het dan niet in en stuur de aankoopfactuur en je laatste '
-                  'jaarrekening of aangifte inkomstenbelasting mee, dan zoeken wij het uit.')
-        if sit == 'zelf':
-            uitleg = 'Staan je bezittingen op je eindbalans en stuur je die mee? Dan mag je de lijst overslaan. ' + uitleg
-        f.alinea(uitleg, grootte=8.6, kleur=TEKST, na=4)
-        f.tabel([('Wat is het?', 2.1), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.15), ('Boekwaarde nu (€)', 1)], 6, 'bezitting')
+        f.tabel([('Wat is het?', 2.1), ('In gebruik sinds', 1), ('Prijs zonder btw (€)', 1.15), ('Boekwaarde nu (€)', 1)],
+                4 if sit == 'moneymonk' else 6, 'bezitting')
 
     # Auto: privé of van de zaak bepaalt of het een bezitting is
-    hint = {'moneymonk': 'Een auto van de zaak is een bezitting en hoort dus ook in MoneyMonk te staan.',
-            'overstap': 'Een auto van de zaak is een bezitting; die staat in je eindbalans.'}.get(
-        sit, 'Een auto van de zaak is een bezitting: zet hem in de lijst hierboven, met merk en kenteken.')
-    f.keuze('Gebruik je een auto voor je werk?', 'auto', ['Nee', 'Privéauto', 'Auto van de zaak'],
-            hint + ' Rijd je privé? Dan houd je je zakelijke kilometers bij in de app; verder hoeven we niets te weten.')
+    f.keuze('Rijd je voor je werk in een auto?', 'auto', ['Nee', 'Privéauto', 'Auto van de zaak'],
+            'Een auto van de zaak hoort bij je bedrijf: zet hem ook in de lijst hierboven. Rijd je privé? Dan houd je je '
+            'zakelijke kilometers bij in de app. Verder hoeven we niets te weten.')
+    f.veld_rij([('Merk en type', 'auto_type', 1.4, 'bij een auto van de zaak'), ('Kenteken', 'kenteken', 1)])
 
 
 def deel_cijfers(f, sit):
@@ -476,7 +472,7 @@ def deel_vorige_boekhouder(f, sit):
 
 
 def deel_wwft(f, sit):
-    f.sectie('Wettelijke vraag', 'Als boekhouder zijn we volgens de wet (de Wwft) verplicht dit te vragen. Je antwoord blijft bij ons.')
+    f.sectie('Wettelijke vraag', 'Dit moeten we als boekhouder vragen van de wet (de Wwft). Je antwoord blijft bij ons.')
     f.keuze('Ben jij, of iemand in je directe familie, een politiek prominent persoon?', 'pep', ['Ja', 'Nee'],
             'Bijvoorbeeld een minister, Kamerlid, burgemeester, rechter of ambassadeur, in Nederland of in het buitenland.')
 
@@ -494,7 +490,8 @@ BASIS_BIJLAGEN = [
 ]
 BIJLAGEN = {
     'starter': [('Facturen van wat je al kocht', 'Van de bezittingen die je invulde, ook je auto van de zaak.')],
-    'moneymonk': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Jaarcijfers van vorig jaar', 'Als je die hebt en ze niet in MoneyMonk staan.')],
+    'moneymonk': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Jaarcijfers van vorig jaar', 'Als je die hebt en ze niet in MoneyMonk staan.'),
+                  ('Aankoopfacturen van je bezittingen', 'Alleen van wat nog niet in MoneyMonk staat.')],
     'zelf': [('Brief van je voorlopige aanslag', 'Als je die hebt.'), ('Eindbalans of jaarcijfers van vorig jaar', 'Of een balans uit je programma.'),
              ('Je laatst ingediende btw-aangifte', None), ('Lijst met openstaande facturen', 'Van klanten en van leveranciers.'),
              ('Aankoopfacturen van je bezittingen', 'Van je auto van de zaak, machines en andere bezittingen die je invulde.'), ('Laatste jaarrekening of aangifte inkomstenbelasting', 'Als je de boekwaarde van je bezittingen niet zeker weet.')],

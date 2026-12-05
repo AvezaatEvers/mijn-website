@@ -149,6 +149,61 @@ function prijsRegels(d) {
 }
 
 // ---------- Mails ----------
+// Startsituaties van een nieuwe klant (zelfde sleutels als op /welkom.html en in het dashboard).
+// Inhoud volgens het handboek (hoofdstuk 1, route A/B/C) en de werkstromen onboarding en overstap.
+const WELKOM_SITUATIES = {
+  moneymonk: {
+    label: 'Werkt al in MoneyMonk',
+    intro: 'Je werkt al in MoneyMonk, dus je hoeft niets opnieuw op te zetten. Om te beginnen:',
+    preheader: 'Je werkt al in MoneyMonk. Nodig ons uit, check je bankkoppeling en wij nemen het over.',
+    stappen: [
+      ['Nodig ons uit in MoneyMonk', 'Ga naar Instellingen › Gebruikers › Gebruiker toevoegen, vul info@avezaatenevers.nl in en vink aan dat wij je boekhouder zijn. De uitnodiging is een week geldig.'],
+      ['Check je bankkoppeling', 'Zijn al je zakelijke rekeningen gekoppeld en is de koppeling niet verlopen? Dan missen we geen transacties.'],
+      ['Stuur je identiteitsbewijs en KvK-uittreksel', 'Dat zijn we wettelijk verplicht. Daarna kijken wij hoe je administratie ervoor staat.'],
+    ],
+  },
+  zelf: {
+    label: 'Eigen boekhoudprogramma',
+    intro: 'Je deed je administratie tot nu toe zelf. Wij zetten je cijfers over naar MoneyMonk. Om te beginnen:',
+    preheader: 'Exporteer je administratie uit je oude programma, activeer MoneyMonk en koppel je bank.',
+    stappen: [
+      ['Exporteer je administratie', 'Uit je huidige programma: je grootboek of een overzicht van omzet en kosten, openstaande facturen, je bezittingen en je btw-aangiftes van dit jaar. Doe dit vóórdat je je abonnement opzegt.'],
+      ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
+    ],
+  },
+  overstap: {
+    label: 'Van een andere boekhouder',
+    intro: 'Je stapt over van een andere boekhouder. De overdracht regelen wij; jij hoeft alleen op te zeggen. Om te beginnen:',
+    preheader: 'Zeg op bij je oude boekhouder, wij regelen de overdracht. Activeer MoneyMonk en koppel je bank.',
+    stappen: [
+      ['Zeg op bij je oude boekhouder', 'Spreek af wie de laatste aangiftes nog doet, bijvoorbeeld het laatste kwartaal. Laat ons weten wie je boekhouder was, dan vragen wij je gegevens op.'],
+      ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
+    ],
+  },
+  starter: {
+    label: 'Net gestart',
+    intro: 'Je bent net begonnen, dus we starten met een schone lei: geen oude cijfers en geen beginbalans. Om te beginnen:',
+    preheader: 'Net gestart? Stuur je bedrijfsgegevens, activeer MoneyMonk en koppel je bank.',
+    stappen: [
+      ['Stuur ons je bedrijfsgegevens', 'Je startdatum, je btw-id en omzetbelastingnummer (uit de brief van de Belastingdienst), je zakelijke IBAN en of je de KOR gebruikt.'],
+      ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
+    ],
+  },
+  // Zonder gekozen situatie (voorbeelden, oude links)
+  '': {
+    intro: 'Om te beginnen zijn er maar drie stappen:',
+    preheader: 'Drie stappen en je bent klaar: account activeren, bank koppelen, eerste bonnetje.',
+    stappen: [
+      ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
+      ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
+      ['Fotografeer je eerste bonnetje', 'Dan weet je meteen hoe het werkt. Meer hoef je eigenlijk niet te doen.'],
+    ],
+  },
+};
+
 const mails = {
   // 1. Bevestiging kennismaking (naar bezoeker)
   kennismaking(d, base = '') {
@@ -293,25 +348,25 @@ ${tabel(regels)}`) +
   },
 
   // 5. Welkom
+  // d.situatie: moneymonk (werkt al in MoneyMonk), zelf (eigen boekhoudprogramma), overstap (andere boekhouder), starter (net begonnen)
   welkom(d, base = '') {
-    // Welkomstpagina persoonlijk maken: zelfde voornaam en vaste boekhouder als in deze mail
-    const welkomUrl = `${base}/welkom.html` + (d.wie === 'koen' || d.wie === 'daan' || voornaam(d.naam) ? '?' + [voornaam(d.naam) ? 'naam=' + encodeURIComponent(voornaam(d.naam)) : '', d.wie === 'koen' || d.wie === 'daan' ? 'boekhouder=' + wieNaam(d.wie) : ''].filter(Boolean).join('&') : '');
+    const sit = Object.hasOwn(WELKOM_SITUATIES, d.situatie || '') ? (d.situatie || '') : '';
+    const s = WELKOM_SITUATIES[sit];
+    // Welkomstpagina persoonlijk maken: zelfde voornaam, vaste boekhouder en startsituatie als in deze mail
+    const qs = [voornaam(d.naam) ? 'naam=' + encodeURIComponent(voornaam(d.naam)) : '', d.wie === 'koen' || d.wie === 'daan' ? 'boekhouder=' + wieNaam(d.wie) : '', sit ? 'situatie=' + sit : ''].filter(Boolean).join('&');
+    const welkomUrl = `${base}/welkom.html` + (qs ? '?' + qs : '');
     const inhoud = kop(`Welkom, ${esc(voornaam(d.naam) || 'fijn dat je er bent')}!`) +
       p(voornaam(d.naam) ? `Fijn dat je voor ons kiest. Vanaf nu ben ik je vaste boekhouder. Je hebt dus altijd hetzelfde aanspreekpunt, dat jouw bedrijf kent.` : 'Fijn dat je voor ons kiest. Vanaf nu heb je één vaste boekhouder, die jouw bedrijf kent.') +
-      p('Om te beginnen zijn er maar drie stappen:') +
-      stappen([
-        ['Activeer je MoneyMonk-account', 'Je krijgt een uitnodiging per mail. Klik op de link en kies een wachtwoord.'],
-        ['Download de app en koppel je bank', 'Duurt een kwartiertje. Daarna komen je transacties vanzelf binnen.'],
-        ['Fotografeer je eerste bonnetje', 'Dan weet je meteen hoe het werkt. Meer hoef je eigenlijk niet te doen.'],
-      ]) +
+      p(s.intro) +
+      stappen(s.stappen) +
       knop(welkomUrl, 'Open je welkomstpagina') +
-      p(`Liever stap voor stap met plaatjes? Lees ${link(`${base}/kennisbank/starten-met-moneymonk.html`, 'Van start met MoneyMonk')}. Hoe we met je gegevens omgaan, staat in de ${link(`${base}/verwerkersovereenkomst.html`, 'verwerkersovereenkomst')}.`) +
+      p(`Op je welkomstpagina staat je complete checklist. Liever stap voor stap met plaatjes? Lees ${link(`${base}/kennisbank/starten-met-moneymonk.html`, 'Van start met MoneyMonk')}. Hoe we met je gegevens omgaan, staat in de ${link(`${base}/verwerkersovereenkomst.html`, 'verwerkersovereenkomst')}.`) +
       p('Loop je ergens tegenaan? Stuur me gerust een appje, daar ben ik voor.', 'margin-bottom:22px') +
       groet(base, d.wie);
     return {
       subject: 'Welkom! Zo ga je van start',
-      html: omhulsel(base, { preheader: 'Drie stappen en je bent klaar: account activeren, bank koppelen, eerste bonnetje.', inhoud, wie: d.wie }),
-      text: `${hoiTekst(d.naam)}\n\nFijn dat je voor ons kiest. Vanaf nu ben ik je vaste boekhouder.\n\nOm te beginnen:\n1. Activeer je MoneyMonk-account via de uitnodiging in je mail.\n2. Download de app en koppel je bank.\n3. Fotografeer je eerste bonnetje.\n\nWelkomstpagina: ${welkomUrl}\nHandleiding: ${base}/kennisbank/starten-met-moneymonk.html\n\nLoop je ergens tegenaan? Stuur me gerust een appje.${voet(d.wie)}`,
+      html: omhulsel(base, { preheader: s.preheader, inhoud, wie: d.wie }),
+      text: `${hoiTekst(d.naam)}\n\nFijn dat je voor ons kiest. Vanaf nu ben ik je vaste boekhouder.\n\n${s.intro}\n${s.stappen.map((x, i) => `${i + 1}. ${x[0]}: ${x[1]}`).join('\n')}\n\nWelkomstpagina met je complete checklist: ${welkomUrl}\nHandleiding: ${base}/kennisbank/starten-met-moneymonk.html\n\nLoop je ergens tegenaan? Stuur me gerust een appje.${voet(d.wie)}`,
     };
   },
 
@@ -640,4 +695,4 @@ function afspraakTekst(d) {
   return `${cap(d.datum)}, ${d.tijd}${d.eindtijd ? '-' + d.eindtijd : ''} (${d.duur} minuten)\n${hoeVan(d)} met ${metWie(d.wie)}${!d.video && d.telefoon ? `, we bellen je op ${d.telefoon}` : ''}${d.video ? `\nDeelnemen: ${d.video}` : ''}`;
 }
 
-export { mails, voornaam };
+export { mails, voornaam, WELKOM_SITUATIES };

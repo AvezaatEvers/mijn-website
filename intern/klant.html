@@ -16,6 +16,17 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/style.css?v=161">
 <link rel="stylesheet" href="/intern/klanten.css?v=7">
+<style>
+  /* Startsituatie kiezen bij de welkomstmail */
+  .vb-sit { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .vb-sit > b { display: block; font-size: 14px; color: var(--ink); margin-bottom: 8px; }
+  .vb-sit-knoppen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .vb-sit-knoppen button { font: inherit; font-size: 13.5px; line-height: 1.3; text-align: left; padding: 9px 11px; border-radius: 10px; border: 1.5px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+  .vb-sit-knoppen button small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .vb-sit-knoppen button[aria-pressed="true"] { border-color: var(--accent); background: rgba(38,69,143,.08); color: var(--ink); font-weight: 600; }
+  .vb-sit.is-leeg > b { color: #B42318; }
+  @media (max-width: 640px) { .vb-sit-knoppen { grid-template-columns: 1fr 1fr; } }
+</style>
 <link rel="stylesheet" href="/intern/app.css?v=9">
 </head>
 <body>
@@ -171,6 +182,15 @@
 
 <dialog class="voorbeeld" id="vb">
   <div class="vb-kop"><p id="vb-info"></p><button class="vb-sluit" type="button" id="vb-sluit" aria-label="Sluiten">&times;</button></div>
+  <div class="vb-sit" id="vb-sit" hidden>
+    <b id="vb-sit-vraag">Welke startsituatie heeft deze klant?</b>
+    <div class="vb-sit-knoppen" id="vb-sit-knoppen">
+      <button type="button" data-sit="moneymonk" aria-pressed="false">Werkt al in MoneyMonk<small>Nodigt ons uit</small></button>
+      <button type="button" data-sit="zelf" aria-pressed="false">Eigen boekhoudprogramma<small>Export overzetten</small></button>
+      <button type="button" data-sit="overstap" aria-pressed="false">Van een andere boekhouder<small>Wij regelen de overdracht</small></button>
+      <button type="button" data-sit="starter" aria-pressed="false">Net gestart<small>Geen beginbalans</small></button>
+    </div>
+  </div>
   <iframe id="vb-frame" title="Voorbeeld van de mail"></iframe>
   <div class="vb-voet">
     <span class="db-melding" id="vb-melding"></span>
@@ -254,7 +274,7 @@
       '<button type="button" id="kopieer-welkom">Kopieer welkomstlink</button></div></details>' +
       '<button class="db-knop kh-contact" type="button" data-contact>' + IC.plus + 'Contact vastleggen</button>';
     document.getElementById('kopieer-welkom').onclick = function () {
-      var url = 'https://avezaatenevers.nl/welkom.html?naam=' + encodeURIComponent(voornaam) + '&boekhouder=' + naamVan(k.boekhouder);
+      var url = 'https://avezaatenevers.nl/welkom.html?naam=' + encodeURIComponent(voornaam) + '&boekhouder=' + naamVan(k.boekhouder) + (k.startsituatie ? '&situatie=' + k.startsituatie : '');
       var b = this; (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { b.textContent = 'Gekopieerd'; }, function () { prompt('Kopieer de link:', url); });
     };
 
@@ -376,15 +396,39 @@
     huidig = b.dataset.bekijk; zeker = false;
     stuurKnop.textContent = 'Versturen naar klant'; stuurKnop.disabled = false;
     vbMelding.className = 'db-melding'; vbMelding.textContent = '';
-    var qs = '?id=' + encodeURIComponent(id) + '&type=' + huidig + (b.dataset.sleutel ? '&sleutel=' + encodeURIComponent(b.dataset.sleutel) : '');
+    vbSleutel = b.dataset.sleutel || '';
+    vb.showModal();
+    laadVoorbeeld();
+  });
+  var vbSleutel = '';
+  // Welkomstmail: eerst de startsituatie kiezen (bepaalt mail en welkomstpagina)
+  function tekenSituatie() {
+    var sit = klant.startsituatie || '', el = document.getElementById('vb-sit');
+    el.hidden = huidig !== 'welkom';
+    el.classList.toggle('is-leeg', !sit);
+    document.getElementById('vb-sit-vraag').textContent = sit ? 'Startsituatie (bepaalt de welkomstpagina)' : 'Kies eerst de startsituatie van deze klant';
+    document.querySelectorAll('#vb-sit-knoppen [data-sit]').forEach(function (k) { k.setAttribute('aria-pressed', k.dataset.sit === sit ? 'true' : 'false'); });
+    var zonder = huidig === 'welkom' && !sit;
+    stuurKnop.disabled = zonder; document.getElementById('vb-test').disabled = zonder;
+  }
+  document.getElementById('vb-sit-knoppen').addEventListener('click', function (e) {
+    var k = e.target.closest('[data-sit]'); if (!k) return;
+    klant.startsituatie = k.dataset.sit; tekenSituatie();
+    vbMelding.className = 'db-melding'; vbMelding.textContent = 'Opslaan…';
+    patch('/intern/api/klant', { startsituatie: k.dataset.sit }).then(function () {
+      vbMelding.textContent = ''; zeker = false; stuurKnop.textContent = 'Versturen naar klant'; laadVoorbeeld();
+    }).catch(function (err) { vbMelding.className = 'db-melding is-fout'; vbMelding.textContent = err.message; });
+  });
+  function laadVoorbeeld() {
+    tekenSituatie();
+    var qs = '?id=' + encodeURIComponent(id) + '&type=' + huidig + (vbSleutel ? '&sleutel=' + encodeURIComponent(vbSleutel) : '');
     document.getElementById('vb-info').innerHTML = 'Laden…';
     document.getElementById('vb-frame').srcdoc = '';
-    vb.showModal();
     api('/intern/api/klant/voorbeeld' + qs).then(function (r) {
       document.getElementById('vb-info').innerHTML = '<b>Onderwerp:</b> ' + esc(r.onderwerp) + '<br><b>Aan:</b> ' + esc(r.aan) + '<br><b>Van:</b> Avezaat &amp; Evers &lt;info@avezaatenevers.nl&gt;';
       document.getElementById('vb-frame').srcdoc = r.html;
     }).catch(function (err) { document.getElementById('vb-info').textContent = err.message; });
-  });
+  }
   document.getElementById('vb-sluit').addEventListener('click', function () { vb.close(); });
   vb.addEventListener('click', function (e) { if (e.target === vb) vb.close(); });
 

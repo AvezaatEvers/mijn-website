@@ -1,6 +1,9 @@
 // Planning en verzending van klantmails. Gedeeld door de interne omgeving
 // (edge function) en de dagelijkse geplande functie (netlify/functions/geplande-mails.mjs).
-import { mails } from "./functions/lib/mails.js";
+import { mails, WELKOM_SITUATIES } from "./functions/lib/mails.js";
+
+// Startsituatie van een nieuwe klant, bepaalt welke welkomstmail en welkomstpagina hij krijgt
+export const SITUATIES = Object.fromEntries(Object.entries(WELKOM_SITUATIES).filter(([k]) => k).map(([k, v]) => [k, v.label]));
 
 export const BASE = "https://avezaatenevers.nl";
 
@@ -173,7 +176,7 @@ export function maakMail(k, type, data = {}, env = () => undefined) {
   if (!fn) throw new Error("Onbekend mailtype");
   const pr = k.profiel || {};
   const vs = (k.voorstel && k.voorstel.op) ? { voorstelDatum: mooieDatumKort(k.voorstel.op.slice(0, 10)), start: (k.voorstel.data || {}).start || "" } : {};
-  const extra = { ...(type === "voorstelHerinnering" ? vs : {}), icp: !!pr.icp, partner: pr.partner === false ? false : undefined, reviewLink: env("REVIEW_LINK") || "" };
+  const extra = { ...(type === "voorstelHerinnering" ? vs : {}), ...(type === "welkom" ? { situatie: k.startsituatie || "" } : {}), icp: !!pr.icp, partner: pr.partner === false ? false : undefined, reviewLink: env("REVIEW_LINK") || "" };
   if (type === "jubileum") {
     const jaarGeleden = plusMaanden(vandaag(), -12);
     extra.btwAantal = Object.values(k.kwartalen || {}).filter((x) => x.ingediend && x.ingediend.slice(0, 10) >= jaarGeleden).length;

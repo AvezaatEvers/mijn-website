@@ -5,6 +5,8 @@ import { overzicht, leadInfo, aandachtVoor } from "./overzicht.js";
 import { agentApi } from "./agent/agent.js";
 import { inzichten, KANALEN, ONDERWERPEN, SOORTEN, GEVOEL } from "./inzichten.js";
 import { log as logboekRegel, klantVerschil } from "./logboek.js";
+import { kpi } from "./kpi.js";
+import { leesUren } from "./uren.js";
 // Los van Netlify gehouden zodat het lokaal te testen is; intern.js koppelt de opslag.
 
 export const GEBRUIKERS = {
@@ -237,7 +239,7 @@ export async function verwerk(request, cookies, next, maakStore, env = () => und
     return agentApi(request, url, pad, wie, maakStore(), env, agentHulp(env));
   }
 
-  if (pad.startsWith("/intern/api/klant") || pad.startsWith("/intern/api/voorstel") || pad === "/intern/api/kwartaalbord" || pad === "/intern/api/overzicht" || pad === "/intern/api/inzichten" || pad === "/intern/api/zoek" || pad.startsWith("/intern/api/mail/")) return klantenApi(request, url, pad, wie, maakStore(), env);
+  if (pad.startsWith("/intern/api/klant") || pad.startsWith("/intern/api/voorstel") || pad === "/intern/api/kwartaalbord" || pad === "/intern/api/overzicht" || pad === "/intern/api/inzichten" || pad === "/intern/api/kpi" || pad === "/intern/api/zoek" || pad.startsWith("/intern/api/mail/")) return klantenApi(request, url, pad, wie, maakStore(), env);
 
   return next();
 }
@@ -546,6 +548,13 @@ async function klantenApi(request, url, pad, wie, store, env) {
     const voor = ["koen", "daan", "alle"].includes(body.wie) ? body.wie : wie;
     const dagen = [30, 90, 365].includes(Number(body.dagen)) ? Number(body.dagen) : 90;
     return json(inzichten(klanten, voor, dagen));
+  }
+
+  // KPI-dashboard: groei, omzet, verkoop, efficiëntie en tevredenheid
+  if (pad === "/intern/api/kpi") {
+    const voor = ["koen", "daan", "alle"].includes(body.wie) ? body.wie : "alle";
+    const dagen = [30, 90, 365].includes(Number(body.dagen)) ? Number(body.dagen) : 90;
+    return json(kpi(klanten, await leesUren(store), voor, dagen));
   }
 
   // Zoeken (opdrachtbalk)

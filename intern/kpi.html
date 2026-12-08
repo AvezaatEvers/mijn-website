@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/intern/app.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/app/intern-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="A&amp;E">
+<meta name="theme-color" content="#F6F6F8">
+<title>KPI's | Avezaat &amp; Evers intern</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=164">
+<link rel="stylesheet" href="/intern/klanten.css?v=7">
+<link rel="stylesheet" href="/intern/app.css?v=9">
+<style>
+  .hk { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .hk h1 { font-size: clamp(28px, 3.6vw, 40px); margin: 0; letter-spacing: -.03em; }
+  .hk p { margin: 4px 0 0; color: var(--muted); }
+  .hk .rechts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .wissel { display: inline-flex; background: var(--vlak, #fff); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+  .wissel button { font: inherit; font-size: 13.5px; font-weight: 600; padding: 7px 13px; border-radius: 9px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+  .wissel button.is-aan { background: var(--navy); color: #fff; }
+  .raster-i { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .raster-i > * { min-width: 0; }
+  .c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c6 { grid-column: span 6; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; }
+  .db-kaart h2 { font-size: 17px; margin: 0 0 14px; }
+  .sub { font-size: 13px; color: var(--muted); margin: -8px 0 14px; }
+  .leeg { color: var(--muted); font-size: 14px; }
+
+  /* Tegels bovenaan */
+  .tegels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .tegel { padding: 16px 18px; border-radius: 16px; background: var(--vlak, #fff); border: 1px solid var(--line); }
+  .tegel span { display: block; font-size: 12.5px; color: var(--muted); }
+  .tegel b { display: block; font-size: 30px; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; margin: 2px 0; }
+  .tegel small { font-size: 12.5px; color: var(--muted); }
+  .op { color: var(--ok); font-weight: 600; } .neer { color: var(--bad); font-weight: 600; }
+
+  /* Doel */
+  .doel-balk { position: relative; height: 16px; border-radius: 8px; background: #EEF1F6; overflow: hidden; margin: 6px 0 10px; }
+  .doel-balk i { position: absolute; inset: 0 auto 0 0; border-radius: 8px; background: linear-gradient(90deg, #3B63C4, #7FA4FF); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+  .doel-balk em { position: absolute; top: 0; bottom: 0; width: 2px; background: #26458F; opacity: .5; }
+  .doel-kop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .doel-kop b { font-size: 34px; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .doel-kop span { color: var(--muted); font-size: 14px; }
+  .regels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+  .regels div { padding: 12px 14px; border-radius: 12px; background: #F6F8FB; }
+  .regels span { display: block; font-size: 12px; color: var(--muted); }
+  .regels b { font-size: 20px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .oordeel { margin-top: 12px; padding: 10px 12px; border-radius: 12px; font-size: 14px; }
+  .oordeel.goed { background: var(--ok-bg); color: var(--ok); } .oordeel.matig { background: var(--warn-bg); color: var(--warn); } .oordeel.slecht { background: var(--bad-bg); color: var(--bad); }
+
+  /* Grafiek per maand */
+  .kolommen { display: flex; align-items: flex-end; gap: 8px; height: 170px; padding-top: 22px; }
+  .kolommen div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; min-width: 0; }
+  .kolommen i { display: block; width: 100%; max-width: 34px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #7FA4FF, #3B63C4); position: relative; transition: height .8s cubic-bezier(.2, .8, .2, 1); min-height: 2px; }
+  .kolommen i b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 3px; font-size: 11.5px; color: var(--ink); font-style: normal; font-variant-numeric: tabular-nums; }
+  .kolommen div.nu i { background: linear-gradient(180deg, #5CC8FF, #26458F); }
+  .kolommen small { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+
+  /* Trechter */
+  .trechter-rij { display: grid; grid-template-columns: 110px minmax(0, 1fr) 70px; gap: 10px; align-items: center; font-size: 13.5px; padding: 5px 0; }
+  .trechter-rij .b { height: 22px; border-radius: 6px; background: #EEF1F6; overflow: hidden; position: relative; }
+  .trechter-rij .b i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: linear-gradient(90deg, #3B63C4, #7FA4FF); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+  .trechter-rij .b span { position: absolute; left: 8px; top: 2px; font-size: 12.5px; font-weight: 600; color: #fff; }
+  .trechter-rij b { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .trechter-rij small { color: var(--muted); font-weight: 400; }
+
+  /* Lijstjes met waarde en toelichting */
+  .stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .stat:last-child { border-bottom: 0; }
+  .stat small { display: block; color: var(--muted); font-size: 12.5px; }
+  .stat b { font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stip { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .stip.goed { background: var(--ok); } .stip.matig { background: #F5A524; } .stip.slecht { background: var(--bad); }
+
+  .balk-rij { display: grid; grid-template-columns: 120px minmax(0, 1fr) 40px; gap: 10px; align-items: center; font-size: 13.5px; padding: 5px 0; }
+  .balk-rij .b { height: 10px; border-radius: 5px; background: #EEF1F6; overflow: hidden; position: relative; }
+  .balk-rij .b i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: linear-gradient(90deg, #3B63C4, #7FA4FF); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+  .balk-rij .b em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: .45; }
+  .balk-rij b { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+  .tabel { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tabel th { text-align: left; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 0 8px 8px; border-bottom: 1px solid var(--line); }
+  .tabel td { padding: 9px 8px; border-bottom: 1px solid var(--line); }
+  .tabel tr:last-child td { border-bottom: 0; }
+  .tabel .r { text-align: right; font-variant-numeric: tabular-nums; }
+  .tabel td:first-child { white-space: nowrap; }
+
+  @media (max-width: 1100px) { .c4, .c5, .c6, .c7, .c8 { grid-column: span 12; } }
+  @media (max-width: 760px) { .tegels { grid-template-columns: 1fr 1fr; } .regels { grid-template-columns: 1fr; } .kolommen { gap: 4px; } .kolommen i b { font-size: 10px; } .tabel .verberg { display: none; } }
+</style>
+</head>
+<body>
+<main class="db">
+  <div class="hk">
+    <div><h1>KPI's</h1><p>Hoe het bedrijf ervoor staat: groei, omzet, verkoop, efficiëntie en tevredenheid. Automatisch berekend uit klanten, leads en uren.</p></div>
+    <div class="rechts">
+      <div class="wissel" id="f-wie"><button type="button" data-v="alle" class="is-aan">Samen</button><button type="button" data-v="ik">Mijn klanten</button></div>
+      <div class="wissel" id="f-dagen" title="Periode voor verkoop"><button type="button" data-v="30">30 dagen</button><button type="button" data-v="90" class="is-aan">90 dagen</button><button type="button" data-v="365">Jaar</button></div>
+    </div>
+  </div>
+
+  <div class="raster-i">
+    <div class="c12 in"><div class="tegels" id="tegels"><div class="tegel"><div class="skelet" style="width:70%"></div></div></div></div>
+
+    <div class="db-kaart c5 in" style="animation-delay:.06s">
+      <h2>Doel: <span id="doel-titel">250 klanten</span> eind 2027</h2>
+      <p class="sub">Uit het groeiplan 2027. Tempo = netto nieuwe klanten per maand, gemiddeld over de laatste 3 maanden.</p>
+      <div id="doel"></div>
+    </div>
+    <div class="db-kaart c7 in" style="animation-delay:.1s">
+      <h2>Actieve klanten per maand</h2>
+      <p class="sub">Laatste 12 maanden, aantal aan het eind van de maand. Beweeg over een kolom voor de omzet per maand.</p>
+      <div class="kolommen" id="maanden"></div>
+    </div>
+
+    <div class="db-kaart c7 in" style="animation-delay:.14s">
+      <h2>Verkooptrechter</h2>
+      <p class="sub" id="trechter-sub">Leads die in deze periode binnenkwamen en hoe ver ze kwamen.</p>
+      <div id="trechter"></div>
+    </div>
+    <div class="db-kaart c5 in" style="animation-delay:.18s">
+      <h2>Verkoop</h2>
+      <div id="verkoop"></div>
+    </div>
+
+    <div class="db-kaart c6 in" style="animation-delay:.22s">
+      <h2>Efficiëntie</h2>
+      <p class="sub">Laatste 30 dagen, uit de urenregistratie. Doel: zo'n 45 minuten werk per klant per maand.</p>
+      <div id="efficientie"></div>
+    </div>
+    <div class="db-kaart c6 in" style="animation-delay:.26s">
+      <h2>Tevredenheid</h2>
+      <p class="sub">Meer details op <a href="/intern/inzichten.html">Contact en NPS</a>.</p>
+      <div id="tevredenheid"></div>
+    </div>
+
+    <div class="db-kaart c6 in" style="animation-delay:.3s">
+      <h2>Waar klanten vandaan komen</h2>
+      <p class="sub">Herkomst van de huidige klanten. Zet de herkomst bij een klant via Gegevens.</p>
+      <div id="herkomst"></div>
+    </div>
+    <div class="db-kaart c6 in" style="animation-delay:.34s">
+      <h2>Urencriterium <span id="uc-jaar"></span></h2>
+      <p class="sub">1.225 uur per jaar. Het streepje laat zien waar je nu zou moeten zitten.</p>
+      <div id="urencriterium"></div>
+    </div>
+
+    <div class="db-kaart c12 in" style="animation-delay:.38s">
+      <h2>Per maand</h2>
+      <div style="overflow-x:auto"><table class="tabel"><thead><tr><th>Maand</th><th class="r">Leads</th><th class="r">Nieuw</th><th class="r">Gestopt</th><th class="r">Netto</th><th class="r">Klanten</th><th class="r">Omzet p/m</th><th class="r verberg">Uren</th></tr></thead><tbody id="tabel"></tbody></table></div>
+      <p class="sub" style="margin:10px 0 0">Omzet p/m = het maandbedrag van alle actieve klanten (pakket uit het voorstel, standaard €80, plus €15 bij ICP), exclusief btw.</p>
+    </div>
+  </div>
+</main>
+<script src="/intern/app.js?v=18"></script>
+<script>
+(function () {
+  var esc = AE.esc, IK = null, wie = 'alle', dagen = 90;
+  var MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  var NAAM = { koen: 'Koen', daan: 'Daan' };
+  function eur(n) { return n == null ? '–' : '€' + Math.round(n).toLocaleString('nl-NL'); }
+  function getal(n) { return n == null ? '–' : Number(n).toLocaleString('nl-NL'); }
+  function mnd(m) { var p = m.split('-'); return MND[+p[1] - 1] + (p[1] === '01' ? ' ’' + p[0].slice(2) : ''); }
+  function verschil(nu, toen, geld) {
+    var d = nu - toen; if (!toen && !nu) return '';
+    if (!d) return '<small>gelijk aan vorige maand</small>';
+    return '<small><span class="' + (d > 0 ? 'op' : 'neer') + '">' + (d > 0 ? '+' : '−') + (geld ? eur(Math.abs(d)) : Math.abs(d)) + '</span> t.o.v. vorige maand</small>';
+  }
+  function stat(label, uitleg, waarde, kleur) {
+    return '<div class="stat"><div>' + (kleur ? '<span class="stip ' + kleur + '"></span>' : '') + esc(label) + (uitleg ? '<small>' + uitleg + '</small>' : '') + '</div><b>' + waarde + '</b></div>';
+  }
+
+  function teken(z) {
+    var g = z.groei, v = z.verkoop, e = z.efficientie, t = z.tevredenheid, d = z.doelen;
+    var doelUur = g.gemiddeld ? Math.round(g.gemiddeld / (d.minutenPerKlant / 60)) : null;
+
+    document.getElementById('tegels').innerHTML =
+      '<div class="tegel"><span>Actieve klanten</span><b>' + g.klanten + '</b>' + verschil(g.klanten, g.klantenVorigeMaand) + '</div>' +
+      '<div class="tegel"><span>Omzet per maand</span><b>' + eur(g.mrr) + '</b>' + verschil(g.mrr, g.mrrVorigeMaand, true) + '</div>' +
+      '<div class="tegel"><span>Omzet per jaar (zo doorgaand)</span><b>' + eur(g.arr) + '</b><small>gemiddeld ' + eur(g.gemiddeld) + ' per klant per maand</small></div>' +
+      '<div class="tegel"><span>Omzet per gewerkt uur</span><b>' + eur(e.omzetPerUur) + '</b><small>' + (e.omzetPerUur == null ? 'nog geen uren in 30 dagen' : 'doel ' + eur(doelUur) + ' (bij 45 min per klant)') + '</small></div>';
+
+    // Doel
+    var dl = g.doel, klaar = Math.min(100, dl.pct || 0), oordeel;
+    document.getElementById('doel-titel').textContent = getal(dl.aantal) + ' klanten' + (z.wie === 'alle' ? '' : ' (jouw helft)');
+    if (dl.tempo >= dl.nodigPerMaand) oordeel = '<div class="oordeel goed">Op koers: in dit tempo kom je uit op ongeveer ' + getal(dl.prognose) + ' klanten.</div>';
+    else if (dl.tempo >= dl.nodigPerMaand / 2) oordeel = '<div class="oordeel matig">Achter op schema: in dit tempo kom je uit op ongeveer ' + getal(dl.prognose) + ' klanten. Er zijn er ' + dl.nodigPerMaand + ' per maand nodig.</div>';
+    else oordeel = '<div class="oordeel slecht">Ver achter op schema: in dit tempo kom je uit op ongeveer ' + getal(dl.prognose) + ' klanten. Er zijn er ' + dl.nodigPerMaand + ' per maand nodig.</div>';
+    document.getElementById('doel').innerHTML =
+      '<div class="doel-kop"><b>' + g.klanten + '</b><span>van de ' + getal(dl.aantal) + ' (' + (dl.pct || 0) + '%)</span></div>' +
+      '<div class="doel-balk"><i style="width:' + klaar + '%"></i></div>' +
+      '<div class="regels"><div><span>Nodig per maand</span><b>' + dl.nodigPerMaand + '</b></div><div><span>Huidig tempo</span><b>' + String(dl.tempo).replace('.', ',') + '</b></div><div><span>Nog te gaan</span><b>' + dl.restMaanden + ' mnd</b></div></div>' + oordeel;
+
+    // Maanden
+    var max = Math.max.apply(null, z.maanden.map(function (m) { return m.actief; }).concat([1]));
+    document.getElementById('maanden').innerHTML = z.maanden.map(function (m, i) {
+      return '<div class="' + (i === z.maanden.length - 1 ? 'nu' : '') + '" title="' + mnd(m.maand) + ': ' + m.actief + ' klanten, ' + eur(m.mrr) + ' per maand (+' + m.nieuw + ', −' + m.gestopt + ')"><i style="height:' + (m.actief / max * 100) + '%"><b>' + m.actief + '</b></i><small>' + mnd(m.maand) + '</small></div>';
+    }).join('');
+
+    // Trechter
+    var f = v.funnel, stappen = [['Leads', f.leads], ['Contact', f.contact], ['Kennismaking', f.gesprek], ['Voorstel', f.voorstel], ['Klant', f.klant]];
+    document.getElementById('trechter-sub').textContent = 'Leads die in de laatste ' + (z.dagen === 365 ? '12 maanden' : z.dagen + ' dagen') + ' binnenkwamen en hoe ver ze kwamen. Nog open: ' + f.open + ', verloren: ' + f.verloren + '.';
+    document.getElementById('trechter').innerHTML = f.leads ? stappen.map(function (s, i) {
+      var p = Math.round(s[1] / f.leads * 100), vorig = i ? stappen[i - 1][1] : null;
+      return '<div class="trechter-rij"><span>' + s[0] + '</span><span class="b"><i style="width:' + Math.max(p, 2) + '%"></i>' + (p >= 12 ? '<span>' + p + '%</span>' : '') + '</span><b>' + s[1] + (i && vorig ? ' <small>' + Math.round(s[1] / vorig * 100) + '%</small>' : '') + '</b></div>';
+    }).join('') : '<p class="leeg">Nog geen leads in deze periode.</p>';
+
+    var r = v.reactie, ns = v.noShow;
+    document.getElementById('verkoop').innerHTML =
+      stat('Conversie', 'klant geworden van de afgeronde leads (klant of verloren)', v.conversie == null ? '–' : v.conversie + '%', v.conversie == null ? '' : v.conversie >= 50 ? 'goed' : v.conversie >= 30 ? 'matig' : 'slecht') +
+      stat('Reactie binnen 2 uur', 'aanvragen via formulier, prijscheck en Trustoo' + (r.totaal ? ' (' + r.binnen + ' van ' + r.totaal + ')' : ''), r.pct == null ? '–' : r.pct + '%', r.pct == null ? '' : r.pct >= 90 ? 'goed' : r.pct >= 70 ? 'matig' : 'slecht') +
+      stat('Van lead tot klant', 'mediaan aantal dagen', v.doorloopDagen == null ? '–' : v.doorloopDagen + ' d') +
+      stat('Niet gekomen', 'kennismakingen met een uitkomst' + (ns.totaal ? ' (' + ns.aantal + ' van ' + ns.totaal + ')' : ''), ns.pct == null ? '–' : ns.pct + '%', ns.pct == null ? '' : ns.pct <= 10 ? 'goed' : ns.pct <= 25 ? 'matig' : 'slecht') +
+      stat('Open voorstellen', v.pijplijnAantal + ' ' + (v.pijplijnAantal === 1 ? 'voorstel' : 'voorstellen') + ' wacht op antwoord', eur(v.pijplijn) + ' p/m');
+
+    // Efficiëntie
+    var mpk = e.minutenPerKlant;
+    document.getElementById('efficientie').innerHTML =
+      stat('Minuten per klant per maand', 'gewerkte uren gedeeld door het aantal actieve klanten (inclusief werk aan de zaak zelf)', mpk == null ? '–' : mpk + ' min', mpk == null ? '' : mpk <= d.minutenPerKlant ? 'goed' : mpk <= d.minutenPerKlant * 1.5 ? 'matig' : 'slecht') +
+      stat('Omzet per gewerkt uur', 'omzet per maand gedeeld door de uren van de laatste 30 dagen', eur(e.omzetPerUur), e.omzetPerUur == null || !doelUur ? '' : e.omzetPerUur >= doelUur ? 'goed' : e.omzetPerUur >= 60 ? 'matig' : 'slecht') +
+      stat('Gewerkte uren', 'laatste 30 dagen' + (z.wie === 'alle' ? ', Koen en Daan samen' : ''), getal(e.uren30) + ' u') +
+      stat('Churn', g.gestopt12 + ' ' + (g.gestopt12 === 1 ? 'klant' : 'klanten') + ' gestopt in de laatste 12 maanden', g.churn == null ? '–' : String(g.churn).replace('.', ',') + '%', g.churn == null ? '' : g.churn <= 10 ? 'goed' : g.churn <= 20 ? 'matig' : 'slecht');
+
+    // Tevredenheid
+    var n = t.nps;
+    document.getElementById('tevredenheid').innerHTML =
+      stat('NPS', n.n ? n.n + ' klanten: ' + n.promotors + ' promotors, ' + n.passief + ' passief, ' + n.criticasters + ' criticasters' : 'nog geen antwoorden', n.score == null ? '–' : (n.score > 0 ? '+' : '') + n.score, n.score == null ? '' : n.score >= 50 ? 'goed' : n.score >= 0 ? 'matig' : 'slecht') +
+      stat('Contact per klant', 'vastgelegde contactmomenten per actieve klant, laatste 30 dagen', t.contactPerKlant == null ? '–' : String(t.contactPerKlant).replace('.', ',')) +
+      stat('Problemen en klachten', 'laatste 30 dagen', t.klachten30, t.klachten30 === 0 ? 'goed' : t.klachten30 <= 3 ? 'matig' : 'slecht') +
+      (z.wie === 'alle' ? z.perBoekhouder.map(function (p) { return stat('Klanten van ' + NAAM[p.wie], '', p.klanten + ' · ' + eur(p.mrr) + ' p/m'); }).join('') : '');
+
+    // Herkomst
+    var hmax = Math.max.apply(null, z.herkomst.map(function (h) { return h.aantal; }).concat([1]));
+    document.getElementById('herkomst').innerHTML = z.herkomst.length ? z.herkomst.map(function (h) {
+      return '<div class="balk-rij"><span>' + esc(h.label) + '</span><span class="b"><i style="width:' + (h.aantal / hmax * 100) + '%"></i></span><b>' + h.aantal + '</b></div>';
+    }).join('') : '<p class="leeg">Nog geen klanten.</p>';
+
+    // Urencriterium
+    document.getElementById('uc-jaar').textContent = z.nu.slice(0, 4);
+    var schema = e.urencriteriumOpSchema / d.urencriterium * 100;
+    document.getElementById('urencriterium').innerHTML = Object.keys(e.urenJaar).map(function (p) {
+      var u = e.urenJaar[p], kleur = u >= e.urencriteriumOpSchema ? 'goed' : u >= e.urencriteriumOpSchema * .8 ? 'matig' : 'slecht';
+      return '<div class="balk-rij"><span><span class="stip ' + kleur + '"></span>' + NAAM[p] + '</span><span class="b"><i style="width:' + Math.min(100, u / d.urencriterium * 100) + '%"></i><em style="left:' + schema + '%"></em></span><b>' + getal(u) + '</b></div>';
+    }).join('') + '<p class="sub" style="margin:10px 0 0">Op schema zit je nu op ' + getal(e.urencriteriumOpSchema) + ' uur. Telt alleen uren uit de urenregistratie.</p>';
+
+    // Tabel
+    document.getElementById('tabel').innerHTML = z.maanden.slice().reverse().map(function (m) {
+      var netto = m.nieuw - m.gestopt;
+      return '<tr><td>' + MND[+m.maand.slice(5) - 1] + ' ' + m.maand.slice(0, 4) + '</td><td class="r">' + m.leads + '</td><td class="r">' + m.nieuw + '</td><td class="r">' + m.gestopt + '</td><td class="r"><span class="' + (netto > 0 ? 'op' : netto < 0 ? 'neer' : '') + '">' + (netto > 0 ? '+' : '') + netto + '</span></td><td class="r">' + m.actief + '</td><td class="r">' + eur(m.mrr) + '</td><td class="r verberg">' + getal(m.uren) + '</td></tr>';
+    }).join('');
+  }
+
+  function laad() { AE.api('/intern/api/kpi?wie=' + (wie === 'ik' ? IK.wie : 'alle') + '&dagen=' + dagen).then(teken); }
+  function wissel(id, cb) { document.getElementById(id).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('is-aan', x === b); }); cb(b.dataset.v); laad(); }); }
+  wissel('f-wie', function (v) { wie = v; }); wissel('f-dagen', function (v) { dagen = +v; });
+  document.addEventListener('ae:contact', laad);
+  AE.ik().then(function (d) { IK = d; laad(); });
+})();
+</script>
+</body>
+</html>

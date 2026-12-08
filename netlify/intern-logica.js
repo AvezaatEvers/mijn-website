@@ -6,6 +6,7 @@ import { agentApi } from "./agent/agent.js";
 import { inzichten, KANALEN, ONDERWERPEN, SOORTEN, GEVOEL } from "./inzichten.js";
 import { log as logboekRegel, klantVerschil } from "./logboek.js";
 import { kpi } from "./kpi.js";
+import { SLEUTEL as KPI_SLEUTEL, VELDEN as KPI_VELDEN, SCENARIOS as KPI_SCENARIOS, instellingenVan, schoonWaarden, standaard as kpiStandaard } from "./plan.js";
 import { leesUren } from "./uren.js";
 // Los van Netlify gehouden zodat het lokaal te testen is; intern.js koppelt de opslag.
 
@@ -239,7 +240,7 @@ export async function verwerk(request, cookies, next, maakStore, env = () => und
     return agentApi(request, url, pad, wie, maakStore(), env, agentHulp(env));
   }
 
-  if (pad.startsWith("/intern/api/klant") || pad.startsWith("/intern/api/voorstel") || pad === "/intern/api/kwartaalbord" || pad === "/intern/api/overzicht" || pad === "/intern/api/inzichten" || pad === "/intern/api/kpi" || pad === "/intern/api/zoek" || pad.startsWith("/intern/api/mail/")) return klantenApi(request, url, pad, wie, maakStore(), env);
+  if (pad.startsWith("/intern/api/klant") || pad.startsWith("/intern/api/voorstel") || pad === "/intern/api/kwartaalbord" || pad === "/intern/api/overzicht" || pad === "/intern/api/inzichten" || pad === "/intern/api/kpi" || pad === "/intern/api/kpi/instellingen" || pad === "/intern/api/zoek" || pad.startsWith("/intern/api/mail/")) return klantenApi(request, url, pad, wie, maakStore(), env);
 
   return next();
 }
@@ -257,7 +258,7 @@ function link(l) { const v = String(l || "").trim(); return /^https:\/\/[^\s<>"]
 function boekhouder(b) { return b === "daan" ? "daan" : b === "koen" ? "koen" : ""; }
 
 // Waar een lead of klant vandaan kwam, om de conversie per bron te meten
-export const HERKOMST = { moneymonk: "MoneyMonk", trustoo: "Trustoo", netwerk: "Eigen netwerk", google: "Google", website: "Website (formulier)", anders: "Anders" };
+export const HERKOMST = { moneymonk: "MoneyMonk", trustoo: "Trustoo", netwerk: "Eigen netwerk", aanbevolen: "Aanbevolen door klant", partner: "Partner of event", advertentie: "Advertentie", google: "Google", website: "Website (formulier)", anders: "Anders" };
 
 function velden(body, k) {
   if ("herkomst" in body && (body.herkomst === "" || Object.hasOwn(HERKOMST, body.herkomst))) k.herkomst = body.herkomst;
@@ -552,9 +553,23 @@ async function klantenApi(request, url, pad, wie, store, env) {
 
   // KPI-dashboard: groei, omzet, verkoop, efficiëntie en tevredenheid
   if (pad === "/intern/api/kpi") {
-    const voor = ["koen", "daan", "alle"].includes(body.wie) ? body.wie : "alle";
-    const dagen = [30, 90, 365].includes(Number(body.dagen)) ? Number(body.dagen) : 90;
-    return json(kpi(klanten, await leesUren(store), voor, dagen));
+    const inst = instellingenVan(await store.get(KPI_SLEUTEL, { type: "json" }).catch(() => null));
+    return json(kpi(klanten, await leesUren(store), inst, { wie: body.wie, dagen: body.dagen }));
+  }
+  // Plan en doelen: lezen en aanpassen (voor Koen en Daan samen)
+  if (pad === "/intern/api/kpi/instellingen") {
+    const scenarios = Object.fromEntries(Object.entries(KPI_SCENARIOS).map(([k, v]) => [k, { naam: v.naam, waarden: kpiStandaard(k) }]));
+    if (request.method === "GET") return json({ velden: KPI_VELDEN, scenarios, instellingen: instellingenVan(await store.get(KPI_SLEUTEL, { type: "json" }).catch(() => null)) });
+    if (request.method === "PUT") {
+      const scenario = KPI_SCENARIOS[body.scenario] ? body.scenario : "basis";
+      const waarden = schoonWaarden(body.waarden || {});
+      const opslaan = { scenario, waarden, gewijzigd: nu, door: wie };
+      await store.setJSON(KPI_SLEUTEL, opslaan);
+      const inst = instellingenVan(opslaan);
+      await lg("KPI's: plan en doelen aangepast (" + inst.scenarioNaam + (inst.afwijkend.length ? ", " + inst.afwijkend.length + " eigen waarden" : "") + ")", null, "instelling");
+      return json({ velden: KPI_VELDEN, scenarios, instellingen: inst });
+    }
+    return json({ fout: "Methode niet toegestaan" }, 405);
   }
 
   // Zoeken (opdrachtbalk)

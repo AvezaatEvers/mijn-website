@@ -70,20 +70,30 @@ async function demoApi(root, u, res) {
     google: { ingesteld: true, koen: { email: "koen@voorbeeld.nl", ae: false }, daan: null }, apple: { koen: null, daan: null },
   });
   if (p === "/intern/api/website") return json(res, { wie: "koen", fout: null, items: [], reviews: [], status: { laatste: null, uren: [], storingen: [], open: null, live: null } });
+  if (p === "/intern/api/kpi/instellingen") {
+    try {
+      const pl = await import(pathToFileURL(path.join(root, "netlify/plan.js")).href);
+      const scenarios = Object.fromEntries(Object.entries(pl.SCENARIOS).map(([k, v]) => [k, { naam: v.naam, waarden: pl.standaard(k) }]));
+      return json(res, { velden: pl.VELDEN, scenarios, instellingen: pl.instellingenVan({ waarden: { jaar: new Date(nu).getUTCFullYear() } }) });
+    } catch { return json(res, {}); }
+  }
   if (p === "/intern/api/kpi") {
-    // Rekent met de echte KPI-logica van deze versie, op vaste voorbeeldklanten en -uren
+    // Rekent met de echte KPI-logica van deze versie, op vaste voorbeeldklanten en -uren.
+    // Het planjaar is het lopende jaar, zodat plan en werkelijk allebei in beeld zijn.
     try {
       const { kpi } = await import(pathToFileURL(path.join(root, "netlify/kpi.js")).href);
+      const { instellingenVan } = await import(pathToFileURL(path.join(root, "netlify/plan.js")).href);
       const kl = [], regels = [], vandaag = s(0).slice(0, 10);
       for (let i = 0; i < 46; i++) {
         const status = i < 36 ? "klant" : i < 38 ? "gestopt" : i < 42 ? "prospect" : "verloren";
         kl.push({ id: "d" + i, naam: "Klant " + i, boekhouder: i % 2 ? "koen" : "daan", status, klantOp: s(-i * 8), gestoptOp: status === "gestopt" ? s(-i) : undefined, aangemaakt: s(-i * 8 - 4),
-          herkomst: ["google", "trustoo", "netwerk", "moneymonk", "website"][i % 5], lead: i % 3 ? { bron: "prijscheck", op: s(-i * 8 - 4) } : undefined,
+          herkomst: ["google", "aanbevolen", "netwerk", "partner", "website", "advertentie", "trustoo"][i % 7], lead: i % 3 ? { bron: "prijscheck", op: s(-i * 8 - 4) } : undefined,
           tijdlijn: [{ soort: "gebeld", op: s(-i * 8 - 4 + (i % 4 ? 0.04 : 0.3)) }], voorstel: i % 2 ? { op: s(-i * 8 - 2), data: { pakket: i % 7 ? 80 : 115 } } : undefined,
           afspraak: i % 4 === 0 ? { uitkomst: i % 12 ? "gehouden" : "noshow" } : undefined, nps: i % 4 ? [] : [{ score: 7 + (i % 4 === 0 ? i % 4 + (i % 3) : 0), op: s(-30) }], contacten: [] });
       }
       for (let i = 1; i < 120; i++) for (const wie of ["koen", "daan"]) regels.push({ wie, start: s(-i - 0.2), eind: s(-i - 0.2 + (wie === "koen" ? 0.17 : 0.14)) });
-      return json(res, kpi(kl, { regels }, u.searchParams.get("wie") || "alle", Number(u.searchParams.get("dagen")) || 90, vandaag));
+      const inst = instellingenVan({ waarden: { jaar: new Date(nu).getUTCFullYear() } });
+      return json(res, kpi(kl, { regels }, inst, { wie: u.searchParams.get("wie") || "alle", dagen: u.searchParams.get("dagen"), nu: vandaag, nuMs: nu }));
     } catch { return json(res, {}); }
   }
   // Onbekend: leeg antwoord, zodat de pagina in elk geval zijn opbouw laat zien

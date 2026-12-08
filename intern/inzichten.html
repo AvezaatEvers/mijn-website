@@ -214,7 +214,7 @@
       return '<div class="reactie"><a href="/intern/klant.html?id=' + encodeURIComponent(r.klantId) + '" style="color:var(--ink);font-weight:600;text-decoration:none">' + esc(r.klant) + '</a> <small>' + dk(r.op) + ', ' + KAN[r.kanaal] + ', ' + (OND[r.onderwerp] || r.onderwerp) + (r.opgelost === false ? ', nog niet opgelost' : '') + '</small>' + (r.notitie ? '<q>' + esc(r.notitie) + '</q>' : '') + '</div>';
     }).join('') : '<p class="leeg">Nog niets vastgelegd. Gebruik de knop Contact vastleggen, of Ctrl/Cmd + K.</p>';
   }
-  var BRON = { moneymonk: 'MoneyMonk', trustoo: 'Trustoo', netwerk: 'Eigen netwerk', google: 'Google', website: 'Website (formulier)', anders: 'Anders', onbekend: 'Onbekend' };
+  var BRON = { moneymonk: 'MoneyMonk', trustoo: 'Trustoo', netwerk: 'Eigen netwerk', aanbevolen: 'Aanbevolen door klant', partner: 'Partner of event', advertentie: 'Advertentie', google: 'Google', website: 'Website (formulier)', anders: 'Anders', onbekend: 'Onbekend' };
   var KOSTEN = { trustoo: 35 };
   function bronVan(k) { return k.herkomst || (k.door === 'formulier' || (k.lead && /prijscheck|kennismaking/.test(k.lead.bron || '')) ? 'website' : 'onbekend'); }
   function tekenBronnen(klanten) {

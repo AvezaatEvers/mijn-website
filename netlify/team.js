@@ -89,7 +89,8 @@ export const TEAM_SCHRIJF_TOOLS = [
     input_schema: { type: "object", properties: { agent: agentEnum, status: { type: "string", enum: ["bezig", "klaar", "rust"] }, taak: { type: "string", description: "Kort, bijvoorbeeld: Schrijft LinkedIn-post over de KOR" } }, required: ["agent", "status"] } },
   { name: "team_werk_opslaan", description: "Maak een werkstuk aan of werk het bij (zonder id: nieuw). Alles wat het team maakt komt hierin: ideeën, kennisbankartikelen (verwijs met extra.kennisbankId naar het concept), webteksten, SEO-verbeteringen, LinkedIn- en Instagram-posts (volledige tekst, hashtags en beeldidee), Google Ads-voorstellen, prospectlijsten (extra.profielen) en partnershipvoorstellen. Zet de status zoals de werkstroom zegt: idee → in uitvoering → in review → (terug naar maker) → klaar voor Koen. Alleen een controleur zet iets op 'klaar voor Koen' of 'bewust niet'. Goedgekeurd, geplaatst en afgewezen zet Koen zelf. Inhoud in markdown.",
     input_schema: { type: "object", properties: {
-      id: { type: "string", description: "Leeg = nieuw werkstuk" }, agent: agentEnum,
+      id: { type: "string", description: "Leeg = nieuw werkstuk" },
+      agent: { type: "string", enum: [...Object.keys(AGENTS), "koen"], description: "Je eigen agent-id. Alleen in een gesprek met Koen zelf, op zijn uitdrukkelijke verzoek: \"koen\" (dan mag ook goedgekeurd, geplaatst of afgewezen, met zijn notitie)." },
       soort: { type: "string", enum: Object.keys(SOORTEN) }, titel: { type: "string" },
       inhoud: { type: "string", description: "De volledige tekst of uitwerking (markdown). Bij een post precies de tekst zoals hij geplaatst wordt." },
       status: { type: "string", enum: STATUSSEN.filter((s) => !["goedgekeurd", "geplaatst", "afgewezen"].includes(s)) },
@@ -123,7 +124,7 @@ export async function teamTool(naam, input, store) {
       await store.setJSON(STATUS, s);
       return { ok: true };
     }
-    case "team_werk_opslaan": return werkOpslaan(store, input, input.agent);
+    case "team_werk_opslaan": return input.agent === "koen" ? werkOpslaan(store, input, "koen", true) : werkOpslaan(store, input, input.agent);
     case "team_bericht": {
       if (!AGENTS[input.agent]) return { fout: "Onbekende agent" };
       const b = await leesBerichten(store), ids = new Set(input.gelezen || []);

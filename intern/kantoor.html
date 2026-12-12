@@ -35,6 +35,16 @@
   .k3-knop { font: inherit; font-size: 13px; font-weight: 600; padding: 9px 13px; border-radius: 12px; border: 0; background: rgba(255,255,255,.88); color: #1F3C88; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.15); white-space: nowrap; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
   .k3-knop.is-blauw { background: #1F3C88; color: #fff; }
   .k3-knop.is-mees { background: #E0912B; color: #fff; }
+  .k3-knop.is-groen { background: #1F9D63; color: #fff; }
+  .k3-knop.is-groen[aria-pressed=true] { background: #C0392B; }
+  .k3-dpad, .k3-loophint { display: none; }
+  .kt3.is-lopen #kt3-canvas { cursor: crosshair; }
+  .kt3.is-lopen .k3-loophint { display: block; position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); font-size: 12px; color: #fff; background: rgba(0,0,0,.45); padding: 6px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
+  .kt3.is-lopen .k3-dpad { display: grid; position: absolute; right: 18px; bottom: 96px; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); gap: 6px; }
+  .k3-dpad button { font-size: 18px; border: 0; border-radius: 14px; background: rgba(255,255,255,.85); color: #1F3C88; box-shadow: 0 4px 14px rgba(0,0,0,.2); touch-action: none; -webkit-user-select: none; user-select: none; cursor: pointer; }
+  .k3-dpad [data-r=vooruit] { grid-column: 2; grid-row: 1; } .k3-dpad [data-r=links] { grid-column: 1; grid-row: 2; } .k3-dpad [data-r=achteruit] { grid-column: 2; grid-row: 2; } .k3-dpad [data-r=rechts] { grid-column: 3; grid-row: 2; }
+  @media (hover: hover) and (pointer: fine) { .kt3.is-lopen .k3-dpad { opacity: .55; } }
+  @media (max-width: 760px) { .kt3.is-lopen .k3-loophint { display: none; } .kt3.is-lopen .k3-dpad { bottom: 128px; } }
   .k3-knop[aria-pressed=true] { background: #E0912B; color: #fff; }
   .k3-onder { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
   .k3-onder b { font-size: 22px; font-variant-numeric: tabular-nums; min-width: 62px; letter-spacing: -.02em; }
@@ -86,8 +96,9 @@
   <div class="kt3" id="kt3">
     <canvas id="kt3-canvas" aria-label="Het AI-kantoor van Avezaat en Evers in 3D"></canvas>
     <div class="k3-boven">
-      <div class="k3-glas k3-titel"><h1>AI-kantoor</h1><small><span id="kt3-sub">…</span> · sleep om rond te kijken, scroll of knijp om te zoomen</small></div>
+      <div class="k3-glas k3-titel"><h1>AI-kantoor</h1><small><span id="kt3-sub">…</span> · sleep om rond te kijken, scroll om te zoomen, of loop rond</small></div>
       <div class="k3-knoppen-boven">
+        <button type="button" class="k3-knop is-groen" id="kt3-lopen" aria-pressed="false">Rondlopen</button>
         <button type="button" class="k3-knop is-mees" id="kt3-mees-knop">Mees</button>
         <button type="button" class="k3-knop is-blauw" id="kt3-scherm">Teamscherm</button>
         <button type="button" class="k3-knop" id="kt3-paneel-knop">Team</button>
@@ -107,6 +118,13 @@
       <h2>Volgende runs</h2>
       <ul class="k3-lijst k3-plan" id="kt3-plan"></ul>
     </aside>
+    <div class="k3-dpad" id="kt3-dpad" aria-label="Lopen">
+      <button type="button" data-r="vooruit" aria-label="Vooruit">▲</button>
+      <button type="button" data-r="links" aria-label="Links">◀</button>
+      <button type="button" data-r="achteruit" aria-label="Achteruit">▼</button>
+      <button type="button" data-r="rechts" aria-label="Rechts">▶</button>
+    </div>
+    <div class="k3-loophint">WASD of pijltjes om te lopen · Shift om sneller te gaan · sleep om rond te kijken · klik op de vloer of iemand om erheen te lopen · Esc om te stoppen</div>
     <div class="k3-glas k3-onder">
       <div><b id="kt3-uur">--:--</b><small id="kt3-fase">&nbsp;</small></div>
       <input type="range" id="kt3-tijd" min="0" max="23.99" step="0.01" aria-label="Tijdstip">
@@ -118,7 +136,7 @@
 </main>
 <script src="/intern/app.js?v=19"></script>
 <script src="/intern/kantoor-scherm.js?v=2"></script>
-<script type="module" src="/intern/kantoor3d.js?v=1"></script>
+<script type="module" src="/intern/kantoor3d.js?v=3"></script>
 <script>setTimeout(function () { var h = document.getElementById('kt3-hint'); if (h) h.style.opacity = '0'; }, 7000);</script>
 </body>
 </html>

@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/intern/app.webmanifest">
+<link rel="apple-touch-icon" href="/assets/img/app/intern-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="A&amp;E">
+<meta name="theme-color" content="#F6F6F8">
+<title>AI-kantoor | Avezaat &amp; Evers intern</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css?v=164">
+<link rel="stylesheet" href="/intern/klanten.css?v=7">
+<link rel="stylesheet" href="/intern/app.css?v=9">
+<style>
+  .kt-kop { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .kt-kop h1 { font-size: clamp(28px, 3.6vw, 40px); margin: 0; letter-spacing: -.03em; }
+  .kt-kop p { margin: 6px 0 0; color: var(--muted); font-size: 15px; max-width: 640px; line-height: 1.5; }
+  .kt-melding { font-size: 13px; color: #8a5a12; background: #FFF6E6; border: 1px solid #F3DDB3; border-radius: 10px; padding: 8px 12px; margin-bottom: 14px; }
+
+  /* Scène */
+  .kt-scene { position: relative; border-radius: 22px; overflow: hidden; background: #0d1226; box-shadow: 0 1px 2px rgba(17,24,39,.06), 0 12px 40px -12px rgba(17,24,39,.25); }
+  .kt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .kt-scroll::-webkit-scrollbar { display: none; }
+  .kt-scene svg { display: block; width: 100%; height: auto; min-width: 980px; }
+  .kt-tijd { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border-top: 1px solid rgba(0,0,0,.06); }
+  .kt-tijd b { font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; min-width: 58px; color: #111827; }
+  .kt-tijd small { display: block; font-size: 12px; color: #5b6475; white-space: nowrap; }
+  .kt-tijd input[type=range] { flex: 1; min-width: 80px; accent-color: #1F3C88; }
+  .kt-tijd button { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 12px; border-radius: 10px; border: 0; background: #1F3C88; color: #fff; cursor: pointer; white-space: nowrap; }
+  .kt-tijd button.is-licht { background: #E8EDF8; color: #1F3C88; }
+  .kt-hint { position: absolute; right: 12px; top: 12px; font-size: 12px; color: #fff; background: rgba(0,0,0,.35); padding: 5px 9px; border-radius: 999px; pointer-events: none; display: none; }
+
+  .ag { cursor: pointer; outline: none; }
+  .ag:focus-visible .ag-naam { text-decoration: underline; }
+  .ag-naam { font: 600 15px/1 system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1f2430; }
+  .ag-rol { font: 500 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif; fill: #5b6475; }
+  .bel-tekst { font: 700 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif; fill: #fff; }
+  .bord-t { font: 700 12px/1 system-ui, -apple-system, sans-serif; fill: #1f2430; }
+  .bord-k { font: 600 10px/1 system-ui, -apple-system, sans-serif; fill: #5b6475; }
+  .bordje { font: 700 14px/1 system-ui, -apple-system, sans-serif; fill: #fff; letter-spacing: .04em; }
+
+  @keyframes kt-typ { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes kt-knik { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(1.5px) rotate(-2deg); } }
+  @keyframes kt-knipper { 0%,92%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  @keyframes kt-stip { 0%,80%,100% { opacity: .25; } 40% { opacity: 1; } }
+  @keyframes kt-puls { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  @keyframes kt-wolk { from { transform: translateX(-300px); } to { transform: translateX(1900px); } }
+  @keyframes kt-boot { from { transform: translateX(-120px); } to { transform: translateX(1720px); } }
+  @keyframes kt-twinkel { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .ag .ogen { transform-box: fill-box; transform-origin: center; animation: kt-knipper 5s infinite; }
+  .ag.is-bezig .arm { animation: kt-typ .35s infinite; }
+  .ag.is-bezig .arm.r { animation-delay: .17s; }
+  .ag.is-bezig .hoofd { transform-box: fill-box; transform-origin: bottom center; animation: kt-knik 2.4s ease-in-out infinite; }
+  .ag.is-rust .hoofd { transform: translateY(3px) rotate(6deg); transform-box: fill-box; transform-origin: bottom center; }
+  .bel .stip { animation: kt-stip 1.2s infinite; }
+  .bel .stip:nth-child(2) { animation-delay: .2s; } .bel .stip:nth-child(3) { animation-delay: .4s; }
+  .ag.is-wacht .bel { transform-box: fill-box; transform-origin: bottom center; animation: kt-puls 1.4s ease-in-out infinite; }
+  .wolk { animation: kt-wolk linear infinite; }
+  .boot { animation: kt-boot 70s linear infinite; }
+  .ster.tw { animation: kt-twinkel 3s ease-in-out infinite; }
+  .ag.is-flits .ag-naam { fill: #1F3C88; }
+  @media (prefers-reduced-motion: reduce) { .kt-scene * { animation: none !important; } }
+
+  /* Panelen */
+  .kt-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin-top: 18px; }
+  .kt-kaart { background: var(--vlak, #fff); border-radius: 18px; padding: 18px 20px; box-shadow: 0 1px 2px rgba(17,24,39,.05), inset 0 0 0 1px var(--line); }
+  .kt-kaart h2 { font-size: 17px; margin: 0 0 12px; letter-spacing: -.01em; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kt-kaart h2 span { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .kt-team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kt-lid { display: flex; gap: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); transition: box-shadow .3s, border-color .3s; cursor: pointer; }
+  .kt-lid.is-flits { border-color: #1F3C88; box-shadow: 0 0 0 3px rgba(31,60,136,.15); }
+  .kt-av { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; }
+  .kt-lid > div { min-width: 0; flex: 1; }
+  .kt-lid strong { display: block; font-size: 15px; color: var(--ink); }
+  .kt-lid small { display: block; font-size: 12px; color: var(--muted); }
+  .kt-lid p { margin: 6px 0 0; font-size: 13px; color: var(--text); line-height: 1.4; }
+  .kt-pil { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; margin-top: 6px; }
+  .kt-pil::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .p-bezig { color: #2f5fcf; background: #EAF0FD; } .p-klaar { color: #17804f; background: #E7F6EE; } .p-wacht { color: #b36b0c; background: #FFF3E0; } .p-stapel { color: #5f4bb6; background: #F0EDFC; } .p-rust { color: #687083; background: #F1F2F5; }
+  .kt-lijst { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .kt-lijst li { font-size: 14px; line-height: 1.4; padding: 10px 12px; border-radius: 12px; background: var(--soft); color: var(--text); }
+  .kt-lijst li b { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  .kt-lijst a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .kt-plan li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .kt-plan li span:last-child { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .kt-leeg { font-size: 14px; color: var(--muted); }
+  .kt-zij { display: grid; gap: 16px; align-content: start; }
+  @media (max-width: 900px) {
+    .kt-grid { grid-template-columns: 1fr; }
+    .kt-team { grid-template-columns: 1fr; }
+    .kt-tijd { flex-wrap: wrap; gap: 8px 10px; padding: 10px 12px; }
+    .kt-tijd input[type=range] { order: 5; flex-basis: 100%; }
+    .kt-hint { display: block; }
+  }
+</style>
+</head>
+<body>
+<main class="db">
+  <div class="kt-kop">
+    <div><h1>AI-kantoor</h1><p>Je AI-team aan het werk, met uitzicht op Rotterdam. Zie wie er bezig is, wat klaar is, wat op jou wacht en wat er gepland staat. Verschuif de tijd om licht en donker te zien, en wie er op dat moment werkt.</p></div>
+  </div>
+  <div class="kt-melding" id="melding" hidden></div>
+
+  <div class="kt-scene">
+    <div class="kt-scroll" id="scroll"><svg id="scene" viewBox="0 0 1600 900" role="img" aria-label="Het AI-kantoor van Avezaat en Evers met uitzicht op Rotterdam"></svg></div>
+    <div class="kt-hint">Veeg om rond te kijken</div>
+    <div class="kt-tijd">
+      <div><b id="tijd-uur">--:--</b><small id="tijd-fase">&nbsp;</small></div>
+      <input type="range" id="tijd" min="0" max="23.99" step="0.01" aria-label="Tijdstip">
+      <button type="button" id="speel" class="is-licht">Dag afspelen</button>
+      <button type="button" id="nu">Nu</button>
+    </div>
+  </div>
+
+  <div class="kt-grid">
+    <section class="kt-kaart"><h2>Het team <span id="team-sub"></span></h2><div class="kt-team" id="team"></div></section>
+    <div class="kt-zij">
+      <section class="kt-kaart"><h2>Wacht op jou <span id="wacht-tel"></span></h2><ul class="kt-lijst" id="wacht"></ul></section>
+      <section class="kt-kaart"><h2>Planning</h2><ul class="kt-lijst kt-plan" id="plan"></ul></section>
+    </div>
+  </div>
+</main>
+
+<script src="/intern/app.js?v=19"></script>
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('scene');
+  var DAGEN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+
+  // ===== Het team (zelfde schema als de geplande taken in Claude) =====
+  var TEAM = [
+    { id: 'bedenker', naam: 'Mila', rol: 'Marketing-bedenker', afd: 'Marketing', kleur: '#E07A5F', haar: '#4A2C1D', huid: '#F1C7A5', stijl: 'lang', x: 235, y: 660, s: .85, dagen: [1], start: 7 + 42 / 60, wat: 'Zoekt kansen in Semrush en op de site en kiest het weekplan.' },
+    { id: 'schrijver', naam: 'Sem', rol: 'Marketing-schrijver', afd: 'Marketing', kleur: '#3D9970', haar: '#1E1B18', huid: '#C99A74', stijl: 'kort', x: 405, y: 660, s: .85, dagen: [2, 3], start: 7 + 47 / 60, wat: 'Schrijft concepten voor de kennisbank en LinkedIn.' },
+    { id: 'mcontrole', naam: 'Noor', rol: 'Marketing-controleur', afd: 'Marketing', kleur: '#6C5CE7', haar: '#7A4A2A', huid: '#F3D2B8', stijl: 'knot', x: 575, y: 660, s: .85, dagen: [4], start: 7 + 38 / 60, wat: 'Controleert feiten, tarieven, toon en SEO (vier ogen).' },
+    { id: 'sales', naam: 'Finn', rol: 'Sales-onderzoeker', afd: 'Sales', kleur: '#2E86DE', haar: '#C8913A', huid: '#F5D0B5', stijl: 'kuif', x: 925, y: 660, s: .85, dagen: [1, 2, 3, 4, 5], start: 7 + 53 / 60, wat: 'Zoekt passende zzp\'ers en zet persoonlijke berichten klaar.' },
+    { id: 'scontrole', naam: 'Lotte', rol: 'Sales-controleur', afd: 'Sales', kleur: '#E84393', haar: '#2B1A12', huid: '#B98564', stijl: 'lang', x: 1095, y: 660, s: .85, dagen: [1, 2, 3, 4, 5], start: 10 + 52 / 60, wat: 'Checkt profielen en berichten voordat jij verstuurt.' },
+    { id: 'manager', naam: 'Mees', rol: 'Manager', afd: 'Manager', kleur: '#1F3C88', haar: '#5A5A5A', huid: '#EBC3A2', stijl: 'kort', x: 1408, y: 770, s: 1.05, dagen: [5], start: 15 + 41 / 60, wat: 'Bewaakt het weekdoel, bundelt je vragen en schrijft het weekrapport.' }
+  ];
+  var DUUR = 0.45; // zo lang staat een run op "bezig" (uur)
+
+  // ===== Hulpjes =====
+  function el(tag, attrs, ouder) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (ouder) ouder.appendChild(e); return e; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rnd(seed) { var s = seed; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+  function hex(h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
+  function mix(a, b, t) { var A = hex(a), B = hex(b); return 'rgb(' + A.map(function (v, i) { return Math.round(v + (B[i] - v) * t); }).join(',') + ')'; }
+  function klem(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function uurTekst(h) { var m = Math.round(h * 60) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+
+  // ===== Zon boven Rotterdam (51,92° N, 4,48° O) =====
+  var VANDAAG = new Date();
+  var doy = Math.floor((Date.UTC(VANDAAG.getFullYear(), VANDAAG.getMonth(), VANDAAG.getDate()) - Date.UTC(VANDAAG.getFullYear(), 0, 0)) / 864e5);
+  var decl = 23.44 * Math.sin(2 * Math.PI * (284 + doy) / 365) * Math.PI / 180;
+  var B = 2 * Math.PI * (doy - 81) / 364, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  var NOON = 12 - 4.48 / 15 - eot / 60 - VANDAAG.getTimezoneOffset() / 60;
+  var LAT = 51.92 * Math.PI / 180;
+  function hoogte(h) { var ha = (h - NOON) * 15 * Math.PI / 180; return Math.asin(Math.sin(LAT) * Math.sin(decl) + Math.cos(LAT) * Math.cos(decl) * Math.cos(ha)) * 180 / Math.PI; }
+  var ZONOP = (function () { for (var h = 0; h < 24; h += 1 / 60) if (hoogte(h) > -0.83) return h; return 8; })();
+  var ZONONDER = (function () { for (var h = 23.99; h > 0; h -= 1 / 60) if (hoogte(h) > -0.83) return h; return 17; })();
+
+  var LUCHT = [ // zonhoogte → kleur boven, kleur horizon
+    [-18, '#070B1F', '#141A38'], [-10, '#111A40', '#2B2F5E'], [-5, '#2A3877', '#B8698A'], [-1, '#4A5FA6', '#F2955C'],
+    [3, '#6896D3', '#F9C98F'], [9, '#4D95E2', '#D6EAF9'], [30, '#3A86DC', '#CBE6FB']
+  ];
+  function lucht(e) {
+    if (e <= LUCHT[0][0]) return [LUCHT[0][1], LUCHT[0][2]];
+    for (var i = 1; i < LUCHT.length; i++) if (e <= LUCHT[i][0]) { var a = LUCHT[i - 1], b = LUCHT[i], t = (e - a[0]) / (b[0] - a[0]); return [mix(a[1], b[1], t), mix(a[2], b[2], t)]; }
+    var z = LUCHT[LUCHT.length - 1]; return [z[1], z[2]];
+  }
+
+  // ===== Scène opbouwen =====
+  var defs = el('defs', {}, svg);
+  defs.innerHTML =
+    '<linearGradient id="g-lucht" x1="0" y1="0" x2="0" y2="1"><stop id="l-top" offset="0"/><stop id="l-hor" offset="1"/></linearGradient>' +
+    '<linearGradient id="g-water" x1="0" y1="0" x2="0" y2="1"><stop id="w-top" offset="0"/><stop id="w-bod" offset="1"/></linearGradient>' +
+    '<radialGradient id="g-gloed"><stop offset="0" stop-color="#FFC27A" stop-opacity=".9"/><stop offset="1" stop-color="#FFC27A" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-zon"><stop offset="0" stop-color="#FFF8E1"/><stop offset=".45" stop-color="#FFE29A"/><stop offset="1" stop-color="#FFB547" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-lamp"><stop offset="0" stop-color="#FFD49A" stop-opacity=".55"/><stop offset=".5" stop-color="#FFC98A" stop-opacity=".14"/><stop offset="1" stop-color="#FFC98A" stop-opacity="0"/></radialGradient>' +
+    '<radialGradient id="g-scherm"><stop offset="0" stop-color="#A9D4FF" stop-opacity=".55"/><stop offset="1" stop-color="#A9D4FF" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="g-vloer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C69C6D"/><stop offset="1" stop-color="#A97C4F"/></linearGradient>' +
+    '<linearGradient id="g-glans" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".48" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset=".56" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="g-licht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4DC" stop-opacity=".35"/><stop offset="1" stop-color="#FFF4DC" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="g-streep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+    '<mask id="m-streep"><rect x="0" y="404" width="1600" height="110" fill="url(#g-streep)"/></mask>' +
+    '<filter id="f-zacht" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>' +
+    '<filter id="f-klein" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>' +
+    '<clipPath id="c-raam"><rect x="40" y="40" width="1520" height="470"/></clipPath>';
+
+  // --- Buiten ---
+  var buiten = el('g', { 'clip-path': 'url(#c-raam)' }, svg);
+  el('rect', { x: 0, y: 0, width: 1600, height: 520, fill: 'url(#g-lucht)' }, buiten);
+  var sterren = el('g', {}, buiten), R = rnd(7);
+  for (var i = 0; i < 90; i++) el('circle', { class: 'ster' + (R() < .3 ? ' tw' : ''), cx: (R() * 1600).toFixed(1), cy: (40 + R() * 280).toFixed(1), r: (R() * 1.3 + .4).toFixed(2), fill: '#fff', style: 'animation-delay:' + (R() * 3).toFixed(2) + 's' }, sterren);
+  var horGloed = el('ellipse', { cx: 800, cy: 395, rx: 520, ry: 120, fill: 'url(#g-gloed)', opacity: 0 }, buiten);
+  var zon = el('g', {}, buiten);
+  el('circle', { r: 70, fill: 'url(#g-zon)' }, zon); el('circle', { r: 22, fill: '#FFF3CF' }, zon);
+  var maan = el('g', {}, buiten);
+  el('circle', { r: 40, fill: '#DDE6FF', opacity: .18, filter: 'url(#f-zacht)' }, maan);
+  el('circle', { r: 16, fill: '#EEF2FF' }, maan); el('circle', { cx: 6, cy: -4, r: 14, fill: '#0b1026', opacity: .0, id: 'maan-schaduw' }, maan);
+  el('circle', { cx: -4, cy: 3, r: 2.4, fill: '#C9D2EA' }, maan); el('circle', { cx: 5, cy: -5, r: 1.8, fill: '#C9D2EA' }, maan);
+
+  var wolken = el('g', {}, buiten);
+  [[90, 90, .9, 95], [190, 70, .7, 130], [140, 120, 1.1, 160], [230, 60, .6, 110]].forEach(function (w, n) {
+    var g = el('g', { class: 'wolk', style: 'animation-duration:' + w[3] + 's;animation-delay:-' + (n * 37) + 's' }, wolken);
+    var c = el('g', { transform: 'translate(0 ' + w[0] + ') scale(' + w[2] + ')', class: 'wolk-v' }, g);
+    [[0, 0, 34], [32, -12, 40], [70, 0, 30], [40, 10, 32], [-26, 8, 22]].forEach(function (b) { el('circle', { cx: b[0], cy: b[1], r: b[2], fill: '#fff' }, c); });
+  });
+
+  // Verre stad (waas)
+  var ver = el('g', { id: 'stad-ver' }, buiten); R = rnd(21);
+  for (var x = 0; x < 1600;) { var w = 26 + R() * 50, h = 25 + R() * 85; el('rect', { x: x.toFixed(0), y: (395 - h).toFixed(0), width: w.toFixed(0), height: h.toFixed(0), fill: 'currentColor' }, ver); x += w + R() * 6; }
+
+  // Dichtbij: bekende Rotterdamse gebouwen
+  var stad = el('g', { id: 'stad' }, buiten), lichtjes = el('g', {}, buiten), LICHT = [];
+  function blok(x, y, w, h, ramen) {
+    el('rect', { x: x, y: y, width: w, height: h, fill: 'currentColor' }, stad);
+    if (ramen === false) return;
+    var r = rnd(Math.round(x * 7 + h));
+    for (var yy = y + 8; yy < y + h - 6; yy += 11) for (var xx = x + 5; xx < x + w - 5; xx += 9) {
+      var l = el('rect', { x: xx, y: yy, width: 4, height: 6, fill: '#FFD98A', opacity: 0 }, lichtjes);
+      LICHT.push([l, r()]);
+    }
+  }
+  // Euromast
+  el('rect', { x: 146, y: 175, width: 14, height: 220, fill: 'currentColor' }, stad);
+  el('ellipse', { cx: 153, cy: 238, rx: 30, ry: 8, fill: 'currentColor' }, stad);
+  el('rect', { x: 128, y: 230, width: 50, height: 10, rx: 3, fill: 'currentColor' }, stad);
+  el('rect', { x: 150, y: 110, width: 6, height: 70, fill: 'currentColor' }, stad);
+  el('ellipse', { cx: 153, cy: 152, rx: 9, ry: 4, fill: 'currentColor' }, stad);
+  var mastLicht = el('circle', { cx: 153, cy: 108, r: 3, fill: '#FF5A4E', opacity: 0 }, lichtjes);
+  blok(200, 330, 46, 65); blok(250, 300, 40, 95);
+  // Kubuswoningen
+  for (var k = 0; k < 5; k++) { var kx = 312 + k * 26; el('rect', { x: kx - 2, y: 372, width: 4, height: 23, fill: 'currentColor' }, stad); el('rect', { x: kx - 10, y: 352, width: 20, height: 20, fill: 'currentColor', transform: 'rotate(45 ' + kx + ' 362)' }, stad); }
+  // Markthal
+  el('path', { d: 'M450 395 V352 Q520 288 590 352 V395 Z', fill: 'currentColor' }, stad);
+  (function () { var r = rnd(99); for (var yy = 340; yy < 390; yy += 10) for (var xx = 470; xx < 575; xx += 10) { if (Math.abs(xx - 520) < 34 && yy > 350) continue; var l = el('rect', { x: xx, y: yy, width: 4, height: 5, fill: '#FFD98A', opacity: 0 }, lichtjes); LICHT.push([l, r()]); } })();
+  blok(600, 270, 44, 125); blok(648, 318, 36, 77);
+  // Erasmusbrug (de Zwaan)
+  var brug = el('g', { id: 'brug' }, buiten);
+  el('rect', { x: 600, y: 399, width: 470, height: 6, fill: 'currentColor' }, brug);
+  el('rect', { x: 690, y: 405, width: 8, height: 40, fill: 'currentColor', opacity: .8 }, brug);
+  el('rect', { x: 960, y: 405, width: 8, height: 40, fill: 'currentColor', opacity: .8 }, brug);
+  el('path', { d: 'M806 401 L826 300 L812 168 Q813 154 826 156 L836 300 L848 401 Z', fill: 'currentColor' }, brug);
+  for (var c = 0; c < 8; c++) {
+    el('line', { x1: 816 + c * .8, y1: 172 + c * 13, x2: 640 + c * 21, y2: 400, stroke: 'currentColor', 'stroke-width': 1.2 }, brug);
+  }
+  el('line', { x1: 822, y1: 162, x2: 905, y2: 400, stroke: 'currentColor', 'stroke-width': 2.5 }, brug);
+  el('line', { x1: 824, y1: 170, x2: 925, y2: 400, stroke: 'currentColor', 'stroke-width': 2.5 }, brug);
+  var brugLicht = el('g', { opacity: 0 }, buiten);
+  el('rect', { x: 600, y: 399, width: 470, height: 3, fill: '#DDE8FF' }, brugLicht);
+  for (var bl = 0; bl < 24; bl++) el('circle', { cx: 610 + bl * 19.5, cy: 398, r: 1.6, fill: '#FFF2C6' }, brugLicht);
+  el('path', { d: 'M806 401 L826 300 L812 168 Q813 154 826 156 L836 300 L848 401 Z', fill: '#BFD3FF', opacity: .55, filter: 'url(#f-klein)' }, brugLicht);
+  // Kop van Zuid: De Rotterdam, Maastoren, New Orleans, Montevideo, Hotel New York
+  [[1000, 175, 48], [1052, 160, 48], [1104, 185, 48]].forEach(function (t, n) {
+    blok(t[0], 290, t[2], 105); blok(t[0] + (n % 2 ? -7 : 7), t[1], t[2], 290 - t[1]);
+  });
+  blok(1170, 300, 34, 95);
+  blok(1214, 128, 46, 267); el('rect', { x: 1222, y: 112, width: 30, height: 18, fill: 'currentColor' }, stad); el('rect', { x: 1235, y: 92, width: 4, height: 22, fill: 'currentColor' }, stad);
+  blok(1272, 185, 36, 210);
+  el('path', { d: 'M1318 395 V215 L1360 195 V395 Z', fill: 'currentColor' }, stad); blok(1318, 230, 42, 165);
+  blok(1378, 345, 74, 50); el('rect', { x: 1384, y: 322, width: 12, height: 26, fill: 'currentColor' }, stad); el('rect', { x: 1432, y: 322, width: 12, height: 26, fill: 'currentColor' }, stad);
+  blok(1466, 290, 48, 105); blok(1520, 330, 60, 65);
+  var maasLicht = el('circle', { cx: 1237, cy: 90, r: 3, fill: '#FF5A4E', opacity: 0 }, lichtjes);
+
+  // Water (de Maas)
+  el('rect', { x: 0, y: 404, width: 1600, height: 120, fill: 'url(#g-water)' }, buiten);
+  var golven = el('g', { opacity: .25 }, buiten); R = rnd(3);
+  for (var gv = 0; gv < 40; gv++) el('rect', { x: (R() * 1600).toFixed(0), y: (414 + R() * 90).toFixed(0), width: (20 + R() * 60).toFixed(0), height: 1.5, rx: 1, fill: '#fff' }, golven);
+  var reflectie = el('g', { opacity: 0, filter: 'url(#f-klein)', mask: 'url(#m-streep)' }, buiten);
+  [[820, 12, '#BFD3FF'], [1237, 8, '#FFD98A'], [1076, 30, '#FFD98A'], [520, 26, '#FFD98A'], [153, 6, '#FFD98A'], [700, 6, '#FFF2C6'], [960, 6, '#FFF2C6']].forEach(function (r) {
+    for (var rr = 0; rr < 9; rr++) el('rect', { x: r[0] - r[1] / 2 + (rr % 2 ? 2 : -2), y: 408 + rr * 11, width: r[1] * (1 - rr * .06), height: 5, rx: 2, fill: r[2], opacity: .7 }, reflectie);
+  });
+  var boot = el('g', { class: 'boot' }, buiten);
+  el('path', { d: 'M0 456 h46 l-6 9 h-36 z', fill: '#F4C430' }, boot);
+  el('rect', { x: 10, y: 446, width: 22, height: 10, rx: 3, fill: '#F4C430' }, boot);
+  el('rect', { x: 13, y: 448, width: 16, height: 5, rx: 1, fill: '#2b3040', class: 'boot-raam' }, boot);
+  var bootLicht = el('circle', { cx: 44, cy: 455, r: 2, fill: '#FFF2C6', opacity: 0 }, boot);
+
+  var glans = el('rect', { x: 40, y: 40, width: 1520, height: 470, fill: 'url(#g-glans)' }, svg);
+
+  // --- Binnen: plafond, kozijnen, wand ---
+  el('rect', { x: 0, y: 0, width: 1600, height: 40, fill: '#2A2F3A', class: 'bin' }, svg);
+  el('rect', { x: 0, y: 0, width: 40, height: 600, fill: '#E9E3D9', class: 'bin' }, svg);
+  el('rect', { x: 1560, y: 0, width: 40, height: 600, fill: '#E9E3D9', class: 'bin' }, svg);
+  for (var m = 0; m <= 8; m++) el('rect', { x: 35 + m * 190, y: 40, width: 10, height: 472, fill: '#2A2F3A' }, svg);
+  el('rect', { x: 40, y: 132, width: 1520, height: 6, fill: '#2A2F3A' }, svg);
+  el('rect', { x: 30, y: 506, width: 1540, height: 14, rx: 2, fill: '#3A404D' }, svg);
+  el('rect', { x: 0, y: 520, width: 1600, height: 70, fill: '#E9E3D9' }, svg);
+  el('rect', { x: 0, y: 586, width: 1600, height: 6, fill: '#D4CCBE' }, svg);
+  // Vloer met planken in perspectief
+  el('rect', { x: 0, y: 590, width: 1600, height: 310, fill: 'url(#g-vloer)' }, svg);
+  var planken = el('g', { stroke: '#8E6640', 'stroke-width': 1, opacity: .35 }, svg);
+  for (var p = -16; p <= 16; p++) el('line', { x1: 800 + p * 58, y1: 590, x2: 800 + p * 150, y2: 900 }, planken);
+  [640, 705, 790, 900].forEach(function (yy) { el('line', { x1: 0, y1: yy, x2: 1600, y2: yy, stroke: '#8E6640', 'stroke-width': 1, opacity: .18 }, svg); });
+  var dagLicht = el('path', { d: 'M40 590 H1560 L1700 900 H-100 Z', fill: 'url(#g-licht)', opacity: .6 }, svg);
+  // Kleed en overlegtafel
+  el('ellipse', { cx: 790, cy: 845, rx: 300, ry: 42, fill: '#2F4E7A', opacity: .9 }, svg);
+  el('ellipse', { cx: 790, cy: 845, rx: 280, ry: 36, fill: 'none', stroke: '#E8D9B8', 'stroke-width': 2, opacity: .6 }, svg);
+  el('rect', { x: 770, y: 812, width: 40, height: 34, rx: 6, fill: '#3B3F4B' }, svg);
+  el('ellipse', { cx: 790, cy: 812, rx: 150, ry: 18, fill: '#D9B98F' }, svg);
+  el('ellipse', { cx: 790, cy: 808, rx: 150, ry: 16, fill: '#E7CBA2' }, svg);
+  el('rect', { x: 735, y: 790, width: 12, height: 14, rx: 3, fill: '#fff' }, svg);
+  el('rect', { x: 828, y: 792, width: 12, height: 13, rx: 3, fill: '#F4C430' }, svg);
+  el('path', { d: 'M770 806 l6 -24 h30 l6 24 z', fill: '#CFD5DF' }, svg);
+
+  // Lounge links: bank, koffie, plant
+  el('rect', { x: 70, y: 770, width: 230, height: 70, rx: 22, fill: '#2E5E4E' }, svg);
+  el('rect', { x: 60, y: 805, width: 250, height: 50, rx: 18, fill: '#377360' }, svg);
+  el('rect', { x: 90, y: 790, width: 60, height: 32, rx: 10, fill: '#F2C14E', transform: 'rotate(-8 120 806)' }, svg);
+  el('rect', { x: 80, y: 855, width: 10, height: 18, fill: '#2A2F3A' }, svg); el('rect', { x: 280, y: 855, width: 10, height: 18, fill: '#2A2F3A' }, svg);
+  function plant(x, y, s) {
+    var g = el('g', { transform: 'translate(' + x + ' ' + y + ') scale(' + s + ')' }, svg);
+    el('path', { d: 'M-22 0 h44 l-6 40 h-32 z', fill: '#D9D2C5' }, g);
+    [[-30, -70, -5], [25, -78, 8], [-8, -95, 0], [38, -45, 20], [-40, -40, -20], [5, -60, 5]].forEach(function (b) {
+      el('ellipse', { cx: b[0] / 2, cy: b[1] / 2, rx: 10, ry: 30, fill: '#3E8E5E', transform: 'rotate(' + (b[0] * 1.2) + ' ' + b[0] / 2 + ' ' + b[1] / 2 + ')' }, g);
+    });
+  }
+  plant(1200, 846, 1.15); plant(345, 818, .95); plant(1560, 610, .8); plant(60, 640, .75);
+
+  // Glazen kantoor van de manager
+  el('rect', { x: 1240, y: 470, width: 345, height: 430, fill: '#E7EEF6', opacity: .32 }, svg);
+  el('rect', { x: 1240, y: 470, width: 345, height: 8, fill: '#2A2F3A' }, svg);
+  el('rect', { x: 1240, y: 470, width: 6, height: 430, fill: '#2A2F3A' }, svg);
+  el('rect', { x: 1352, y: 478, width: 4, height: 422, fill: '#2A2F3A', opacity: .6 }, svg);
+  el('rect', { x: 1292, y: 488, width: 166, height: 30, rx: 8, fill: '#1F3C88' }, svg);
+  el('text', { x: 1375, y: 508, 'text-anchor': 'middle', class: 'bordje' }, svg).textContent = 'MANAGER';
+  // Scherm aan de wand met vragen
+  el('rect', { x: 1470, y: 600, width: 96, height: 60, rx: 6, fill: '#1B2030' }, svg);
+  var wandScherm = el('text', { x: 1518, y: 636, 'text-anchor': 'middle', fill: '#9FE3B8', style: 'font:700 14px system-ui,sans-serif' }, svg);
+
+  // Hangbordjes boven de afdelingen
+  function bordje(x, tekst, kleur) {
+    el('line', { x1: x - 30, y1: 40, x2: x - 30, y2: 452, stroke: '#2A2F3A', 'stroke-width': 1.5 }, svg);
+    el('line', { x1: x + 30, y1: 40, x2: x + 30, y2: 452, stroke: '#2A2F3A', 'stroke-width': 1.5 }, svg);
+    el('rect', { x: x - 70, y: 450, width: 140, height: 30, rx: 8, fill: kleur }, svg);
+    el('text', { x: x, y: 470, 'text-anchor': 'middle', class: 'bordje' }, svg).textContent = tekst;
+  }
+  bordje(405, 'MARKETING', '#C8553D'); bordje(1010, 'SALES', '#2E6FBF');
+
+  // Planbord (whiteboard) tussen de afdelingen
+  var bord = el('g', { transform: 'translate(690 498)' }, svg);
+  el('rect', { x: 10, y: 120, width: 4, height: 92, fill: '#6B7280' }, bord); el('rect', { x: 136, y: 120, width: 4, height: 92, fill: '#6B7280' }, bord);
+  el('rect', { x: 0, y: 0, width: 150, height: 124, rx: 6, fill: '#FAFAF7', stroke: '#9AA0AC', 'stroke-width': 3 }, bord);
+  el('text', { x: 75, y: 18, 'text-anchor': 'middle', class: 'bord-t' }, bord).textContent = 'Deze week';
+  var bordVandaag = el('rect', { x: 0, y: 26, width: 28, height: 92, rx: 4, fill: '#FFF1C2' }, bord);
+  ['ma', 'di', 'wo', 'do', 'vr'].forEach(function (d, n) {
+    el('text', { x: 18 + n * 28, y: 38, 'text-anchor': 'middle', class: 'bord-k' }, bord).textContent = d;
+    TEAM.forEach(function (a, r) { if (a.dagen.indexOf(n + 1) > -1) el('circle', { cx: 18 + n * 28, cy: 52 + r * 12, r: 4, fill: a.kleur }, bord); });
+  });
+
+  // Lampen
+  var lampGloed = el('g', { opacity: 0, style: 'mix-blend-mode:screen' }, svg);
+  var LAMPEN = [405, 790, 1010];
+  LAMPEN.forEach(function (x) { el('ellipse', { cx: x, cy: 640, rx: 260, ry: 230, fill: 'url(#g-lamp)' }, lampGloed); });
+
+  // --- Agents ---
+  var HAAR = {
+    kort: 'M-17 -70 Q-17 -88 0 -88 Q17 -88 17 -70 Q10 -80 -2 -78 Q-12 -77 -17 -70 Z',
+    lang: 'M-19 -66 Q-21 -90 0 -89 Q21 -90 19 -66 L20 -44 Q14 -46 13 -60 Q8 -78 -4 -77 Q-13 -76 -13 -60 Q-14 -46 -20 -44 Z',
+    knot: 'M-17 -70 Q-17 -88 0 -88 Q17 -88 17 -70 Q8 -80 0 -79 Q-9 -80 -17 -70 Z M-8 -92 a9 8 0 1 0 16 0 a9 8 0 1 0 -16 0',
+    kuif: 'M-17 -70 Q-19 -86 -4 -92 Q8 -96 18 -84 Q19 -76 17 -70 Q10 -79 -1 -78 Q-11 -78 -17 -70 Z'
+  };
+  var NODES = {};
+  var scherpLaag = el('g', {}, svg);
+  TEAM.forEach(function (a) {
+    var g = el('g', { class: 'ag', 'data-id': a.id, transform: 'translate(' + a.x + ' ' + a.y + ') scale(' + a.s + ')', tabindex: 0, role: 'button', 'aria-label': a.naam + ', ' + a.rol }, a.id === 'manager' ? svg : scherpLaag);
+    el('ellipse', { cx: 0, cy: 62, rx: 76, ry: 9, fill: '#000', opacity: .13 }, g);
+    el('rect', { x: -28, y: -82, width: 56, height: 72, rx: 14, fill: '#2B3040' }, g);
+    var lijf = el('g', {}, g);
+    el('path', { d: 'M-25 4 V-28 a22 22 0 0 1 22 -22 h6 a22 22 0 0 1 22 22 V4 Z', fill: a.kleur }, lijf);
+    el('path', { d: 'M-8 -50 l8 10 l8 -10', fill: 'none', stroke: '#fff', 'stroke-width': 2, opacity: .7 }, lijf);
+    el('rect', { class: 'arm l', x: -33, y: -30, width: 12, height: 30, rx: 6, fill: a.kleur }, lijf);
+    el('rect', { class: 'arm r', x: 21, y: -30, width: 12, height: 30, rx: 6, fill: a.kleur }, lijf);
+    var hoofd = el('g', { class: 'hoofd' }, lijf);
+    el('rect', { x: -6, y: -58, width: 12, height: 10, fill: a.huid }, hoofd);
+    el('circle', { cx: 0, cy: -70, r: 17, fill: a.huid }, hoofd);
+    el('path', { d: HAAR[a.stijl], fill: a.haar }, hoofd);
+    var ogen = el('g', { class: 'ogen' }, hoofd);
+    el('circle', { cx: -6, cy: -70, r: 2.1, fill: '#1F2430' }, ogen); el('circle', { cx: 6, cy: -70, r: 2.1, fill: '#1F2430' }, ogen);
+    el('path', { d: 'M-5 -62 q5 4 10 0', stroke: '#1F2430', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }, hoofd);
+    el('circle', { cx: -11, cy: -64, r: 3, fill: '#F28B82', opacity: .35 }, hoofd); el('circle', { cx: 11, cy: -64, r: 3, fill: '#F28B82', opacity: .35 }, hoofd);
+    var gloed = el('circle', { cx: 0, cy: -55, r: 42, fill: 'url(#g-scherm)', opacity: 0 }, g);
+    el('rect', { x: -68, y: 0, width: 136, height: 9, rx: 3, fill: '#B88A5A' }, g);
+    el('rect', { x: -63, y: 9, width: 126, height: 48, rx: 3, fill: '#8F6A45' }, g);
+    el('rect', { x: -63, y: 9, width: 126, height: 4, fill: '#7A5A3A' }, g);
+    el('path', { d: 'M-24 1 l5 -33 h38 l5 33 z', fill: '#CFD5DF' }, g);
+    el('path', { d: 'M-3 -18 a4 4 0 0 1 6 0 l-3 5 z', fill: '#fff', opacity: .9 }, g);
+    var led = el('circle', { cx: 15, cy: -4, r: 2, fill: '#4ADE80', opacity: 0 }, g);
+    el('rect', { x: 38, y: -13, width: 11, height: 13, rx: 2, fill: '#fff' }, g);
+    el('path', { d: 'M49 -10 a4 4 0 0 1 0 7', stroke: '#fff', 'stroke-width': 2, fill: 'none' }, g);
+    el('rect', { x: -56, y: -6, width: 16, height: 6, rx: 1, fill: a.kleur, opacity: .8 }, g);
+    var naam = el('text', { x: 0, y: 84, 'text-anchor': 'middle', class: 'ag-naam' }, g); naam.textContent = a.naam;
+    var rol = el('text', { x: 0, y: 101, 'text-anchor': 'middle', class: 'ag-rol' }, g); rol.textContent = a.rol;
+    var bel = el('g', { class: 'bel' }, el('g', { transform: 'translate(0 -122)' }, g));
+    var belVorm = el('rect', { x: -50, y: -16, width: 100, height: 32, rx: 16, fill: '#2F5FCF' }, bel);
+    var belStaart = el('path', { d: 'M-7 15 L0 25 L7 15 Z', fill: '#2F5FCF' }, bel);
+    var belTekst = el('text', { x: 0, y: 5, 'text-anchor': 'middle', class: 'bel-tekst' }, bel);
+    var stippen = el('g', {}, bel);
+    [-14, 0, 14].forEach(function (sx) { el('circle', { class: 'stip', cx: sx, cy: 0, r: 4, fill: '#fff' }, stippen); });
+    NODES[a.id] = { g: g, gloed: gloed, led: led, bel: bel, vorm: belVorm, staart: belStaart, tekst: belTekst, stippen: stippen };
+    g.addEventListener('click', function () { flits(a.id); });
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flits(a.id); } });
+  });
+
+  // Donker binnen + lamplicht (boven alles behalve het raam)
+  var binnenDonker = el('path', { d: 'M0 0 H1600 V900 H0 Z M40 40 V510 H1560 V40 Z', 'fill-rule': 'evenodd', fill: '#0A1030', opacity: 0, 'pointer-events': 'none' }, svg);
+  svg.appendChild(lampGloed); lampGloed.setAttribute('pointer-events', 'none');
+  LAMPEN.forEach(function (x) {
+    var l = el('g', { 'pointer-events': 'none' }, svg);
+    el('line', { x1: x, y1: 40, x2: x, y2: 405, stroke: '#1F2430', 'stroke-width': 2 }, l);
+    el('path', { d: 'M' + (x - 34) + ' 432 Q' + x + ' 392 ' + (x + 34) + ' 432 Z', fill: '#1F2430' }, l);
+    el('ellipse', { cx: x, cy: 432, rx: 20, ry: 5, fill: '#FFE7B8', class: 'lamp-bol' }, l);
+  });
+
+  // ===== Gegevens: takenbord van het AI-team =====
+  var TAKEN = [], VOORBEELD = false;
+  var RE = /^\s*\[\s*(Marketing|Sales|Manager)\s*·\s*([^\]]+?)\s*\]\s*(.*)$/i;
+  function parse(lijst) {
+    return lijst.map(function (t) { var m = RE.exec(t.titel || ''); return m ? { afd: m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), status: m[2].toLowerCase(), wat: m[3], klaar: !!t.klaar, deadline: t.deadline } : null; }).filter(Boolean);
+  }
+  function voorbeeld() {
+    VOORBEELD = true;
+    return parse([
+      { titel: '[Marketing · in uitvoering] Btw-aangifte Q4: checklist voor zzp\'ers — kennisbankartikel' },
+      { titel: '[Marketing · in review] Zzp-voorlopige aanslag 2027 — LinkedIn-post' },
+      { titel: '[Marketing · wacht op Koen] Wil je de vof-tarieven noemen in het artikel over samenwerken?' },
+      { titel: '[Sales · wacht op Koen] LinkedIn-lijst 12-12 — 14 klaar om te versturen' },
+      { titel: '[Marketing · bewust niet] Kerstactie — geen aantoonbare vraag', klaar: true }
+    ]);
+  }
+  function wachrij(a) {
+    var open = TAKEN.filter(function (t) { return !t.klaar; });
+    if (a.id === 'schrijver') return open.filter(function (t) { return t.afd === 'Marketing' && /uitvoering|terug/.test(t.status); });
+    if (a.id === 'mcontrole') return open.filter(function (t) { return t.afd === 'Marketing' && /review/.test(t.status); });
+    if (a.id === 'scontrole') return open.filter(function (t) { return t.afd === 'Sales' && /review/.test(t.status); });
+    return [];
+  }
+  function wachtOpKoen() { return TAKEN.filter(function (t) { return !t.klaar && /wacht/.test(t.status); }); }
+
+  // ===== Status per agent op tijdstip t (vandaag) =====
+  function status(a, t) {
+    var dag = VANDAAG.getDay(), vandaag = a.dagen.indexOf(dag) > -1, rij = wachrij(a);
+    if (vandaag && t >= a.start && t < a.start + DUUR) return { s: 'bezig', kort: 'Bezig', lang: 'Aan het werk', nu: rij[0] ? rij[0].wat : a.wat };
+    if (a.id === 'manager') { var w = wachtOpKoen().length; if (w) return { s: 'wacht', kort: '! ' + w + (w === 1 ? ' vraag' : ' vragen'), lang: w + (w === 1 ? ' punt wacht op jou' : ' punten wachten op jou'), nu: 'Heeft je vragen en goedkeuringen gebundeld.' }; }
+    if (rij.length) return { s: 'stapel', kort: rij.length + ' op stapel', lang: rij.length + ' klaar om op te pakken', nu: 'Volgende: ' + rij[0].wat };
+    if (vandaag && t >= a.start + DUUR) return { s: 'klaar', kort: '✓ Klaar', lang: 'Klaar voor vandaag', nu: 'Run van ' + uurTekst(a.start) + ' is afgerond.' };
+    return { s: 'rust', kort: 'z z z', lang: 'Vrij', nu: 'Volgende run: ' + volgende(a).tekst };
+  }
+  var KLEUR = { bezig: '#2F5FCF', klaar: '#1F9D63', wacht: '#E0912B', stapel: '#6C5CE7', rust: '#8B93A3' };
+  function volgende(a) {
+    var nu = new Date();
+    for (var d = 0; d < 8; d++) {
+      var dt = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + d, Math.floor(a.start), Math.round((a.start % 1) * 60));
+      if (a.dagen.indexOf(dt.getDay()) > -1 && dt > nu) return { dt: dt, tekst: (d === 0 ? 'vandaag' : d === 1 ? 'morgen' : DAGEN[dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('nl-NL', { month: 'short' }).replace('.', '')) + ' ' + uurTekst(a.start) };
+    }
+    return { dt: nu, tekst: '–' };
+  }
+
+  // ===== Tekenen =====
+  var T = 12;
+  function zetTijd(t) {
+    T = (t + 24) % 24;
+    var e = hoogte(T), dag = klem((e + 6) / 16, 0, 1), nacht = 1 - dag;
+    var l = lucht(e);
+    document.getElementById('l-top').setAttribute('stop-color', l[0]);
+    document.getElementById('l-hor').setAttribute('stop-color', l[1]);
+    document.getElementById('w-top').setAttribute('stop-color', mix('#0D1530', '#7FA3C4', dag));
+    document.getElementById('w-bod').setAttribute('stop-color', mix('#070B1F', '#4E7396', dag));
+    var ha = (T - NOON) * 15;
+    zon.setAttribute('transform', 'translate(' + (800 + ha * 13) + ' ' + Math.max(70, 395 - e * 10) + ')');
+    zon.setAttribute('opacity', klem((e + 3) / 4, 0, 1));
+    var mha = ((ha + 180 + 540) % 360) - 180;
+    maan.setAttribute('transform', 'translate(' + (800 + mha * 13) + ' ' + Math.max(80, 395 + e * 10) + ')');
+    maan.setAttribute('opacity', klem((-e - 2) / 6, 0, 1));
+    horGloed.setAttribute('cx', klem(800 + ha * 13, 100, 1500));
+    horGloed.setAttribute('opacity', klem(1 - Math.abs(e - 0) / 8, 0, 1) * .85);
+    sterren.setAttribute('opacity', klem((-e - 4) / 8, 0, 1));
+    document.getElementById('stad').style.color = mix('#121728', '#5F6E86', dag);
+    document.getElementById('stad-ver').style.color = mix('#1A2140', '#9DB0C8', dag);
+    document.getElementById('brug').style.color = mix('#8C9BB8', '#EEF2F7', dag);
+    wolken.setAttribute('opacity', .25 + dag * .65);
+    Array.prototype.forEach.call(document.querySelectorAll('.wolk-v circle'), function (c) { c.setAttribute('fill', mix('#3A4166', '#FFFFFF', dag)); });
+    var aan = .06 + .62 * nacht;
+    LICHT.forEach(function (x) { x[0].setAttribute('opacity', x[1] < aan ? (.5 + .5 * nacht).toFixed(2) : 0); });
+    mastLicht.setAttribute('opacity', nacht > .3 ? 1 : 0); maasLicht.setAttribute('opacity', nacht > .3 ? 1 : 0);
+    brugLicht.setAttribute('opacity', klem((nacht - .35) * 2, 0, 1));
+    reflectie.setAttribute('opacity', klem((nacht - .3) * 1.6, 0, .9));
+    bootLicht.setAttribute('opacity', nacht > .4 ? 1 : 0);
+    binnenDonker.setAttribute('opacity', (nacht * .34).toFixed(2));
+    lampGloed.setAttribute('opacity', (nacht * .8).toFixed(2));
+    glans.setAttribute('opacity', (.3 + dag * .7).toFixed(2));
+    dagLicht.setAttribute('opacity', (dag * .65).toFixed(2));
+    TEAM.forEach(function (a) { NODES[a.id].gloed.setAttribute('opacity', (nacht * .9).toFixed(2)); });
+
+    document.getElementById('tijd').value = T.toFixed(2);
+    document.getElementById('tijd-uur').textContent = uurTekst(T);
+    var fase = e > 6 ? 'Overdag' : e > -1 ? (T < NOON ? 'Zonsopkomst' : 'Zonsondergang') : e > -8 ? 'Schemering' : 'Nacht';
+    document.getElementById('tijd-fase').textContent = fase + ' · zon op ' + uurTekst(ZONOP) + ', onder ' + uurTekst(ZONONDER);
+    tekenTeam();
+  }
+
+  function tekenTeam() {
+    var box = document.getElementById('team'), bezig = 0;
+    box.innerHTML = '';
+    TEAM.forEach(function (a) {
+      var st = status(a, T), n = NODES[a.id], k = KLEUR[st.s];
+      if (st.s === 'bezig') bezig++;
+      n.g.setAttribute('class', 'ag is-' + st.s);
+      n.vorm.setAttribute('fill', k); n.staart.setAttribute('fill', k);
+      n.led.setAttribute('opacity', st.s === 'bezig' ? 1 : 0);
+      var toonStip = st.s === 'bezig';
+      n.stippen.style.display = toonStip ? '' : 'none';
+      n.tekst.textContent = toonStip ? '' : st.kort;
+      var b = toonStip ? 64 : Math.max(64, st.kort.length * 8.2 + 26);
+      n.vorm.setAttribute('x', -b / 2); n.vorm.setAttribute('width', b);
+      var kaart = document.createElement('div');
+      kaart.className = 'kt-lid'; kaart.id = 'lid-' + a.id;
+      kaart.innerHTML = '<span class="kt-av" style="background:' + a.kleur + '">' + a.naam[0] + '</span><div><strong>' + esc(a.naam) + '</strong><small>' + esc(a.rol) + '</small>' +
+        '<span class="kt-pil p-' + st.s + '">' + esc(st.lang) + '</span><p>' + esc(st.nu) + '</p></div>';
+      kaart.addEventListener('click', function () { flits(a.id, true); });
+      box.appendChild(kaart);
+    });
+    document.getElementById('team-sub').textContent = bezig ? bezig + ' aan het werk om ' + uurTekst(T) : 'niemand aan het werk om ' + uurTekst(T);
+    var w = wachtOpKoen().length;
+    wandScherm.textContent = w ? w + (w === 1 ? ' vraag' : ' vragen') : 'Alles rustig';
+    wandScherm.setAttribute('fill', w ? '#FFC97A' : '#9FE3B8');
+    var dag = VANDAAG.getDay();
+    bordVandaag.setAttribute('x', dag >= 1 && dag <= 5 ? 4 + (dag - 1) * 28 : -999);
+  }
+
+  function tekenLijsten() {
+    var w = wachtOpKoen(), ul = document.getElementById('wacht');
+    document.getElementById('wacht-tel').textContent = w.length ? w.length + ' open' : '';
+    ul.innerHTML = w.length ? w.map(function (t) { return '<li><b>' + esc(t.afd) + '</b>' + esc(t.wat) + '</li>'; }).join('') + '<li><a href="/intern/#taken">Naar je takenlijst</a></li>'
+      : '<li class="kt-leeg" style="background:none;padding:0">Er wacht nu niets op je.</li>';
+    var plan = TEAM.map(function (a) { var v = volgende(a); return { a: a, v: v }; }).sort(function (x, y) { return x.v.dt - y.v.dt; });
+    document.getElementById('plan').innerHTML = plan.map(function (p) { return '<li><span><span style="color:' + p.a.kleur + '">●</span> ' + esc(p.a.naam) + ' · ' + esc(p.a.rol) + '</span><span>' + esc(p.v.tekst) + '</span></li>'; }).join('');
+  }
+
+  function flits(id, scrollScene) {
+    var kaart = document.getElementById('lid-' + id), n = NODES[id];
+    document.querySelectorAll('.is-flits').forEach(function (e) { e.classList.remove('is-flits'); });
+    if (kaart) { kaart.classList.add('is-flits'); if (!scrollScene) kaart.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    n.g.classList.add('is-flits');
+    if (scrollScene) {
+      var sc = document.getElementById('scroll'), a = TEAM.filter(function (x) { return x.id === id; })[0];
+      sc.scrollTo({ left: a.x / 1600 * sc.scrollWidth - sc.clientWidth / 2, behavior: 'smooth' });
+      sc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    setTimeout(function () { if (kaart) kaart.classList.remove('is-flits'); n.g.classList.remove('is-flits'); }, 2200);
+  }
+
+  // ===== Bediening =====
+  function nuUur() { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+  var volgNu = true, speelt = null;
+  document.getElementById('tijd').addEventListener('input', function (e) { volgNu = false; stop(); zetTijd(parseFloat(e.target.value)); });
+  document.getElementById('nu').addEventListener('click', function () { volgNu = true; stop(); zetTijd(nuUur()); });
+  function stop() { if (speelt) { cancelAnimationFrame(speelt); speelt = null; document.getElementById('speel').textContent = 'Dag afspelen'; } }
+  document.getElementById('speel').addEventListener('click', function () {
+    if (speelt) return stop();
+    volgNu = false; this.textContent = 'Stop';
+    var vorige = null;
+    (function stap(ts) { if (vorige != null) zetTijd(T + (ts - vorige) / 1000 * 1.2); vorige = ts; speelt = requestAnimationFrame(stap); })(performance.now());
+  });
+  setInterval(function () { if (volgNu && !document.hidden) zetTijd(nuUur()); }, 60000);
+
+  // Op mobiel starten in het midden van het kantoor
+  var sc = document.getElementById('scroll'); sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * .35;
+
+  function laad() {
+    return fetch('/intern/api/taken', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (lijst) { TAKEN = parse(Array.isArray(lijst) ? lijst : []); if (!TAKEN.length) TAKEN = voorbeeld(); else VOORBEELD = false; })
+      .catch(function () { TAKEN = voorbeeld(); })
+      .then(function () {
+        var m = document.getElementById('melding');
+        m.hidden = !VOORBEELD;
+        m.textContent = 'Het AI-team heeft nog niets op je takenlijst gezet. Je ziet nu voorbeeldtaken; zodra de agents werken, komt hier hun echte werk.';
+        tekenLijsten(); zetTijd(volgNu ? nuUur() : T);
+      });
+  }
+  zetTijd(nuUur());
+  laad();
+  setInterval(function () { if (!document.hidden) laad(); }, 120000);
+})();
+</script>
+</body>
+</html>

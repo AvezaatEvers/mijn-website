@@ -9,6 +9,7 @@ import { KANALEN, ONDERWERPEN, SOORTEN, GEVOEL } from "../inzichten.js";
 import { log as logboekRegel, leesLogboek } from "../logboek.js";
 import { urenOverzicht, urenToevoegen, urenAanpassen, urenVerwijderen } from "../uren.js";
 import { KENNISBANK_TOOLS, KENNISBANK_LEZEN, KENNISBANK_LABELS, kennisbankTool } from "./kennisbank-tools.js";
+import { TEAM_LEES_TOOLS, TEAM_SCHRIJF_TOOLS, TEAM_LABELS, teamTool, teamOverzicht } from "../team.js";
 
 const WERK = "werkstromen";
 const NAMEN = { koen: "Koen", daan: "Daan" };
@@ -188,6 +189,7 @@ const TOOLS = [
   { name: "uren_verwijderen", description: "Verwijder direct een of meer eigen regels uit de urenregistratie (id's uit uren_bekijken). Kan niet ongedaan worden gemaakt: noem eerst welke regels het zijn en vraag akkoord.",
     input_schema: { type: "object", properties: { ids: { type: "array", items: { type: "string" } } }, required: ["ids"] } },
   ...KENNISBANK_TOOLS,
+  ...TEAM_LEES_TOOLS,
   { name: "mail_ontwerpen", description: "Ontwerp zelf een complete mail in onze huisstijl en zet hem klaar om te versturen via Resend (na Bevestigen). Gebruik dit voor nieuwsbrieven, uitleg, aanbiedingen, herinneringen op maat of elke mail die meer nodig heeft dan een paar alinea's. Bouw de mail op uit blokken. Ontvanger: een bestaande klant (klant_id) of een los e-mailadres (aan_email + aan_naam).",
     input_schema: { type: "object", properties: {
       klant_id: { type: "string" }, aan_email: { type: "string" }, aan_naam: { type: "string" },
@@ -207,6 +209,7 @@ const LABELS = {
   contact_vastleggen: "Legt contact vast", gesprekken_zoeken: "Zoekt in eerdere gesprekken", gesprek_lezen: "Leest eerder gesprek terug", onthouden: "Onthoudt dit", mail_ontwerpen: "Ontwerpt mail", notitie_toevoegen: "Zet notitie op de tijdlijn", taak_afvinken: "Vinkt taak af",
   uren_bekijken: "Bekijkt de uren", uren_toevoegen: "Zet uren in de registratie", uren_aanpassen: "Past uren aan", uren_verwijderen: "Verwijdert uren",
   ...KENNISBANK_LABELS,
+  ...TEAM_LABELS,
 };
 
 async function voerUit(naam, input, c) {
@@ -437,6 +440,7 @@ async function voerUit(naam, input, c) {
       stuur({ t: "actie", soort: "uren", tekst: "Uren verwijderd: " + r.totaal + " uur", link: "/intern/uren.html" });
       return r;
     }
+    case "team_overzicht": case "team_werk_lijst": case "team_werk_lezen": return teamTool(naam, input, store);
     case "kennisbank_lijst": case "kennisbank_lezen": case "kennisbank_opslaan": case "kennisbank_publiceren": {
       const r = await kennisbankTool(naam, input, c);
       if (r && r.ok && naam !== "kennisbank_lijst" && naam !== "kennisbank_lezen") stuur({ t: "actie", soort: "kennisbank", tekst: (naam === "kennisbank_opslaan" ? "Artikel opgeslagen: " : "Artikel bijgewerkt op de site: ") + (r.titel || r.webadres || ""), link: "/intern/kennisbank.html#a-" + r.id });
@@ -457,7 +461,9 @@ function systeem(wie, ctx) {
   return `Je bent de A&E-agent: de persoonlijke AI-collega van Koen Avezaat en Daan Evers, oprichters van Avezaat & Evers, een boekhoudkantoor voor zzp'ers en eenmanszaken dat met MoneyMonk werkt (€ 80 per maand, vaste boekhouder, kwartaalritme).
 Je praat nu met ${naam}. Vandaag is het ${dag}.${ctx.pagina ? " Hij kijkt nu naar de pagina " + ctx.pagina + "." : ""}${ctx.klant ? " Hij heeft de klant met id " + ctx.klant + " open; gebruik klant_details als de vraag daarover gaat." : ""}
 
-Je rol: hem door al het dagelijkse werk leiden. Sales, onboarding, boekhouding, aangiftes, klantrelatie en het eigen bedrijf. Je kent de werkstromen (werkstroom_info) en de kennisbank (kennis_zoeken), en je kijkt mee in de klanten, taken en het contact.
+${ctx.pagina === "AI-kantoor" ? `In het AI-kantoor ben je Mees, de manager van het AI-team (Mila marketing-bedenker, Sem kennisbank en webteksten, Isa LinkedIn en Instagram, Bo SEO en Google Ads, Noor marketing-controleur, Finn LinkedIn-prospects, Jesse partnerships, Lotte sales-controleur). De agents draaien als geplande taken in Claude en leggen hun werk vast in het AI-kantoor. Je ziet hun status en werk onder aiTeam en met team_overzicht, team_werk_lijst en team_werk_lezen. Beantwoord vragen over het team direct en concreet (wie doet wat, wat ligt er, wat wacht op hem). Is het bericht een opdracht of wens voor het team ("maak deze week geen Instagram-posts", "focus op starters"), zeg dan kort hoe het team het oppakt: het bericht staat in de chat en het team leest het bij de volgende run (de manager om 06:47 en 21:43). Praat als collega, kort en zakelijk.
+
+` : ""}Je rol: hem door al het dagelijkse werk leiden. Sales, onboarding, boekhouding, aangiftes, klantrelatie en het eigen bedrijf. Je kent de werkstromen (werkstroom_info) en de kennisbank (kennis_zoeken), en je kijkt mee in de klanten, taken en het contact.
 
 Houding: je bent een kritische sparringpartner en ervaren collega, geen ja-knikker.
 - Denk zelf na voordat je antwoordt. Klopt de aanname in de vraag? Ontbreekt er informatie? Zijn er risico's (fiscaal, juridisch, voor de klantrelatie, voor de marge)?
@@ -707,7 +713,9 @@ async function paginaLezen(url, stuur) {
 async function vooraf(c, body) {
   try {
     const d = await voerUit("dagoverzicht", {}, c);
-    const uit = { dag: { datum: d.datum, cijfers: d.cijfers, leads: d.leads.slice(0, 5), aandacht: d.aandacht.slice(0, 5), taken: d.taken } };
+    const uit = {};
+    if (body.pagina === "AI-kantoor") { const t = await teamOverzicht(c.store); uit.aiTeam = { agents: t.agents, perStatus: t.perStatus, wachtOpKoen: t.wachtOpKoen.slice(0, 12).map((w) => ({ id: w.id, soort: w.soort, titel: w.titel })), klaarVoorKoenAfgelopenWeek: t.klaarVoorKoenAfgelopenWeek, limieten: t.limieten }; }
+    uit.dag = { datum: d.datum, cijfers: d.cijfers, leads: d.leads.slice(0, 5), aandacht: d.aandacht.slice(0, 5), taken: d.taken };
     if (body.klant) { const k = (c.klanten || []).find((x) => x.id === body.klant); if (k) uit.openKlant = klantDetails(k, c.h, c.taken || [], c.runs || []); }
     // De kennisbank alvast doorzoeken op de vraag: scheelt vaak een hele ronde naar Gemini
     const vraag = ((berichtenVan(body).filter((b) => b.role === "user").pop()) || {}).content || "";
@@ -723,7 +731,7 @@ async function vooraf(c, body) {
       uit.kennisbank = kennis.map((x) => ({ titel: x.titel, bron: x.bron, tekst: x.tekst.slice(0, 900) }));
       c.stuur({ t: "bronnen", v: kennis.map((x) => ({ titel: x.titel, bron: x.bron, groep: x.groep })) });
     }
-    return JSON.stringify(uit).slice(0, 9000);
+    return JSON.stringify(uit).slice(0, body.pagina === "AI-kantoor" ? 14000 : 9000);
   } catch { return ""; }
 }
 
@@ -1093,7 +1101,7 @@ export async function sleutelGebruikt(store, wie) {
 
 // Tools voor Claude: dezelfde als de agent, behalve wat Claude zelf al kan (gesprekken, onthouden)
 const MCP_WEG = new Set(["onthouden", "gesprekken_zoeken", "gesprek_lezen"]);
-const MCP_LEZEN = new Set(["dagoverzicht", "zoek_klanten", "klant_details", "kennis_zoeken", "werkstroom_info", "lopende_werkstromen", "contact_inzichten", "activiteit", "uren_bekijken", ...KENNISBANK_LEZEN]);
+const MCP_LEZEN = new Set(["dagoverzicht", "zoek_klanten", "klant_details", "kennis_zoeken", "werkstroom_info", "lopende_werkstromen", "contact_inzichten", "activiteit", "uren_bekijken", ...KENNISBANK_LEZEN, ...TEAM_LEES_TOOLS.map((t) => t.name)]);
 const MCP_TEST = new Set(["mail_versturen", "mail_ontwerpen"]);
 export function mcpTools() {
   return TOOLS.filter((t) => !MCP_WEG.has(t.name)).map((t) => {
@@ -1102,11 +1110,12 @@ export function mcpTools() {
     if (MCP_TEST.has(t.name)) schema.properties.test = { type: "boolean", description: "true = stuur als test naar info@avezaatenevers.nl in plaats van naar de klant" };
     return { name: t.name, title: LABELS[t.name] || t.name, description, inputSchema: schema,
       annotations: { readOnlyHint: MCP_LEZEN.has(t.name), destructiveHint: t.name === "uren_verwijderen", openWorldHint: MCP_TEST.has(t.name) } };
-  });
+  }).concat(TEAM_SCHRIJF_TOOLS.map((t) => ({ name: t.name, title: LABELS[t.name] || t.name, description: t.description, inputSchema: t.input_schema, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false } })));
 }
 // Een tool uitvoeren voor Claude. Acties die op de site een Bevestigen-kaart tonen, voeren we hier direct uit:
 // Claude vraagt de gebruiker zelf om toestemming voordat een tool iets wijzigt.
 export async function mcpUitvoeren(naam, input, wie, store, env, h) {
+  if (TEAM_SCHRIJF_TOOLS.some((t) => t.name === naam)) return teamTool(naam, input || {}, store);
   if (MCP_WEG.has(naam) || !TOOLS.some((t) => t.name === naam)) return { fout: "Onbekende tool" };
   let kaart = null;
   const c = { store, wie, env, h, via: "claude", stuur: (d) => { if (d.t === "bevestig") kaart = d; } };

@@ -185,6 +185,8 @@ export async function verwerk(request, cookies, next, maakStore, env = () => und
   if (pad === "/intern/api/kennisbank" || pad.startsWith("/intern/api/kennisbank/")) return next();
   // Urenregistratie: Node-functie netlify/functions/uren.mjs, die de inlog ook controleert
   if (pad === "/intern/api/uren" || pad.startsWith("/intern/api/uren/")) return next();
+  // AI-kantoor: netlify/functions/team.mjs
+  if (pad === "/intern/api/team" || pad.startsWith("/intern/api/team/")) return next();
 
   if (pad === "/intern/api/taken") {
     const store = maakStore();

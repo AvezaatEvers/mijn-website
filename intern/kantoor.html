@@ -69,6 +69,21 @@
   .ag.loopt .pose-sta { animation: kt-hup .26s ease-in-out infinite alternate; }
   .zeg .bel-tekst { font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1F2430; }
   .ag-bureau { cursor: pointer; }
+  .tv { cursor: pointer; outline: none; }
+  .tv:hover rect:first-child, .tv:focus-visible rect:first-child { stroke: #3B82F6; stroke-width: 3; }
+  .tv-t { font: 700 12px system-ui, -apple-system, sans-serif; fill: #fff; }
+  .tv-k { font: 500 10px system-ui, -apple-system, sans-serif; fill: #8E98AE; }
+  .tv-groot { font: 800 26px system-ui, -apple-system, sans-serif; fill: #FFC97A; }
+  .tv-r { font: 500 10px system-ui, -apple-system, sans-serif; fill: #C9D1E0; }
+  .tv-knop { font: 700 11px system-ui, -apple-system, sans-serif; fill: #fff; }
+  @keyframes kt-tv { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+  .tv-zoom { animation: kt-tv 2.4s ease-in-out infinite; }
+  #scene { transition: transform .55s cubic-bezier(.4,0,.2,1); }
+  .kt-scene.is-vol { position: fixed; inset: 0; z-index: 50; border-radius: 0; display: flex; flex-direction: column; }
+  .kt-scene:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
+  .kt-scene.is-vol .kt-scroll, .kt-scene:fullscreen .kt-scroll { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #0d1226; }
+  .kt-scene.is-vol svg, .kt-scene:fullscreen svg { width: auto; height: 100%; max-width: none; min-width: 0; }
+  @media (max-width: 900px) { .kt-scene.is-vol .kt-scroll, .kt-scene:fullscreen .kt-scroll { justify-content: flex-start; } .kt-scene.is-vol svg, .kt-scene:fullscreen svg { min-width: 160vh; } }
   .bel .stip { animation: kt-stip 1.2s infinite; }
   .bel .stip:nth-child(2) { animation-delay: .2s; } .bel .stip:nth-child(3) { animation-delay: .4s; }
   .ag.is-wacht .bel { transform-box: fill-box; transform-origin: bottom center; animation: kt-puls 1.4s ease-in-out infinite; }
@@ -124,6 +139,8 @@
     <div class="kt-tijd">
       <div><b id="tijd-uur">--:--</b><small id="tijd-fase">&nbsp;</small></div>
       <input type="range" id="tijd" min="0" max="23.99" step="0.01" aria-label="Tijdstip">
+      <button type="button" id="scherm-knop">Teamscherm</button>
+      <button type="button" id="vol" class="is-licht">Volledig scherm</button>
       <button type="button" id="druk" class="is-licht" aria-pressed="false">Drukke dag</button>
       <button type="button" id="speel" class="is-licht">Dag afspelen</button>
       <button type="button" id="nu">Nu</button>
@@ -140,6 +157,7 @@
 </main>
 
 <script src="/intern/app.js?v=19"></script>
+<script src="/intern/kantoor-scherm.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -148,14 +166,20 @@
   var DAGEN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
 
   // ===== Het team (zelfde schema als de geplande taken in Claude) =====
+  var ALLE = [0, 1, 2, 3, 4, 5, 6], WERKDAG = [1, 2, 3, 4, 5];
+  function u(h, m) { return h + m / 60; }
   var TEAM = [
-    { id: 'bedenker', naam: 'Mila', rol: 'Marketing-bedenker', afd: 'Marketing', kleur: '#E07A5F', haar: '#4A2C1D', huid: '#F1C7A5', stijl: 'lang', x: 235, y: 660, s: .85, dagen: [1], start: 7 + 42 / 60, wat: 'Zoekt kansen in Semrush en op de site en kiest het weekplan.' },
-    { id: 'schrijver', naam: 'Sem', rol: 'Marketing-schrijver', afd: 'Marketing', kleur: '#3D9970', haar: '#1E1B18', huid: '#C99A74', stijl: 'kort', x: 405, y: 660, s: .85, dagen: [2, 3], start: 7 + 47 / 60, wat: 'Schrijft concepten voor de kennisbank en LinkedIn.' },
-    { id: 'mcontrole', naam: 'Noor', rol: 'Marketing-controleur', afd: 'Marketing', kleur: '#6C5CE7', haar: '#7A4A2A', huid: '#F3D2B8', stijl: 'knot', x: 575, y: 660, s: .85, dagen: [4], start: 7 + 38 / 60, wat: 'Controleert feiten, tarieven, toon en SEO (vier ogen).' },
-    { id: 'sales', naam: 'Finn', rol: 'Sales-onderzoeker', afd: 'Sales', kleur: '#2E86DE', haar: '#C8913A', huid: '#F5D0B5', stijl: 'kuif', x: 925, y: 660, s: .85, dagen: [1, 2, 3, 4, 5], start: 7 + 53 / 60, wat: 'Zoekt passende zzp\'ers en zet persoonlijke berichten klaar.' },
-    { id: 'scontrole', naam: 'Lotte', rol: 'Sales-controleur', afd: 'Sales', kleur: '#E84393', haar: '#2B1A12', huid: '#B98564', stijl: 'lang', x: 1095, y: 660, s: .85, dagen: [1, 2, 3, 4, 5], start: 10 + 52 / 60, wat: 'Checkt profielen en berichten voordat jij verstuurt.' },
-    { id: 'manager', naam: 'Mees', rol: 'Manager', afd: 'Manager', kleur: '#1F3C88', haar: '#5A5A5A', huid: '#EBC3A2', stijl: 'kort', x: 1408, y: 770, s: 1.05, dagen: [5], start: 15 + 41 / 60, wat: 'Bewaakt het weekdoel, bundelt je vragen en schrijft het weekrapport.' }
+    { id: 'bedenker', naam: 'Mila', rol: 'Marketing-bedenker', afd: 'Marketing', kleur: '#E07A5F', haar: '#4A2C1D', huid: '#F1C7A5', stijl: 'lang', x: 200, y: 660, runs: [[[1, 4], u(6, 12)]], wat: 'Kiest met Semrush en de site wat marketing de komende dagen maakt.' },
+    { id: 'schrijver', naam: 'Sem', rol: 'Kennisbank en webteksten', afd: 'Marketing', kleur: '#3D9970', haar: '#1E1B18', huid: '#C99A74', stijl: 'kort', x: 350, y: 660, runs: [[ALLE, u(1, 13)], [ALLE, u(7, 13)], [ALLE, u(13, 13)], [ALLE, u(19, 13)]], wat: 'Schrijft kennisbankartikelen en webteksten als concept.' },
+    { id: 'social', naam: 'Isa', rol: 'LinkedIn en Instagram', afd: 'Marketing', kleur: '#F39C12', haar: '#2C1B10', huid: '#E8B998', stijl: 'knot', x: 500, y: 660, runs: [[ALLE, u(9, 27)], [ALLE, u(16, 27)]], wat: 'Maakt LinkedIn- en Instagram-posts met tekst, hashtags en beeldidee.' },
+    { id: 'seo', naam: 'Bo', rol: 'SEO en Google Ads', afd: 'Marketing', kleur: '#16A085', haar: '#D9B44A', huid: '#F6D7C3', stijl: 'kuif', x: 450, y: 792, runs: [[ALLE, u(2, 37)]], wat: 'Zoekt zoekwoordkansen, SEO-verbeteringen en Ads-ideeën.' },
+    { id: 'mcontrole', naam: 'Noor', rol: 'Marketing-controleur', afd: 'Marketing', kleur: '#6C5CE7', haar: '#7A4A2A', huid: '#F3D2B8', stijl: 'knot', x: 630, y: 792, runs: [[ALLE, u(4, 33)], [ALLE, u(10, 33)], [ALLE, u(16, 33)], [ALLE, u(22, 33)]], wat: 'Controleert feiten, toon en SEO en bewaakt de grenzen (vier ogen).' },
+    { id: 'sales', naam: 'Finn', rol: 'LinkedIn-prospects', afd: 'Sales', kleur: '#2E86DE', haar: '#C8913A', huid: '#F5D0B5', stijl: 'kuif', x: 860, y: 660, runs: [[WERKDAG, u(5, 53)]], wat: 'Verzamelt passende LinkedIn-profielen en zet berichten klaar.' },
+    { id: 'partners', naam: 'Jesse', rol: 'Partnerships', afd: 'Sales', kleur: '#8E44AD', haar: '#1B1B1B', huid: '#8D5A3B', stijl: 'kort', x: 1010, y: 660, runs: [[[2, 4], u(3, 17)]], wat: 'Verkent partners zoals banken, softwarepakketten en brancheclubs.' },
+    { id: 'scontrole', naam: 'Lotte', rol: 'Sales-controleur', afd: 'Sales', kleur: '#E84393', haar: '#2B1A12', huid: '#B98564', stijl: 'lang', x: 1160, y: 660, runs: [[WERKDAG, u(7, 7)]], wat: 'Checkt profielen, berichten en partnervoorstellen voordat jij iets doet.' },
+    { id: 'manager', naam: 'Mees', rol: 'Manager', afd: 'Manager', kleur: '#1F3C88', haar: '#5A5A5A', huid: '#EBC3A2', stijl: 'kort', x: 1408, y: 770, runs: [[ALLE, u(6, 47)], [ALLE, u(21, 43)]], wat: 'Verdeelt het werk, beantwoordt je vragen en schrijft dag- en weekrapporten.' }
   ];
+  TEAM.forEach(function (a) { a.dagen = []; a.runs.forEach(function (r) { r[0].forEach(function (d) { if (a.dagen.indexOf(d) < 0) a.dagen.push(d); }); }); });
   var DUUR = 0.45; // zo lang staat een run op "bezig" (uur)
 
   // ===== Hulpjes =====
@@ -314,8 +338,8 @@
   [640, 705, 790, 900].forEach(function (yy) { el('line', { x1: 0, y1: yy, x2: 1600, y2: yy, stroke: '#8E6640', 'stroke-width': 1, opacity: .18 }, svg); });
   var dagLicht = el('path', { d: 'M40 590 H1560 L1700 900 H-100 Z', fill: 'url(#g-licht)', opacity: .6 }, svg);
   // Kleed onder de overlegtafel
-  el('ellipse', { cx: 790, cy: 845, rx: 300, ry: 42, fill: '#2F4E7A', opacity: .9 }, svg);
-  el('ellipse', { cx: 790, cy: 845, rx: 280, ry: 36, fill: 'none', stroke: '#E8D9B8', 'stroke-width': 2, opacity: .6 }, svg);
+  el('ellipse', { cx: 960, cy: 852, rx: 250, ry: 38, fill: '#2F4E7A', opacity: .9 }, svg);
+  el('ellipse', { cx: 960, cy: 852, rx: 232, ry: 32, fill: 'none', stroke: '#E8D9B8', 'stroke-width': 2, opacity: .6 }, svg);
 
   // Glazen kantoor van de manager (achtergrond)
   el('rect', { x: 1240, y: 470, width: 345, height: 430, fill: '#E7EEF6', opacity: .32 }, svg);
@@ -324,8 +348,20 @@
   el('rect', { x: 1352, y: 478, width: 4, height: 422, fill: '#2A2F3A', opacity: .6 }, svg);
   el('rect', { x: 1292, y: 488, width: 166, height: 30, rx: 8, fill: '#1F3C88' }, svg);
   el('text', { x: 1375, y: 508, 'text-anchor': 'middle', class: 'bordje' }, svg).textContent = 'MANAGER';
-  el('rect', { x: 1470, y: 600, width: 96, height: 60, rx: 6, fill: '#1B2030' }, svg);
-  var wandScherm = el('text', { x: 1518, y: 636, 'text-anchor': 'middle', fill: '#9FE3B8', style: 'font:700 14px system-ui,sans-serif' }, svg);
+  var tv = el('g', { id: 'tv', class: 'tv', tabindex: 0, role: 'button', 'aria-label': 'Teamscherm openen' }, svg);
+  el('rect', { x: 1372, y: 532, width: 200, height: 128, rx: 8, fill: '#11151F' }, tv);
+  el('rect', { x: 1378, y: 538, width: 188, height: 116, rx: 4, fill: '#18213A' }, tv);
+  el('rect', { x: 1466, y: 660, width: 12, height: 10, fill: '#11151F' }, tv);
+  el('text', { x: 1388, y: 556, class: 'tv-t' }, tv).textContent = 'Teamresultaten';
+  var tvKlein = el('text', { x: 1556, y: 556, 'text-anchor': 'end', class: 'tv-k' }, tv);
+  var tvWacht = el('text', { x: 1388, y: 584, class: 'tv-groot' }, tv);
+  var tvWachtTekst = el('text', { x: 1388, y: 598, class: 'tv-k' }, tv); tvWachtTekst.textContent = 'wacht op jou';
+  var tvBalken = el('g', {}, tv);
+  var tvRegels = [0, 1].map(function (i) { return el('text', { x: 1388, y: 628 + i * 14, class: 'tv-r' }, tv); });
+  var tvZoom = el('g', { class: 'tv-zoom' }, tv);
+  el('rect', { x: 1500, y: 568, width: 60, height: 22, rx: 11, fill: '#3B82F6' }, tvZoom);
+  el('text', { x: 1530, y: 583, 'text-anchor': 'middle', class: 'tv-knop' }, tvZoom).textContent = 'Open';
+  var wandScherm = { textContent: '', setAttribute: function () {} };
 
   // Hangbordjes boven de afdelingen
   function bordje(x, tekst, kleur) {
@@ -334,11 +370,11 @@
     el('rect', { x: x - 70, y: 450, width: 140, height: 30, rx: 8, fill: kleur }, svg);
     el('text', { x: x, y: 470, 'text-anchor': 'middle', class: 'bordje' }, svg).textContent = tekst;
   }
-  bordje(405, 'MARKETING', '#C8553D'); bordje(1010, 'SALES', '#2E6FBF');
+  bordje(350, 'MARKETING', '#C8553D'); bordje(1010, 'SALES', '#2E6FBF');
 
   // Lampgloed (wordt later boven de vloer gelegd)
   var lampGloed = el('g', { opacity: 0, style: 'mix-blend-mode:screen' });
-  var LAMPEN = [405, 790, 1010];
+  var LAMPEN = [350, 680, 1010];
   LAMPEN.forEach(function (x) { el('ellipse', { cx: x, cy: 640, rx: 260, ry: 230, fill: 'url(#g-lamp)' }, lampGloed); });
 
   // ===== De vloer: alles met diepte, gesorteerd op y =====
@@ -358,7 +394,7 @@
   el('text', { x: 91, y: 650, 'text-anchor': 'middle', class: 'bordje', style: 'font-size:11px;opacity:.8' }, koffieG).textContent = 'KOFFIE';
 
   // Overlegtafel
-  var tafel = groep(846);
+  var tafel = groep(846, 'translate(170 4)');
   el('rect', { x: 770, y: 812, width: 40, height: 34, rx: 6, fill: '#3B3F4B' }, tafel);
   el('ellipse', { cx: 790, cy: 812, rx: 150, ry: 18, fill: '#D9B98F' }, tafel);
   el('ellipse', { cx: 790, cy: 808, rx: 150, ry: 16, fill: '#E7CBA2' }, tafel);
@@ -380,17 +416,17 @@
       el('ellipse', { cx: b[0] / 2, cy: b[1] / 2, rx: 10, ry: 30, fill: '#3E8E5E', transform: 'rotate(' + (b[0] * 1.2) + ' ' + b[0] / 2 + ' ' + b[1] / 2 + ')' }, g);
     });
   }
-  plant(1200, 846, 1.15); plant(345, 818, .95); plant(1560, 610, .8);
+  plant(1200, 846, 1.15); plant(335, 830, .85); plant(1560, 610, .8); plant(760, 850, .9);
 
   // Planbord (whiteboard) tussen de afdelingen
-  var bord = groep(710, 'translate(690 498)');
+  var bord = groep(710, 'translate(585 498)');
   el('rect', { x: 10, y: 120, width: 4, height: 92, fill: '#6B7280' }, bord); el('rect', { x: 136, y: 120, width: 4, height: 92, fill: '#6B7280' }, bord);
   el('rect', { x: 0, y: 0, width: 150, height: 124, rx: 6, fill: '#FAFAF7', stroke: '#9AA0AC', 'stroke-width': 3 }, bord);
   el('text', { x: 75, y: 18, 'text-anchor': 'middle', class: 'bord-t' }, bord).textContent = 'Deze week';
   var bordVandaag = el('rect', { x: 0, y: 26, width: 28, height: 92, rx: 4, fill: '#FFF1C2' }, bord);
   ['ma', 'di', 'wo', 'do', 'vr'].forEach(function (d, n) {
     el('text', { x: 18 + n * 28, y: 38, 'text-anchor': 'middle', class: 'bord-k' }, bord).textContent = d;
-    TEAM.forEach(function (a, r) { if (a.dagen.indexOf(n + 1) > -1) el('circle', { cx: 18 + n * 28, cy: 52 + r * 12, r: 4, fill: a.kleur }, bord); });
+    TEAM.forEach(function (a, r) { if (a.dagen.indexOf(n + 1) > -1) el('circle', { cx: 18 + n * 28, cy: 50 + r * 7.6, r: 3, fill: a.kleur }, bord); });
   });
 
   // ===== De agents: stoel, bureau en een persoon die kan rondlopen =====
@@ -476,7 +512,7 @@
       n: { p: p, lijf: lijf, zit: zit, sta: sta, gloed: gloed, led: led, laptopOpen: laptopOpen, laptopDicht: laptopDicht, st: st, stippen: stippen, zeg: zeg, stoel: stoel, bureau: bureau } };
     AG[a.id] = A; LIJST.push(A);
     DIEPTE.push({ A: A, g: p });
-    function klik() { flits(a.id); }
+    function klik() { flits(a.id); openScherm(a.id === 'manager' ? { tab: 'chat' } : { door: a.id }); }
     p.addEventListener('click', klik); bureau.addEventListener('click', klik);
     p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); klik(); } });
   });
@@ -490,57 +526,68 @@
     el('ellipse', { cx: x, cy: 432, rx: 20, ry: 5, fill: '#FFE7B8', class: 'lamp-bol' }, l);
   });
 
-  // ===== Gegevens: takenbord van het AI-team =====
-  var TAKEN = [], VOORBEELD = false;
-  var RE = /^\s*\[\s*(Marketing|Sales|Manager)\s*·\s*([^\]]+?)\s*\]\s*(.*)$/i;
-  function parse(lijst) {
-    return lijst.map(function (t) { var m = RE.exec(t.titel || ''); return m ? { afd: m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(), status: m[2].toLowerCase(), wat: m[3], klaar: !!t.klaar, deadline: t.deadline } : null; }).filter(Boolean);
-  }
+  // ===== Gegevens: werk, status en berichten van het AI-team (/intern/api/team) =====
+  var WERK = [], STATUS = {}, BERICHTEN = [], SOORTEN = {}, LIMIETEN = {}, TELLING = {}, VOORBEELD = false;
   function voorbeeld() {
     VOORBEELD = true;
-    return parse([
-      { titel: '[Marketing · in uitvoering] Btw-aangifte Q4: checklist voor zzp\'ers — kennisbankartikel' },
-      { titel: '[Marketing · in review] Zzp-voorlopige aanslag 2027 — LinkedIn-post' },
-      { titel: '[Marketing · wacht op Koen] Wil je de vof-tarieven noemen in het artikel over samenwerken?' },
-      { titel: '[Sales · wacht op Koen] LinkedIn-lijst 12-12 — 14 klaar om te versturen' },
-      { titel: '[Marketing · bewust niet] Kerstactie — geen aantoonbare vraag', klaar: true }
-    ]);
+    var t = new Date().toISOString();
+    function w(id, soort, afd, titel, status, door, inhoud, extra) { return { id: id, soort: soort, afd: afd, titel: titel, status: status, door: door, inhoud: inhoud || '', extra: extra || {}, gewijzigd: t, geschiedenis: [{ tijd: t, wie: door, naar: status }] }; }
+    WERK = [
+      w('v1', 'kennisbank', 'Marketing', 'Btw-aangifte Q4: checklist voor zzp’ers', 'klaar voor Koen', 'schrijver', '## Waarom deze checklist\nIn januari moet je btw-aangifte over Q4 binnen zijn. Met deze **8 punten** sla je niets over.\n\n- Alle verkoopfacturen geboekt\n- Inkoopfacturen en bonnen compleet\n- Privégebruik auto gecorrigeerd', { zoekwoord: 'btw aangifte q4 zzp', zoekvolume: 880 }),
+      w('v2', 'linkedin', 'Marketing', 'Drie dingen die je vóór 31 december regelt', 'klaar voor Koen', 'social', 'Nog 19 dagen tot de jaarwisseling. Drie dingen die ik elke zzp’er aanraad:\n\n1. Investeer je nog? Check de KIA-grens.\n2. Zet je bonnetjes nu in MoneyMonk.\n3. Plan je voorlopige aanslag 2027.\n\nWelke zet jij als eerste op je lijstje?', { hashtags: '#zzp #ondernemen #boekhouding', beeld: 'Kalender met 31 december omcirkeld, A&E-blauw' }),
+      w('v3', 'instagram', 'Marketing', 'Carrousel: KOR in 5 slides', 'in review', 'social', 'Slide 1: Wat is de KOR?\nSlide 2: Voor wie?\n…', { hashtags: '#kor #btw #zzp' }),
+      w('v4', 'seo', 'Marketing', 'Metabeschrijving /tarieven inkorten', 'in uitvoering', 'seo', 'De metabeschrijving is 182 tekens; Google kapt hem af.'),
+      w('v5', 'prospects', 'Sales', 'LinkedIn-lijst 14 dec: 16 starters', 'klaar voor Koen', 'scontrole', 'Gecontroleerde lijst, klaar om te versturen.', { profielen: [{ naam: 'Voorbeeld Persoon', link: 'https://www.linkedin.com/in/voorbeeld', waarom: 'Net gestart als fotograaf', bericht: 'Hoi! Mooi portfolio, gefeliciteerd met je start. Ik volg graag je verhaal.' }] }),
+      w('v6', 'partner', 'Sales', 'Partnership met een zakelijke bank voor starters', 'in review', 'partners', 'Idee: wederzijdse doorverwijzing voor starters.')
+    ];
+    STATUS = {}; BERICHTEN = [{ id: 'b1', van: 'manager', tekst: 'Goedemorgen! Er staan 3 stukken voor je klaar op het teamscherm.', tijd: t }];
   }
-  function wachrij(a) {
-    var open = TAKEN.filter(function (t) { return !t.klaar; });
-    if (a.id === 'schrijver') return open.filter(function (t) { return t.afd === 'Marketing' && /uitvoering|terug/.test(t.status); });
-    if (a.id === 'mcontrole') return open.filter(function (t) { return t.afd === 'Marketing' && /review/.test(t.status); });
-    if (a.id === 'scontrole') return open.filter(function (t) { return t.afd === 'Sales' && /review/.test(t.status); });
-    return [];
-  }
-  function wachtOpKoen() { return TAKEN.filter(function (t) { return !t.klaar && /wacht/.test(t.status); }); }
+  function recent(r, min) { return r && Date.now() - Date.parse(r.sinds) < (min || 45) * 60e3; }
+  function amsDag(d) { return new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Europe/Amsterdam' }); }
+  var RIJ = {
+    bedenker: function (w) { return w.status === 'idee'; },
+    schrijver: function (w) { return /uitvoering|terug/.test(w.status) && /kennisbank|webtekst|nieuwsbrief/.test(w.soort); },
+    social: function (w) { return /uitvoering|terug/.test(w.status) && /linkedin|instagram/.test(w.soort); },
+    seo: function (w) { return /uitvoering|terug/.test(w.status) && /seo|ads|marketing/.test(w.soort); },
+    mcontrole: function (w) { return w.status === 'in review' && w.afd === 'Marketing'; },
+    sales: function (w) { return /uitvoering|terug/.test(w.status) && /prospects|opvolging/.test(w.soort); },
+    partners: function (w) { return /uitvoering|terug/.test(w.status) && w.soort === 'partner'; },
+    scontrole: function (w) { return w.status === 'in review' && w.afd === 'Sales'; }
+  };
+  function wachrij(a) { var f = RIJ[a.id]; return f ? WERK.filter(f) : []; }
+  function wachtOpKoen() { return WERK.filter(function (w) { return w.status === 'klaar voor Koen'; }); }
+  function inRun(a, t) { var d = VANDAAG.getDay(); return a.runs.some(function (r) { return r[0].indexOf(d) > -1 && t >= r[1] && t < r[1] + DUUR; }); }
 
-  // ===== Status per agent op tijdstip t (vandaag) =====
+  // ===== Status per agent op tijdstip t =====
   function status(a, t) {
-    var dag = VANDAAG.getDay(), vandaag = a.dagen.indexOf(dag) > -1, rij = wachrij(a);
-    if (DEMO) return { s: 'bezig', kort: 'Bezig', lang: 'Aan het werk (drukke dag)', nu: rij[0] ? rij[0].wat : a.wat };
-    if (vandaag && t >= a.start && t < a.start + DUUR) return { s: 'bezig', kort: 'Bezig', lang: 'Aan het werk', nu: rij[0] ? rij[0].wat : a.wat };
-    if (a.id === 'manager') { var w = wachtOpKoen().length; if (w) return { s: 'wacht', kort: '! ' + w + (w === 1 ? ' vraag' : ' vragen'), lang: w + (w === 1 ? ' punt wacht op jou' : ' punten wachten op jou'), nu: 'Heeft je vragen en goedkeuringen gebundeld.' }; }
-    if (rij.length) return { s: 'stapel', kort: rij.length + ' op stapel', lang: rij.length + ' klaar om op te pakken', nu: 'Volgende: ' + rij[0].wat };
-    if (vandaag && t >= a.start + DUUR) return { s: 'klaar', kort: '✓ Klaar', lang: 'Klaar voor vandaag', nu: 'Run van ' + uurTekst(a.start) + ' is afgerond.' };
+    var rij = wachrij(a), r = STATUS[a.id];
+    if (DEMO) return { s: 'bezig', kort: 'Bezig', lang: 'Aan het werk (drukke dag)', nu: rij[0] ? rij[0].titel : a.wat };
+    if (volgNu && r && r.status === 'bezig' && recent(r)) return { s: 'bezig', kort: 'Bezig', lang: 'Aan het werk', nu: r.taak || a.wat };
+    if (!volgNu && inRun(a, t)) return { s: 'bezig', kort: 'Bezig', lang: 'Aan het werk (volgens planning)', nu: a.wat };
+    if (a.id === 'manager') { var w = wachtOpKoen().length; if (w) return { s: 'wacht', kort: '! ' + w + ' voor jou', lang: w + (w === 1 ? ' stuk wacht op jou' : ' stukken wachten op jou'), nu: 'Staat klaar op het teamscherm.' }; }
+    if (rij.length) return { s: 'stapel', kort: rij.length + ' op stapel', lang: rij.length + ' klaar om op te pakken', nu: 'Volgende: ' + rij[0].titel };
+    if (r && r.status === 'klaar' && amsDag(r.sinds) === amsDag(Date.now())) return { s: 'klaar', kort: '✓ Klaar', lang: 'Klaar om ' + new Date(r.sinds).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }), nu: r.taak || 'Run afgerond.' };
     return { s: 'rust', kort: 'z z z', lang: 'Vrij', nu: 'Volgende run: ' + volgende(a).tekst };
   }
   var KLEUR = { bezig: '#2F5FCF', klaar: '#1F9D63', wacht: '#E0912B', stapel: '#6C5CE7', rust: '#8B93A3' };
   function volgende(a) {
-    var nu = new Date();
-    for (var d = 0; d < 8; d++) {
-      var dt = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + d, Math.floor(a.start), Math.round((a.start % 1) * 60));
-      if (a.dagen.indexOf(dt.getDay()) > -1 && dt > nu) return { dt: dt, tekst: (d === 0 ? 'vandaag' : d === 1 ? 'morgen' : DAGEN[dt.getDay()] + ' ' + dt.getDate() + ' ' + dt.toLocaleDateString('nl-NL', { month: 'short' }).replace('.', '')) + ' ' + uurTekst(a.start) };
-    }
-    return { dt: nu, tekst: '–' };
+    var nu = new Date(), best = null;
+    a.runs.forEach(function (r) {
+      for (var d = 0; d < 8; d++) {
+        var dt = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate() + d, Math.floor(r[1]), Math.round((r[1] % 1) * 60));
+        if (r[0].indexOf(dt.getDay()) > -1 && dt > nu) { if (!best || dt < best.dt) best = { dt: dt, u: r[1] }; break; }
+      }
+    });
+    if (!best) return { dt: nu, tekst: '–' };
+    var d = Math.round((new Date(best.dt.getFullYear(), best.dt.getMonth(), best.dt.getDate()) - new Date(nu.getFullYear(), nu.getMonth(), nu.getDate())) / 864e5);
+    return { dt: best.dt, tekst: (d === 0 ? 'vandaag' : d === 1 ? 'morgen' : DAGEN[best.dt.getDay()] + ' ' + best.dt.getDate() + ' ' + best.dt.toLocaleDateString('nl-NL', { month: 'short' }).replace('.', '')) + ' ' + uurTekst(best.u) };
   }
 
   // ===== Kantoorleven: lopen, praten, koffie =====
-  var CORR = 760, UIT = { x: -70, y: 760 }, KLOK = 0, DEMO = false;
+  var CORR = 728, UIT = { x: -70, y: 728 }, KLOK = 0, DEMO = false;
   var RUSTIG = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function kans(a, b) { return a + Math.random() * (b - a); }
   function kort(s, n) { s = String(s || '').replace(/\s+—.*$/, ''); n = n || 34; return s.length > n ? s.slice(0, n - 1) + '…' : s; }
-  function eerste(afd, re) { return TAKEN.filter(function (t) { return !t.klaar && t.afd === afd && re.test(t.status); })[0]; }
   function aanwezig(A) { var st = A.st && A.st.s; return DEMO || st === 'bezig' || (T >= 7.5 && T < 19); }
   function zijPunt(A) { return { x: A.a.x + (68 * A.s + 24), y: A.a.y + 52 * A.s }; }
   function bezoekPunt(B) { var k = B.a.id === 'manager' ? -1 : 1; return { x: B.a.x + k * (68 * B.s + 30), y: B.a.y + 54 * B.s }; }
@@ -571,7 +618,7 @@
 
   function zitWerk(A, d, typen) { return [doe(function () { A.typt = typen; }), wacht(d)]; }
   function koffie(A) {
-    var plek = { x: 60 + Math.random() * 60, y: 716 };
+    var plek = { x: 55 + Math.random() * 55, y: 716 };
     return uitstapje(A, plek, [doe(function () {
       A.dir = -1; A.plek = 'koffie';
       var ander = LIJST.filter(function (B) { return B !== A && B.plek === 'koffie' && B.zegTot < KLOK; })[0];
@@ -586,11 +633,11 @@
       doe(function () { zetPose(A, 'sta', x, CORR); })], terug(A));
   }
   function raam(A) {
-    var x = A.a.x > 800 ? 1192 : 662;
+    var x = A.a.x > 700 ? 1228 : 770;
     return uitstapje(A, { x: x, y: 616 }, [doe(function () { A.dir = 1; zeg(A, T > 7 && T < 17 ? kies1(['Wat een uitzicht', 'Kijk, een watertaxi!', 'Drukte op de brug']) : 'Mooi, die lichtjes', 3); }), wacht(kans(4, 7))]);
   }
   function naarBord(A) {
-    return uitstapje(A, { x: 672, y: 714 }, [doe(function () { A.dir = 1; zeg(A, A.a.id === 'manager' ? 'Planning bijwerken ✏️' : 'Even kijken wat er gepland staat', 3); }), wacht(4)]);
+    return uitstapje(A, { x: 760, y: 712 }, [doe(function () { A.dir = -1; zeg(A, A.a.id === 'manager' ? 'Planning bijwerken ✏️' : 'Even kijken wat er gepland staat', 3); }), wacht(4)]);
   }
   function bezoek(A, B, regels) {
     if (!B || B === A || !B.er || B.lock || B.pose !== 'zit' || B.plek !== 'bureau' || B.zegTot > KLOK) return null;
@@ -599,19 +646,23 @@
       [doe(function () { B.lock = false; A.met = null; })], terug(A));
   }
   function kies1(l) { return l[Math.floor(Math.random() * l.length)]; }
+  function werkVan(afd, soorten, re) { return WERK.filter(function (w) { return (!afd || w.afd === afd) && (!soorten || soorten.indexOf(w.soort) > -1) && re.test(w.status); }).slice(-1)[0]; }
   var PIJP = {
-    bedenker: ['schrijver', function () { var t = eerste('Marketing', /uitvoering/); return ['Het weekplan staat klaar!', 'Top, waar begin ik mee?', t ? 'Met: ' + kort(t.wat) : 'Btw-checklist, veel zoekvolume']; }],
-    schrijver: ['mcontrole', function () { var t = eerste('Marketing', /uitvoering|review/); return [t ? 'Concept af: ' + kort(t.wat, 28) : 'Concept is af, check je hem?', 'Ik loop de bedragen na', 'Bronnen staan erbij 👍']; }],
-    mcontrole: ['manager', function () { return ['Dit artikel is goedgekeurd', 'Mooi, ik zet het klaar voor Koen', 'Top!']; }],
-    sales: ['scontrole', function () { var t = eerste('Sales', /review|wacht/); return [t ? kort(t.wat) : '14 profielen staan klaar', 'Ik check of ze echt passen', 'Geen bv’s erbij, beloofd']; }],
-    scontrole: ['manager', function () { return ['LinkedIn-lijst is klaar', 'Ik meld het bij Koen', '👍']; }],
-    manager: ['bedenker', function () { return ['Hoe staat het weekdoel ervoor?', 'Twee onderwerpen in de maak', 'Top, ga zo door!']; }]
+    bedenker: [['schrijver', 'social'], function (B) { var w = werkVan('Marketing', B.a.id === 'social' ? ['linkedin', 'instagram'] : ['kennisbank', 'webtekst'], /idee|uitvoering/); return ['Nieuw voor jou op de planning', 'Top, wat is het?', w ? kort(w.titel) : 'Btw-checklist, veel zoekvolume']; }],
+    schrijver: [['mcontrole'], function () { var w = werkVan('Marketing', ['kennisbank', 'webtekst'], /review|uitvoering/); return [w ? 'Concept af: ' + kort(w.titel, 26) : 'Concept is af, check je hem?', 'Ik loop de bedragen na', 'Bronnen staan erbij 👍']; }],
+    social: [['mcontrole'], function () { var w = werkVan('Marketing', ['linkedin', 'instagram'], /review|uitvoering/); return [w ? 'Post klaar: ' + kort(w.titel, 26) : 'Nieuwe post staat klaar', 'Ik kijk naar toon en hashtags', 'Beeldidee staat erbij']; }],
+    seo: [['schrijver', 'bedenker'], function () { var w = werkVan('Marketing', ['seo', 'ads'], /./); return ['Ik zie een zoekwoordkans', 'Welk zoekwoord?', w ? kort(w.titel) : 'Btw-aangifte zzp, veel volume']; }],
+    mcontrole: [['manager'], function () { return ['Dit is goedgekeurd', 'Mooi, het staat klaar voor Koen', 'Top!']; }],
+    sales: [['scontrole'], function () { var w = werkVan('Sales', ['prospects', 'opvolging'], /./); return [w ? kort(w.titel) : '18 profielen staan klaar', 'Ik check of ze echt passen', 'Geen bv’s erbij, beloofd']; }],
+    partners: [['scontrole', 'manager'], function () { var w = werkVan('Sales', ['partner'], /./); return ['Interessante partner gevonden', 'Wie dan?', w ? kort(w.titel) : 'Een bank met zzp-rekening']; }],
+    scontrole: [['manager'], function () { return ['De sales-lijst is klaar', 'Ik meld het bij Koen', '👍']; }],
+    manager: [['bedenker', 'sales'], function () { return ['Hoe staat het weekdoel ervoor?', 'Goed, er ligt genoeg klaar', 'Top, ga zo door!']; }]
   };
   var KLETS = [['Hoe gaat het?', 'Druk, maar leuk!'], ['Zag je de Maas vanochtend?', 'Prachtig!'], ['Koffie straks?', 'Goed plan ☕'], ['Nog plannen dit weekend?', 'Fietsen langs de Kop van Zuid'], ['Mooi werk gisteren', 'Dank je!']];
   function overdracht(A) {
-    var afd = A.a.afd, v = afd !== 'Manager' && eerste(afd, /wacht/);
-    if (v && Math.random() < .35) return bezoek(A, AG.manager, ['Vraag voor Koen: ' + kort(v.wat, 26), 'Ik bundel hem in het rapport', 'Dank je!']);
-    var p = PIJP[A.a.id]; return p ? bezoek(A, AG[p[0]], p[1]()) : null;
+    var v = /controle/.test(A.a.id) && WERK.filter(function (w) { return w.status === 'klaar voor Koen' && w.afd === A.a.afd; }).slice(-1)[0];
+    if (v && Math.random() < .35) return bezoek(A, AG.manager, ['Klaar voor Koen: ' + kort(v.titel, 24), 'Ik zet het op het scherm', 'Dank je!']);
+    var p = PIJP[A.a.id]; if (!p) return null; var B = AG[kies1(p[0])]; return bezoek(A, B, p[1](B));
   }
   function kletsen(A) {
     var anderen = LIJST.filter(function (B) { return B !== A && B.er && !B.lock && B.pose === 'zit' && B.plek === 'bureau'; });
@@ -706,7 +757,7 @@
   }
 
   // ===== Tekenen =====
-  var T = 12;
+  var T = 12, volgNu = true, speelt = null;
   function zetTijd(t) {
     T = (t + 24) % 24;
     var e = hoogte(T), dag = klem((e + 6) / 16, 0, 1), nacht = 1 - dag;
@@ -769,18 +820,34 @@
       box.appendChild(kaart);
     });
     document.getElementById('team-sub').textContent = bezig ? bezig + ' aan het werk om ' + uurTekst(T) : 'niemand aan het werk om ' + uurTekst(T);
-    var w = wachtOpKoen().length;
-    wandScherm.textContent = w ? w + (w === 1 ? ' vraag' : ' vragen') : 'Alles rustig';
-    wandScherm.setAttribute('fill', w ? '#FFC97A' : '#9FE3B8');
+    tekenTV();
     var dag = VANDAAG.getDay();
     bordVandaag.setAttribute('x', dag >= 1 && dag <= 5 ? 4 + (dag - 1) * 28 : -999);
   }
 
+  function tekenTV() {
+    var w = wachtOpKoen().length;
+    tvWacht.textContent = w; tvWacht.setAttribute('fill', w ? '#FFC97A' : '#9FE3B8');
+    tvWachtTekst.textContent = w === 1 ? 'stuk wacht op jou' : 'stukken wachten op jou';
+    tvKlein.textContent = uurTekst(nuUur());
+    var actief = WERK.filter(function (x) { return /idee|uitvoering|review|terug|klaar voor/.test(x.status); });
+    tvBalken.innerHTML = '';
+    var soorten = ['kennisbank', 'linkedin', 'instagram', 'seo', 'prospects', 'partner'], kl = ['#3D9970', '#0A66C2', '#E1306C', '#16A085', '#2E86DE', '#8E44AD'];
+    soorten.forEach(function (sr, i) {
+      var n = actief.filter(function (x) { return x.soort === sr; }).length, h = Math.min(22, 3 + n * 5);
+      el('rect', { x: 1458 + i * 16, y: 620 - h, width: 10, height: h, rx: 2, fill: kl[i], opacity: n ? 1 : .3 }, tvBalken);
+    });
+    var laatste = WERK.slice().sort(function (a, b) { return Date.parse(b.gewijzigd) - Date.parse(a.gewijzigd); }).slice(0, 2);
+    tvRegels.forEach(function (r, i) { var x = laatste[i]; r.textContent = x ? '• ' + kort(x.titel, 32) : ''; });
+  }
+  function teamData() { return { werk: WERK, berichten: BERICHTEN, soorten: SOORTEN, agents: {} }; }
+
   function tekenLijsten() {
     var w = wachtOpKoen(), ul = document.getElementById('wacht');
     document.getElementById('wacht-tel').textContent = w.length ? w.length + ' open' : '';
-    ul.innerHTML = w.length ? w.map(function (t) { return '<li><b>' + esc(t.afd) + '</b>' + esc(t.wat) + '</li>'; }).join('') + '<li><a href="/intern/#taken">Naar je takenlijst</a></li>'
+    ul.innerHTML = w.length ? w.slice(0, 6).map(function (t) { return '<li><b>' + esc(SOORTEN[t.soort] || t.soort) + '</b>' + esc(t.titel) + '</li>'; }).join('') + '<li><a href="#" id="naar-scherm">Bekijk en keur goed op het teamscherm</a></li>'
       : '<li class="kt-leeg" style="background:none;padding:0">Er wacht nu niets op je.</li>';
+    var ns = document.getElementById('naar-scherm'); if (ns) ns.addEventListener('click', function (e) { e.preventDefault(); openScherm({ tab: 'wacht' }); });
     var plan = TEAM.map(function (a) { var v = volgende(a); return { a: a, v: v }; }).sort(function (x, y) { return x.v.dt - y.v.dt; });
     document.getElementById('plan').innerHTML = plan.map(function (p) { return '<li><span><span style="color:' + p.a.kleur + '">●</span> ' + esc(p.a.naam) + ' · ' + esc(p.a.rol) + '</span><span>' + esc(p.v.tekst) + '</span></li>'; }).join('');
   }
@@ -800,7 +867,7 @@
 
   // ===== Bediening =====
   function nuUur() { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
-  var volgNu = true, speelt = null;
+  speelt = null;
   document.getElementById('tijd').addEventListener('input', function (e) { volgNu = false; stop(); zetTijd(parseFloat(e.target.value)); });
   document.getElementById('nu').addEventListener('click', function () { volgNu = true; stop(); zetTijd(nuUur()); });
   function stop() { if (speelt) { cancelAnimationFrame(speelt); speelt = null; document.getElementById('speel').textContent = 'Dag afspelen'; } }
@@ -816,16 +883,46 @@
   var sc = document.getElementById('scroll'); sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * .35;
 
   function laad() {
-    return fetch('/intern/api/taken', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-      .then(function (lijst) { TAKEN = parse(Array.isArray(lijst) ? lijst : []); if (!TAKEN.length) TAKEN = voorbeeld(); else VOORBEELD = false; })
-      .catch(function () { TAKEN = voorbeeld(); })
+    return fetch('/intern/api/team', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (d) { WERK = d.werk || []; STATUS = d.status || {}; BERICHTEN = d.berichten || []; SOORTEN = d.soorten || {}; LIMIETEN = d.limieten || {}; TELLING = d.tellingen || {}; VOORBEELD = false; if (!WERK.length && !BERICHTEN.length) voorbeeld(); })
+      .catch(function () { voorbeeld(); SOORTEN = { kennisbank: 'Kennisbankartikel', webtekst: 'Webtekst', seo: 'SEO-verbetering', linkedin: 'LinkedIn-post', instagram: 'Instagram-post', ads: 'Google Ads', prospects: 'LinkedIn-prospects', opvolging: 'Opvolging leads', partner: 'Partnership' }; })
       .then(function () {
         var m = document.getElementById('melding');
         m.hidden = !VOORBEELD;
-        m.textContent = 'Het AI-team heeft nog niets op je takenlijst gezet. Je ziet nu voorbeeldtaken; zodra de agents werken, komt hier hun echte werk.';
+        m.textContent = 'Het AI-team heeft nog niets opgeleverd. Je ziet nu voorbeeldwerk; zodra de agents draaien, verschijnt hier hun echte werk.';
         tekenLijsten(); zetTijd(volgNu ? nuUur() : T);
+        if (window.KantoorScherm) KantoorScherm.update(teamData());
       });
   }
+
+  // ===== Teamscherm: inzoomen op het scherm in Mees' kantoor =====
+  var sceneEl = document.querySelector('.kt-scene');
+  KantoorScherm.init({ ouder: sceneEl, team: TEAM, herlaad: laad, opSluit: function () { svg.style.transform = ''; } });
+  function openScherm(o) {
+    if (KantoorScherm.isOpen()) return KantoorScherm.open(o);
+    KantoorScherm.update(teamData());
+    var sc = document.getElementById('scroll');
+    if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = sc.scrollWidth;
+    svg.style.transformOrigin = (1472 / 16) + '% ' + (596 / 9) + '%';
+    svg.style.transform = 'scale(3.4)';
+    setTimeout(function () { KantoorScherm.open(o); }, RUSTIG ? 0 : 420);
+  }
+  tv.addEventListener('click', function () { openScherm(); });
+  tv.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openScherm(); } });
+  document.getElementById('scherm-knop').addEventListener('click', function () { openScherm(); });
+
+  // ===== Volledig scherm (met terugval voor iPhone) =====
+  var volKnop = document.getElementById('vol');
+  function isVol() { return document.fullscreenElement === sceneEl || sceneEl.classList.contains('is-vol'); }
+  function zetVolTekst() { volKnop.textContent = isVol() ? 'Sluit volledig scherm' : 'Volledig scherm'; }
+  volKnop.addEventListener('click', function () {
+    if (isVol()) { if (document.fullscreenElement) document.exitFullscreen(); sceneEl.classList.remove('is-vol'); document.body.style.overflow = ''; return zetVolTekst(); }
+    if (sceneEl.requestFullscreen) sceneEl.requestFullscreen().catch(function () { sceneEl.classList.add('is-vol'); document.body.style.overflow = 'hidden'; zetVolTekst(); });
+    else { sceneEl.classList.add('is-vol'); document.body.style.overflow = 'hidden'; }
+    zetVolTekst();
+  });
+  document.addEventListener('fullscreenchange', zetVolTekst);
+
   document.getElementById('druk').addEventListener('click', function () {
     DEMO = !DEMO; this.setAttribute('aria-pressed', DEMO); this.textContent = DEMO ? 'Echte planning' : 'Drukke dag';
     tekenTeam();
@@ -837,7 +934,7 @@
   });
   requestAnimationFrame(frame);
   laad();
-  setInterval(function () { if (!document.hidden) laad(); }, 120000);
+  setInterval(function () { if (!document.hidden) laad(); }, 45000);
 })();
 </script>
 </body>

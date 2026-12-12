@@ -27,6 +27,7 @@
   #kt3-canvas:active { cursor: grabbing; }
   .k3-glas { background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 6px 24px rgba(0,0,0,.18); border-radius: 16px; color: #111827; }
   .k3-boven { position: absolute; left: 14px; right: 14px; top: 14px; display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; pointer-events: none; }
+  @media (max-width: 1180px) { .k3-knop { padding: 8px 10px; font-size: 12px; } .k3-ico { width: 34px; padding: 8px 0; } .k3-titel small { font-size: 11px; } }
   .k3-boven > * { pointer-events: auto; }
   .k3-titel { padding: 10px 16px; }
   .k3-titel h1 { margin: 0; font-size: 18px; letter-spacing: -.01em; color: #111827; }
@@ -51,7 +52,12 @@
   .k3-onder small { display: block; font-size: 12px; color: #5B6475; white-space: nowrap; }
   .k3-onder input[type=range] { flex: 1; min-width: 80px; accent-color: #1F3C88; }
   .k3-hint { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); font-size: 12px; color: #fff; background: rgba(0,0,0,.4); padding: 6px 12px; border-radius: 999px; pointer-events: none; transition: opacity 1s; white-space: nowrap; }
-  .k3-melding { position: absolute; left: 50%; top: 108px; transform: translateX(-50%); font-size: 12px; color: #8a5a12; background: #FFF6E6; border: 1px solid #F3DDB3; border-radius: 10px; padding: 6px 12px; max-width: 90%; text-align: center; }
+  .k3-melding { position: absolute; left: 14px; bottom: 86px; font-size: 11px; font-weight: 600; color: #8a5a12; background: rgba(255,246,230,.92); border: 1px solid #F3DDB3; border-radius: 999px; padding: 4px 10px; pointer-events: none; }
+  .k3-tip { position: absolute; z-index: 5; pointer-events: none; font-size: 12px; font-weight: 600; color: #fff; background: rgba(17,21,31,.85); padding: 5px 9px; border-radius: 8px; white-space: nowrap; }
+  .k3-ico { width: 38px; padding: 9px 0; text-align: center; font-size: 15px; }
+  .k3-verb::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: #8B93A3; vertical-align: 1px; }
+  .k3-verb[data-s=live]::before { background: #1F9D63; } .k3-verb[data-s=leeg]::before { background: #E0912B; } .k3-verb[data-s=fout]::before { background: #C0392B; }
+  .kt3.is-lopen .k3-melding { display: none; }
   .k3-kaart { position: absolute; left: 14px; bottom: 90px; width: min(360px, calc(100% - 28px)); padding: 14px 16px; }
   .k3k-kop { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
   .k3k-kop strong { display: block; font-size: 16px; color: #111827; }
@@ -83,7 +89,8 @@
   @media (max-width: 760px) {
     .kt3 { height: calc(100dvh - 90px); border-radius: 16px; }
     .k3-titel small { display: none; }
-    .k3-knoppen-boven .k3-optioneel { display: none; }
+    .k3-knoppen-boven #kt3-overzicht { display: none; }
+    .k3-boven { flex-direction: column; } .k3-knoppen-boven { justify-content: flex-start; }
     .k3-onder { flex-wrap: wrap; gap: 6px 10px; padding: 8px 10px; }
     .k3-onder input[type=range] { order: 5; flex-basis: 100%; }
     .k3-kaart { bottom: 120px; }
@@ -96,18 +103,19 @@
   <div class="kt3" id="kt3">
     <canvas id="kt3-canvas" aria-label="Het AI-kantoor van Avezaat en Evers in 3D"></canvas>
     <div class="k3-boven">
-      <div class="k3-glas k3-titel"><h1>AI-kantoor</h1><small><span id="kt3-sub">…</span> · sleep om rond te kijken, scroll om te zoomen, of loop rond</small></div>
+      <div class="k3-glas k3-titel"><h1>AI-kantoor</h1><small><span id="kt3-sub">…</span> · <span class="k3-verb" id="kt3-verbinding" data-s="">verbinden…</span></small></div>
       <div class="k3-knoppen-boven">
         <button type="button" class="k3-knop is-groen" id="kt3-lopen" aria-pressed="false">Rondlopen</button>
         <button type="button" class="k3-knop is-mees" id="kt3-mees-knop">Mees</button>
         <button type="button" class="k3-knop is-blauw" id="kt3-scherm">Teamscherm</button>
-        <button type="button" class="k3-knop" id="kt3-paneel-knop">Team</button>
-        <button type="button" class="k3-knop k3-optioneel" id="kt3-overzicht">Overzicht</button>
-        <button type="button" class="k3-knop" id="kt3-vol">Volledig scherm</button>
+        <button type="button" class="k3-knop k3-ico" id="kt3-paneel-knop" title="Het team" aria-label="Het team">☰</button>
+        <button type="button" class="k3-knop k3-ico" id="kt3-overzicht" title="Overzicht" aria-label="Terug naar het overzicht">⌂</button>
+        <button type="button" class="k3-knop k3-ico" id="kt3-vol" title="Volledig scherm" aria-label="Volledig scherm">⛶</button>
       </div>
     </div>
     <div class="k3-hint" id="kt3-hint">Klik op iemand, een laptop, het planbord of het teamscherm</div>
-    <div class="k3-melding" id="kt3-melding" hidden>Het AI-team heeft nog niets opgeleverd. Je ziet nu voorbeeldwerk.</div>
+    <div class="k3-melding" id="kt3-melding" hidden>Voorbeeldwerk: het AI-team heeft nog niets opgeleverd</div>
+    <div class="k3-tip" id="kt3-tip" hidden></div>
     <div class="k3-glas k3-kaart" id="kt3-kaart" hidden></div>
     <div class="k3-glas k3-kaart" id="kt3-mees" hidden></div>
     <aside class="k3-glas k3-paneel" id="kt3-paneel" hidden aria-label="Het team">
@@ -136,7 +144,7 @@
 </main>
 <script src="/intern/app.js?v=19"></script>
 <script src="/intern/kantoor-scherm.js?v=2"></script>
-<script type="module" src="/intern/kantoor3d.js?v=3"></script>
+<script type="module" src="/intern/kantoor3d.js?v=4"></script>
 <script>setTimeout(function () { var h = document.getElementById('kt3-hint'); if (h) h.style.opacity = '0'; }, 7000);</script>
 </body>
 </html>

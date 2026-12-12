@@ -251,6 +251,7 @@ class Water extends Mesh {
 			mirrorCamera.far = camera.far; // Used in WebGLBackground
 
 			mirrorCamera.updateMatrixWorld();
+			mirrorCamera.layers.set( 1 ); // A&E: alleen lucht en stad spiegelen, niet het kantoor
 			mirrorCamera.projectionMatrix.copy( camera.projectionMatrix );
 
 			// Update the texture matrix

@@ -23,7 +23,7 @@ const u = (h, m) => h + m / 60;
 const TEAM = [
   { id: 'bedenker', naam: 'Mila', rol: 'Marketing-bedenker', afd: 'Marketing', kleur: '#E07A5F', haar: '#4A2C1D', huid: '#F1C7A5', stijl: 'lang', dx: -7.2, dz: -3.2, runs: [[[1, 4], u(6, 12)]], wat: 'Kiest wat marketing de komende dagen maakt.' },
   { id: 'schrijver', naam: 'Sem', rol: 'Kennisbank en webteksten', afd: 'Marketing', kleur: '#3D9970', haar: '#1E1B18', huid: '#C99A74', stijl: 'kort', dx: -5.4, dz: -3.2, runs: [[ALLE, u(1, 13)], [ALLE, u(7, 13)], [ALLE, u(13, 13)], [ALLE, u(19, 13)]], wat: 'Schrijft kennisbankartikelen en webteksten als concept.' },
-  { id: 'social', naam: 'Isa', rol: 'LinkedIn en Instagram', afd: 'Marketing', kleur: '#F39C12', haar: '#2C1B10', huid: '#E8B998', stijl: 'knot', dx: -3.6, dz: -3.2, runs: [[ALLE, u(9, 27)], [ALLE, u(16, 27)]], wat: 'Maakt LinkedIn- en Instagram-posts met tekst, hashtags en beeldidee.' },
+  { id: 'social', naam: 'Isa', rol: 'LinkedIn en Instagram', afd: 'Marketing', kleur: '#F39C12', haar: '#2C1B10', huid: '#E8B998', stijl: 'knot', dx: -3.6, dz: -3.2, runs: [[ALLE, u(9, 27)], [ALLE, u(14, 27)]], wat: 'Maakt LinkedIn- en Instagram-posts met tekst, hashtags en beeldidee.' },
   { id: 'seo', naam: 'Bo', rol: 'SEO en Google Ads', afd: 'Marketing', kleur: '#16A085', haar: '#D9B44A', huid: '#F6D7C3', stijl: 'kuif', dx: -6.3, dz: -0.2, runs: [[ALLE, u(2, 37)]], wat: 'Zoekt zoekwoordkansen, SEO-verbeteringen en Ads-ideeën.' },
   { id: 'mcontrole', naam: 'Noor', rol: 'Marketing-controleur', afd: 'Marketing', kleur: '#6C5CE7', haar: '#7A4A2A', huid: '#F3D2B8', stijl: 'knot', dx: -4.5, dz: -0.2, runs: [[ALLE, u(4, 33)], [ALLE, u(10, 33)], [ALLE, u(16, 33)], [ALLE, u(22, 33)]], wat: 'Controleert feiten, toon en SEO en bewaakt de grenzen.' },
   { id: 'sales', naam: 'Finn', rol: 'LinkedIn-prospects', afd: 'Sales', kleur: '#2E86DE', haar: '#C8913A', huid: '#F5D0B5', stijl: 'kuif', dx: 0.4, dz: -3.2, runs: [[WERKDAG, u(5, 53)]], wat: 'Verzamelt passende LinkedIn-profielen en zet berichten klaar.' },
@@ -120,12 +120,14 @@ function lucht(e) {
 // ===== Renderer, scène, camera =====
 const houder = $('kt3'), canvas = $('kt3-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const MAX_PR = Math.min(1.75, window.devicePixelRatio || 1); let kwaliteit = 2; // 2 = hoog, 1 = midden, 0 = laag
+renderer.setPixelRatio(MAX_PR);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; // schaduwen een paar keer per seconde, niet elke frame
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 12000);
 const controls = new OrbitControls(camera, canvas);
@@ -255,7 +257,7 @@ function golfNormaal() {
 }
 const golfTex = golfNormaal(); golfTex.colorSpace = THREE.NoColorSpace; golfTex.wrapS = golfTex.wrapT = THREE.RepeatWrapping;
 golfTex.repeat.set(1, 1);
-const water = new Water(new THREE.PlaneGeometry(12000, 12000), { textureWidth: 1024, textureHeight: 1024, waterNormals: golfTex, sunDirection: new THREE.Vector3(0, 1, 0), sunColor: 0xffffff, waterColor: 0x1d3a52, distortionScale: 7, fog: true, alpha: 1 });
+const water = new Water(new THREE.PlaneGeometry(12000, 12000), { textureWidth: 512, textureHeight: 512, waterNormals: golfTex, sunDirection: new THREE.Vector3(0, 1, 0), sunColor: 0xffffff, waterColor: 0x1d3a52, distortionScale: 7, fog: true, alpha: 1 });
 water.material.uniforms.size.value = 0.35;
 water.rotation.x = -Math.PI / 2; water.position.set(0, GROND, -1500); scene.add(water);
 const waterMat = { color: water.material.uniforms.waterColor.value };
@@ -426,6 +428,9 @@ function werkLuchtBij() {
   if (!luchtScene.children.length) luchtScene.add(new THREE.Mesh(new THREE.SphereGeometry(5500, 32, 16), luchtMat));
   return luchtEnv;
 }
+
+// Lucht, stad en licht ook op laag 1: alleen die laag wordt in het water gespiegeld
+scene.children.forEach((o) => { if (o !== water) o.traverse((c) => c.layers.enable(1)); });
 
 // ===== Het kantoor =====
 const KAMER = { x0: -10, x1: 10, z0: -6, z1: 6.5, h: 3.4 };
@@ -603,7 +608,13 @@ function persoon(a) {
   const haarDeel = new THREE.Mesh(new THREE.SphereGeometry(0.133, 24, 14, 0, Math.PI * 2, 0, Math.PI * (a.stijl === 'kuif' ? 0.48 : 0.56)), haar); haarDeel.rotation.x = -0.25; haarDeel.position.set(0, 0.01, -0.01); haarDeel.castShadow = true; hoofd.add(haarDeel);
   if (a.stijl === 'lang') { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.28, 20, 1, true, Math.PI * 0.75, Math.PI * 1.5), mat(a.haar, { side: THREE.DoubleSide })); l.position.set(0, -0.08, -0.01); hoofd.add(l); }
   if (a.stijl === 'knot') { const k = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), haar); k.position.set(0, 0.11, -0.1); hoofd.add(k); }
-  [-0.045, 0.045].forEach((x) => { const o = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), mat(0x1F2430)); o.position.set(x, 0.01, 0.115); hoofd.add(o); });
+  [-0.045, 0.045].forEach((x) => {
+    const o = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), mat(0x1F2430)); o.position.set(x, 0.01, 0.115); hoofd.add(o);
+    const wb = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.008, 0.008), haar); wb.position.set(x, 0.042, 0.112); wb.rotation.z = x < 0 ? 0.12 : -0.12; hoofd.add(wb);
+    const oor = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), huid); oor.scale.set(0.5, 1, 0.8); oor.position.set(x < 0 ? -0.116 : 0.116, 0, 0); hoofd.add(oor);
+  });
+  const mond = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.005, 6, 12, Math.PI), mat(0x9C4A4A)); mond.position.set(0, -0.045, 0.113); mond.rotation.z = Math.PI; hoofd.add(mond);
+  const neus = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), huid); neus.position.set(0, -0.012, 0.125); hoofd.add(neus);
   const armen = [-0.25, 0.25].map((x) => { const p = new THREE.Group(); p.position.set(x, 0.56, 0); const b = capsule(0.055, 0.42, shirt); b.position.y = -0.24; p.add(b); const h = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), huid); h.position.y = -0.5; p.add(h); heup.add(p); return p; });
   root.traverse((o) => { if (o.isMesh) o.userData.klik = { soort: 'agent', id: a.id }; });
   return { root, heup, benen, armen, hoofd };
@@ -830,7 +841,7 @@ function tekenAgent(A, dt) {
   // laptopdeksel open of dicht
   const open = A.er || (A.st && A.st.s === 'bezig');
   A.lp.scharnier.rotation.x += ((open ? -0.3 : -Math.PI / 2 + 0.02) - A.lp.scharnier.rotation.x) * Math.min(1, dt * 3);
-  if (KLOK > A.schermTot) { tekenScherm(A); A.schermTot = KLOK + (A.st && A.st.s === 'bezig' && A.er ? 0.12 : 2); }
+  if (KLOK > A.schermTot) { const ver = camera.position.distanceTo(A.label.s.position); tekenScherm(A); A.schermTot = KLOK + (A.st && A.st.s === 'bezig' && A.er ? (ver < 3 ? 0.1 : ver < 8 ? 0.5 : 1.5) : 3); }
 }
 
 // ===== Licht en tijd =====
@@ -904,6 +915,25 @@ canvas.addEventListener('pointerup', (e) => {
   else if (k.soort === 'agent') { const A = AG[k.id]; if (A.a.id === 'manager') toonMees(); else { naarAgent(A); toonKaart(A); } }
 });
 canvas.addEventListener('dblclick', (e) => e.preventDefault());
+const tip = $('kt3-tip'); let hoverTot = 0;
+function tipTekst(k) {
+  if (!k) return '';
+  if (k.soort === 'tv') return 'Teamscherm openen';
+  if (k.soort === 'bord') return 'Planbord bekijken';
+  const A = AG[k.id]; if (!A) return '';
+  if (k.soort === 'scherm') return 'Meekijken op de laptop van ' + A.a.naam;
+  return A.a.id === 'manager' ? 'Mees · ' + ((A.st && A.st.lang) || 'manager') : A.a.naam + ' · ' + ((A.st && A.st.lang) || A.a.rol);
+}
+canvas.addEventListener('pointermove', (e) => {
+  if (e.buttons || performance.now() < hoverTot) return; hoverTot = performance.now() + 80;
+  const r = canvas.getBoundingClientRect(); muis.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(muis, camera);
+  const hit = ray.intersectObjects(KLIKBAAR, false).find((h) => h.object.userData.klik && (h.object.userData.klik.soort !== 'agent' || AG[h.object.userData.klik.id].er));
+  const t = hit ? tipTekst(hit.object.userData.klik) : '';
+  canvas.style.cursor = t ? 'pointer' : '';
+  tip.hidden = !t; if (t) { tip.textContent = t; tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 14) + 'px'; }
+});
+canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
 
 // ===== Kaart van een agent =====
 const kaart = $('kt3-kaart');
@@ -1069,7 +1099,7 @@ $('kt3-paneel-knop').addEventListener('click', () => { const z = $('kt3-paneel')
 $('kt3-paneel-x').addEventListener('click', () => { $('kt3-paneel').hidden = true; });
 const volKnop = $('kt3-vol');
 const isVol = () => document.fullscreenElement === houder || houder.classList.contains('is-vol');
-function zetVol() { volKnop.textContent = isVol() ? 'Verklein' : 'Volledig scherm'; }
+function zetVol() { volKnop.textContent = isVol() ? '✕' : '⛶'; volKnop.title = isVol() ? 'Verklein' : 'Volledig scherm'; }
 volKnop.addEventListener('click', () => {
   if (isVol()) { if (document.fullscreenElement) document.exitFullscreen(); houder.classList.remove('is-vol'); document.body.style.overflow = ''; return zetVol(); }
   if (houder.requestFullscreen) houder.requestFullscreen().catch(() => { houder.classList.add('is-vol'); document.body.style.overflow = 'hidden'; zetVol(); });
@@ -1080,10 +1110,17 @@ document.addEventListener('fullscreenchange', zetVol);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !(window.KantoorScherm.isOpen && window.KantoorScherm.isOpen())) { meesPop.hidden = true; if (lopen) stopLopen(true); else naarOverzicht(); } });
 
 // ===== Gegevens laden =====
+function verbinding(s) {
+  const el = $('kt3-verbinding'); if (!el) return;
+  el.dataset.s = s;
+  el.textContent = s === 'live' ? 'Live verbonden' : s === 'leeg' ? 'Verbonden · nog geen werk, voorbeeld' : 'Niet verbonden · voorbeeld';
+  el.title = s === 'fout' ? 'Het AI-kantoor kan het teamwerk niet ophalen (staat het al live?). Je ziet voorbeeldwerk.' : 'Ververst elke 45 seconden';
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) laad(); });
 function laad() {
   return fetch('/intern/api/team', { credentials: 'same-origin' }).then((r) => { if (!r.ok) throw new Error(); return r.json(); })
-    .then((d) => { WERK = d.werk || []; STATUS = d.status || {}; BERICHTEN = d.berichten || []; SOORTEN = d.soorten || {}; VOORBEELD = false; if (!WERK.length && !BERICHTEN.length) voorbeeld(); })
-    .catch(() => voorbeeld())
+    .then((d) => { WERK = d.werk || []; STATUS = d.status || {}; BERICHTEN = d.berichten || []; SOORTEN = d.soorten || {}; VOORBEELD = false; verbinding('live'); if (!WERK.length && !BERICHTEN.length) { voorbeeld(); verbinding('leeg'); } })
+    .catch(() => { voorbeeld(); verbinding('fout'); })
     .then(() => { tekenBord(); tekenTV(); statusAlles(); window.KantoorScherm.update(teamData()); });
 }
 
@@ -1100,9 +1137,24 @@ laad();
 setInterval(() => { if (!document.hidden) laad(); }, 45000);
 setInterval(() => { if (volgNu && !document.hidden) zetTijd(nuUur()); }, 60000);
 let vorige = performance.now();
+let schaduwTot = 0, meet = { t: 0, n: 0, sinds: performance.now() };
+function pasKwaliteitAan(ms) {
+  if (ms > 30 && kwaliteit > 0) {
+    kwaliteit--;
+    if (kwaliteit === 1) renderer.setPixelRatio(Math.min(1.25, MAX_PR));
+    if (kwaliteit === 0) { renderer.setPixelRatio(1); zonLicht.castShadow = false; water.visible = false; scene.add(vlakWater); }
+    maat();
+  }
+}
+const vlakWater = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), new THREE.MeshStandardMaterial({ color: 0x24425c, roughness: 0.15, metalness: 0.7 }));
+vlakWater.rotation.x = -Math.PI / 2; vlakWater.position.set(0, GROND, -1500);
 function frame(nu) {
-  const dt = Math.min(0.06, (nu - vorige) / 1000); vorige = nu; KLOK += dt;
-  if (!document.hidden) {
+  const echt = (nu - vorige) / 1000, dt = Math.min(0.06, echt); vorige = nu; KLOK += dt;
+  const schermOpen = window.KantoorScherm.isOpen && window.KantoorScherm.isOpen();
+  if (!document.hidden && !(schermOpen && Math.floor(KLOK * 4) % 4)) {
+    meet.t += echt; meet.n++;
+    if (nu - meet.sinds > 2500) { if (meet.n > 20 && !schermOpen) pasKwaliteitAan(meet.t / meet.n * 1000); meet = { t: 0, n: 0, sinds: nu }; }
+    if (KLOK > schaduwTot) { renderer.shadowMap.needsUpdate = true; schaduwTot = KLOK + 0.15; }
     if (speelt) zetTijd(T + dt * 1.2);
     if (vlucht) { vlucht.t = (nu - vlucht.start) / 1000 / vlucht.duur; const k = vlucht.t >= 1 ? 1 : 1 - Math.pow(1 - vlucht.t, 3); camera.position.lerpVectors(vlucht.p0, vlucht.p1, k); controls.target.lerpVectors(vlucht.d0, vlucht.d1, k); if (vlucht.t >= 1) vlucht = null; }
     BOTEN.forEach((b) => { b.g.position.x += b.snelheid * dt; if (b.g.position.x > 3200) b.g.position.x = -3200; if (b.g.position.x < -3200) b.g.position.x = 3200; });
@@ -1116,4 +1168,4 @@ function frame(nu) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__kantoor = { kijk: (y, p) => { yaw = y; pitch = p; }, startLopen, stopLopen, get lopen() { return lopen; }, zetTijd, AG, camera, controls, vlieg, naarScherm, naarBordView, naarTV, toonMees, naarOverzicht, laad, statusAlles, get DEMO() { return DEMO; } };
+window.__kantoor = { get kwaliteit() { return kwaliteit; }, kijk: (y, p) => { yaw = y; pitch = p; }, startLopen, stopLopen, get lopen() { return lopen; }, zetTijd, AG, camera, controls, vlieg, naarScherm, naarBordView, naarTV, toonMees, naarOverzicht, laad, statusAlles, get DEMO() { return DEMO; } };

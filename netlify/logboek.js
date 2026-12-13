@@ -74,7 +74,7 @@ export async function leesLogboek(store, dagen) {
 // Korte omschrijving van wat er aan een klant veranderde, voor "Gegevens bijgewerkt: ..."
 const STATUS = { prospect: "lead", klant: "klant", gestopt: "gestopt", verloren: "verloren" };
 const NAAM = { koen: "Koen", daan: "Daan", "": "niemand" };
-const HERKOMST = { moneymonk: "MoneyMonk", trustoo: "Trustoo", netwerk: "eigen netwerk", google: "Google", website: "website", anders: "anders", "": "geen" };
+const HERKOMST = { moneymonk: "MoneyMonk", trustoo: "Trustoo", netwerk: "eigen netwerk", aanbevolen: "aanbeveling", partner: "partner of event", advertentie: "advertentie", google: "Google", website: "website", anders: "anders", "": "geen" };
 const jn = (b) => (b ? "ja" : "nee");
 export function klantVerschil(oud, nieuw) {
   const uit = [];

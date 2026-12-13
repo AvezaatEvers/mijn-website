@@ -7,11 +7,19 @@
     var open = nav.classList.toggle('open');
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
+  function sluit() {
+    nav.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+  }
   nav.addEventListener('click', function (e) {
-    if (e.target.tagName === 'A') {
-      nav.classList.remove('open');
-      btn.setAttribute('aria-expanded', 'false');
-    }
+    if (e.target.closest('a')) sluit();
+  });
+  // Dicht bij een tik of klik buiten het menu, en met Escape
+  document.addEventListener('click', function (e) {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) sluit();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { sluit(); btn.focus(); }
   });
 })();
 

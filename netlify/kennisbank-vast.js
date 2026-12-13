@@ -8,16 +8,28 @@ export const VASTE_ARTIKELEN = [
   "categorie": "Ondernemen"
  },
  {
-  "href": "/kennisbank/starten-met-moneymonk",
-  "titel": "Van start met MoneyMonk",
-  "samenvatting": "Account activeren, app downloaden, bank koppelen en aanleveren: in 20 minuten klaar.",
-  "categorie": "Administratie"
- },
- {
   "href": "/kennisbank/mkb-pakket-2026",
   "titel": "Mkb-pakket aangekondigd: wat betekent het voor zzp’ers?",
   "samenvatting": "Ruimere MKB-winstvrijstelling en hogere MIA aangekondigd. Wat staat vast, wat nog niet, en moet je nu iets doen?",
   "categorie": "Inkomstenbelasting"
+ },
+ {
+  "href": "/kennisbank/voorlopige-aanslag",
+  "titel": "Voorlopige aanslag inkomstenbelasting: zo voorkom je een naheffing",
+  "samenvatting": "Hoe de voorlopige aanslag werkt, wanneer je hem aanpast en hoe je belastingrente voorkomt.",
+  "categorie": "Inkomstenbelasting"
+ },
+ {
+  "href": "/kennisbank/schijnzelfstandigheid",
+  "titel": "Schijnzelfstandigheid in 2026: wat betekent het voor jou als zzp’er?",
+  "samenvatting": "Hoe de Belastingdienst toetst, wat het rechtsvermoeden en de Zelfstandigenwet veranderen, en hoe je laat zien dat je ondernemer bent.",
+  "categorie": "Ondernemen"
+ },
+ {
+  "href": "/kennisbank/starten-met-moneymonk",
+  "titel": "Van start met MoneyMonk",
+  "samenvatting": "Account activeren, app downloaden, bank koppelen en aanleveren: in 20 minuten klaar.",
+  "categorie": "Administratie"
  },
  {
   "href": "/kennisbank/hoeveel-opzij-zetten-belasting",
@@ -42,18 +54,6 @@ export const VASTE_ARTIKELEN = [
   "titel": "Investeren vóór de jaarwisseling: levert het je wat op?",
   "samenvatting": "De KIA in 2026, wat het je echt oplevert en wanneer een aankoop vóór 31 december slim is.",
   "categorie": "Inkomstenbelasting"
- },
- {
-  "href": "/kennisbank/voorlopige-aanslag",
-  "titel": "Voorlopige aanslag inkomstenbelasting: zo voorkom je een naheffing",
-  "samenvatting": "Hoe de voorlopige aanslag werkt, wanneer je hem aanpast en hoe je belastingrente voorkomt.",
-  "categorie": "Inkomstenbelasting"
- },
- {
-  "href": "/kennisbank/schijnzelfstandigheid",
-  "titel": "Schijnzelfstandigheid in 2026: wat betekent het voor jou als zzp’er?",
-  "samenvatting": "Hoe de Belastingdienst toetst, wat het rechtsvermoeden en de Zelfstandigenwet veranderen, en hoe je laat zien dat je ondernemer bent.",
-  "categorie": "Ondernemen"
  },
  {
   "href": "/kennisbank/netto-inkomen-berekenen",

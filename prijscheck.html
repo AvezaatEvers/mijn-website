@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#26458F">
-<link rel="stylesheet" href="/assets/style.css?v=164">
+<link rel="stylesheet" href="/assets/style.css?v=165">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -307,7 +307,7 @@
     document.getElementById('pc-bedrag').textContent = (opMaat ? 'vanaf ' : '') + eur(pm);
     document.getElementById('pc-incl').textContent = opMaat ? 'Plus €15 per 50 transacties boven de 150. Je precieze aantal bekijken we samen.' : eur(pm * 1.21) + ' incl. btw, maandelijks opzegbaar';
     document.getElementById('pc-regels').innerHTML = regels.map(function (r) { return '<li><span>' + r[0] + '</span><strong>' + r[1] + '</strong></li>'; }).join('') +
-      (ant.situatie === 'boekhouder' ? '<li class="pc-tip">Overstappen per 1 januari? Dan is het gratis bij aanmelding t/m 15 december.</li>' : '');
+      (ant.situatie === 'boekhouder' && new Date() < new Date('2026-12-16T00:00:00') ? '<li class="pc-tip">Overstappen per 1 januari? Dan is het gratis bij aanmelding t/m 15 december.</li>' : '');
     Object.keys(ant).forEach(function (k) { var v = uit.querySelector('input[name="' + k + '"]'); if (v) v.value = ant[k]; });
     uit.querySelector('input[name="prijs"]').value = (opMaat ? 'vanaf ' : '') + eur(pm) + ' p/m' + (opMaat ? ' (+€15 per 50 transacties boven de 150)' : '');
   }

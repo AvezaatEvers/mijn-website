@@ -1,9 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /bedankt.html
 Disallow: /voorstel.html
 Disallow: /handtekening.html
-Disallow: /welkom.html
 Disallow: /agenda.ics
 Disallow: /intern/
 

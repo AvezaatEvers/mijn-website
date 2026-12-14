@@ -234,3 +234,10 @@
     g.insertBefore(knop, g.firstChild);
   });
 })();
+
+// Chatassistent (AI) rechtsonder: pas laden als de pagina klaar is, zodat hij de pagina niet vertraagt
+(function () {
+  if (/^\/(intern|voorstel|handtekening)/.test(location.pathname)) return;
+  function laad() { var s = document.createElement('script'); s.src = '/assets/chat.js?v=1'; s.defer = true; document.body.appendChild(s); }
+  if (document.readyState === 'complete') laad(); else window.addEventListener('load', laad);
+})();

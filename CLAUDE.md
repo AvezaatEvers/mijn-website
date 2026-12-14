@@ -30,6 +30,7 @@ Website van Avezaat & Evers (statische HTML, gehost op Netlify).
 
 - Na elke geslaagde productiedeploy meldt `netlify/functions/deploy-succeeded.mjs` de gewijzigde pagina's bij Bing via IndexNow. Sleutelbestand: `/f42ea39f717d4a22b4a55ec378b1aa2e.txt` (niet verwijderen).
 - Welke pagina's gewijzigd zijn, komt uit `<lastmod>` in `sitemap.xml`. **Werk bij elke wijziging aan een openbare pagina de `lastmod` van die pagina bij** (datum van vandaag), en voeg nieuwe pagina's toe aan de sitemap.
+- `lastmod` = de dag dat de tekst van de pagina (in `<main>`) echt veranderde en live kwam, niet de dag van een sitebrede aanpassing (header, footer, `?v=`). Zet het niet met de hand voor alle pagina's tegelijk. **Draai `node scripts/sitemap-lastmod.mjs` na een inhoudelijke wijziging en nog een keer vlak voor het live zetten** (pagina's waarvan de tekst anders is dan op `main` krijgen de datum van vandaag). `--check` laat alleen zien wat er zou veranderen. Het script heeft de volledige git-geschiedenis nodig (`git fetch --unshallow` of een ruime `--depth`).
 
 ## Kennismakingen (eigen planner, vervangt Cal.com)
 

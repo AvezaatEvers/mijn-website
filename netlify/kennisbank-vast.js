@@ -81,7 +81,7 @@ export const VASTE_ARTIKELEN = [
  },
  {
   "href": "/kennisbank/overstappen-boekhouder",
-  "titel": "Overstappen van boekhouder: waar let je op?",
+  "titel": "Boekhouder opzeggen: wanneer en hoe pak je het aan?",
   "samenvatting": "Het beste moment, je opzegtermijn en welke gegevens je nieuwe boekhouder nodig heeft.",
   "categorie": "Ondernemen"
  }

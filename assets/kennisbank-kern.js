@@ -104,7 +104,7 @@ function blokHtml(b, anker, a) {
       return `<div class="table-wrap" style="margin-bottom:16px"><table class="compare">${kop ? `<thead><tr>${kop.map((c) => `<th scope="col">${inline(c)}</th>`).join("")}</tr></thead>` : ""}<tbody>${rest.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${b.bijschrift ? `<p class="meta">${inline(b.bijschrift)}</p>` : ""}`;
     }
     case "citaat": return `<blockquote class="kb-citaat"><p>${inline(b.tekst)}</p>${b.bron ? `<cite>${inline(b.bron)}</cite>` : ""}</blockquote>`;
-    case "faq": return b.vraag ? `<details class="faq"><summary>${inline(b.vraag)}</summary>${alineas(b.antwoord)}</details>` : "";
+    case "faq": return b.vraag ? `<details><summary>${inline(b.vraag)}</summary>${alineas(b.antwoord)}</details>` : "";
     case "knop": return b.url && b.tekst ? `<p class="kb-knop"><a class="btn ${b.stijl === "rand" ? "btn-ghost" : "btn-primary"}" href="${escAttr(b.url)}">${esc(b.tekst)}</a></p>` : "";
     case "inhoud": {
       const ank = ankers(a.blokken);
@@ -214,7 +214,17 @@ export function mainHtml(a, opties = {}) {
   const namen = auteurs.map((x) => AUTEURS[x].naam);
   const door = namen.length > 1 ? namen.slice(0, -1).join(", ") + " en " + namen[namen.length - 1] : namen[0];
   const bijgewerkt = opties.bijgewerkt || new Date().toISOString();
-  const body = (a.blokken || []).map((b, i) => blokHtml(b, ank[i], a)).filter(Boolean).join("\n");
+  // Opeenvolgende vragen samen in één .faq-blok, net als op de rest van de site (zelfde opmaak en openklap-animatie)
+  const delen = [];
+  (a.blokken || []).forEach((b, i) => {
+    const h = blokHtml(b, ank[i], a);
+    if (!h) return;
+    if (b.type === "faq") {
+      const vorige = delen[delen.length - 1];
+      if (vorige && vorige.faq) vorige.items.push(h); else delen.push({ faq: true, items: [h] });
+    } else delen.push({ html: h });
+  });
+  const body = delen.map((d) => (d.faq ? `<div class="faq">${d.items.join("")}</div>` : d.html)).join("\n");
   const kruimel = esc(a.kruimel || kaal(a.titel));
 
   // Lees ook: de gekozen artikelen, aangevuld met andere uit dezelfde categorie

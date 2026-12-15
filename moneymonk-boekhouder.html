@@ -294,13 +294,14 @@
 (function () {
   var l = document.querySelector('.mm-loop'); if (!l) return;
   l.style.animation = 'none';
+  l.style.willChange = 'transform'; // eigen laag: sterren en tekst wiebelen niet tijdens het schuiven
   var x = 0, vorige = null, snelheid = 0.028; // pixels per milliseconde
   function stap(t) {
     if (vorige !== null) {
       x -= Math.min(t - vorige, 100) * snelheid;
       var eerste = l.firstElementChild, breedte = eerste.getBoundingClientRect().width + (parseFloat(getComputedStyle(l).columnGap) || 16);
       if (-x >= breedte) { l.appendChild(eerste); x += breedte; }
-      l.style.transform = 'translateX(' + x + 'px)';
+      l.style.transform = 'translate3d(' + x + 'px,0,0)';
     }
     vorige = t; requestAnimationFrame(stap);
   }

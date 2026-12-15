@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const paginas = [
   ...readdirSync(join(root, "kennisbank")).filter((f) => f.endsWith(".html") && f !== "index.html").map((f) => "kennisbank/" + f),
-  "tarieven.html", "veelgestelde-vragen.html", "overstappen.html", "starters.html", "voorwaarden.html",
+  "tarieven.html", "veelgestelde-vragen.html", "overstappen.html", "moneymonk-boekhouder.html", "starters.html", "voorwaarden.html",
 ];
 
 const ent = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " ", "&shy;": "", "&euro;": "€", "&rsquo;": "’", "&lsquo;": "‘", "&hellip;": "…", "&ndash;": "–", "&mdash;": "—" };

@@ -133,6 +133,44 @@ export function vrijeTijden(beschikbaar, afspraken, nu = new Date(), { negeer, b
   return [...uit.values()].sort((a, b) => a.start.localeCompare(b.start));
 }
 
+// Voor de weekagenda in het dashboard: per persoon de blokken waarop hij een kennismaking kan doen (vrij), en de
+// tijden die in zijn gekoppelde agenda's staan (bezet), van datum `van` t/m `tot` (lokale datums). Zonder de
+// minimale boektermijn voor klanten. Kennismakingen zelf staan in de afsprakenlijst en worden apart getekend.
+// { koen: { vrij: [[s, e]], bezet: [[s, e]] }, daan: {...} } in milliseconden
+export function agendaBlokken(beschikbaar, afspraken, bezet = {}, van, tot) {
+  const begin = lokaalNaarUtc(van, "00:00").getTime(), eind = lokaalNaarUtc(plusDagen(tot, 1), "00:00").getTime();
+  const feest = feestdagenDicht(beschikbaar), uit = {};
+  const samen = (l) => {
+    const r = [];
+    for (const [s, e] of l.filter((x) => x[1] > x[0]).sort((a, b) => a[0] - b[0])) {
+      if (r.length && s <= r[r.length - 1][1]) r[r.length - 1][1] = Math.max(r[r.length - 1][1], e); else r.push([s, e]);
+    }
+    return r;
+  };
+  for (const wie of MENSEN) {
+    const p = beschikbaar[wie] || { week: {}, dicht: [] };
+    const bz = samen((bezet[wie] || []).filter((b) => b[1] > begin && b[0] < eind).map((b) => [Math.max(b[0], begin), Math.min(b[1], eind)]));
+    const af = afspraken.filter((a) => actief(a) && a.wie === wie).map((a) => [new Date(a.start).getTime(), new Date(a.eind).getTime()]);
+    const weg = samen([...bz, ...af]);
+    const vrij = [];
+    for (let datum = van; datum <= tot; datum = plusDagen(datum, 1)) {
+      if ((feest && feestdag(datum)) || p.dicht.includes(datum)) continue;
+      for (const [v, t] of p.week[weekdag(datum)] || []) {
+        let s = lokaalNaarUtc(datum, v).getTime();
+        const e = lokaalNaarUtc(datum, t).getTime();
+        for (const [ws, we] of weg) {
+          if (we <= s || ws >= e) continue;
+          if (ws > s) vrij.push([s, ws]);
+          s = Math.max(s, we);
+        }
+        if (s < e) vrij.push([s, e]);
+      }
+    }
+    uit[wie] = { vrij: vrij.filter((x) => x[1] - x[0] >= DUUR * 60e3), bezet: bz };
+  }
+  return uit;
+}
+
 // Per dag gegroepeerd voor de planner op de site (zonder te laten zien wie er vrij is)
 export function tijdenPerDag(tijden) {
   const dagen = new Map();

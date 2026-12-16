@@ -139,6 +139,32 @@
     .vz-velden label:last-child, .vz-velden label.breed { grid-column: 1 / -1; }
     .vz .vz-velden input, .vz .vz-velden select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
   }
+  /* Weekagenda */
+  .wkag-kop { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .wkag-kop .seg { margin: 0; }
+  .wkag-nav { display: flex; align-items: center; gap: 6px; }
+  .wkag-nav button { font: inherit; font-size: 16px; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; color: var(--ink); }
+  .wkag-nav button:disabled { opacity: .35; cursor: default; }
+  .wkag-nav span { font-size: 14px; font-weight: 600; min-width: 128px; text-align: center; font-variant-numeric: tabular-nums; }
+  .kol > div { min-width: 0; }
+  .wkag-wrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+  .wkag { display: grid; grid-template-columns: 38px repeat(var(--dagen), minmax(64px, 1fr)); min-width: calc(38px + var(--dagen) * 64px); }
+  .wkag-dk { font-size: 12px; color: var(--muted); text-align: center; padding: 0 2px 6px; line-height: 1.25; }
+  .wkag-dk b { display: block; font-size: 15px; color: var(--ink); font-weight: 600; }
+  .wkag-dk.is-vandaag b { color: var(--accent, #1F3F8F); }
+  .wkag-uren { position: relative; }
+  .wkag-uren span { position: absolute; right: 6px; font-size: 11px; color: var(--muted); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+  .wkag-dag { position: relative; border-left: 1px solid var(--line); background-image: linear-gradient(var(--line) 1px, transparent 1px); background-size: 100% var(--uur); }
+  .wkag-dag.is-weg { background-color: #FAFAFB; }
+  .wkag-b { position: absolute; left: 3px; right: 3px; border-radius: 6px; font-size: 11px; line-height: 1.25; padding: 3px 5px; overflow: hidden; box-sizing: border-box; }
+  .wkag-b.vrij { background: #E3F5E9; border: 1px solid #A8DDB8; color: #1B6B37; }
+  .wkag-b.bezet { background: repeating-linear-gradient(135deg, #ECECEF 0 6px, #E3E3E8 6px 12px); color: #6B7280; border: 1px solid #DADADF; }
+  .wkag-b.afspraak { background: var(--accent, #1F3F8F); color: #fff; z-index: 2; font-weight: 600; cursor: pointer; }
+  .wkag-b.afspraak small { display: block; font-weight: 400; opacity: .85; }
+  .wkag-nu { position: absolute; left: 0; right: 0; height: 2px; background: #E5484D; z-index: 3; }
+  .wkag-nu::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #E5484D; }
+  .wkag-legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  .wkag-legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
 </style>
 </head>
 <body>
@@ -157,6 +183,12 @@
         <p class="sub">De komende kennismakingen. Annuleren stuurt de klant een mail met de vraag een nieuw moment te kiezen. Met + plan je er zelf een in, bijvoorbeeld na een telefoontje.</p>
         <div class="vz" id="nieuw" hidden></div>
         <div id="afspraken"><p class="kl-leeg">Laden…</p></div>
+      </div>
+      <div class="db-kaart" data-paneel="afspraken" id="agenda-kaart" style="margin-bottom:18px">
+        <div class="wkag-kop"><h2 style="margin:0">Agenda</h2><div class="wkag-nav"><button type="button" data-agweek="-1" aria-label="Vorige week">‹</button><span id="ag-label"></span><button type="button" data-agweek="1" aria-label="Volgende week">›</button></div></div>
+        <div class="seg" id="ag-wie" style="margin-bottom:12px"><button type="button" data-agp="koen">Koen</button><button type="button" data-agp="daan">Daan</button></div>
+        <div class="wkag-wrap"><div id="weekagenda"></div></div>
+        <div class="wkag-legenda"><span><i style="background:#E3F5E9;border:1px solid #A8DDB8"></i>Vrij voor kennismakingen</span><span><i style="background:#E3E3E8"></i>Bezet in je agenda</span><span><i style="background:var(--accent,#1F3F8F)"></i>Kennismaking</span></div>
       </div>
     </div>
     <div>
@@ -242,8 +274,71 @@
     $('vooruit-tekst').textContent = data.regels.vooruitWeken + (data.regels.vooruitWeken === 1 ? ' week' : ' weken');
     var voorbij = data.afspraken.filter(function (a) { return a.eind < nu; }).reverse();
     tekenAfspraken(komend, voorbij.filter(function (a) { return a.status !== 'geannuleerd' && !a.uitkomst; }), voorbij.filter(function (a) { return a.status === 'geannuleerd' || a.uitkomst; }));
-    tekenWeek(); tekenGoogle(); tekenApple();
+    tekenWeek(); tekenGoogle(); tekenApple(); tekenAgenda();
   }
+
+  // Weekagenda: groen = vrij voor kennismakingen, grijs = bezet in de gekoppelde agenda's, blauw = kennismaking
+  var agWie = null, agWeek = 0;
+  var lokaal = (function () {
+    var fm = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    return function (ms) { var p = {}; fm.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; }); return { datum: p.year + '-' + p.month + '-' + p.day, min: +p.hour * 60 + +p.minute }; };
+  })();
+  function plusDag(d, n) { var x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function tekenAgenda() {
+    if (!data.agenda) return;
+    if (!agWie) agWie = ik;
+    document.querySelectorAll('#ag-wie button').forEach(function (b) { b.classList.toggle('is-aan', b.dataset.agp === agWie); });
+    var A = data.agenda, weken = Math.round((Date.parse(A.tot) - Date.parse(A.van)) / 864e5 + 1) / 7;
+    agWeek = Math.max(0, Math.min(weken - 1, agWeek));
+    var start = plusDag(A.van, agWeek * 7), dagen = [];
+    for (var i = 0; i < 7; i++) dagen.push(plusDag(start, i));
+    var p = A[agWie] || { vrij: [], bezet: [] };
+    // Blokken per dag, in minuten na middernacht
+    var per = {}; dagen.forEach(function (d) { per[d] = []; });
+    function zet(lijst, soort, extra) {
+      lijst.forEach(function (x, idx) {
+        var s = x[0], e = x[1];
+        while (s < e) {
+          var a = lokaal(s), b = lokaal(e);
+          var eind = b.datum === a.datum ? b.min : 1440;
+          if (per[a.datum]) per[a.datum].push({ soort: soort, van: a.min, tot: eind, x: extra ? extra[idx] : null });
+          if (b.datum === a.datum) break;
+          s = s + (eind - a.min) * 60e3; if (s <= x[0]) break;
+        }
+      });
+    }
+    zet(p.bezet, 'bezet'); zet(p.vrij, 'vrij');
+    var af = data.afspraken.filter(function (a) { return a.wie === agWie && a.status !== 'geannuleerd'; });
+    zet(af.map(function (a) { return [Date.parse(a.start), Date.parse(a.eind)]; }), 'afspraak', af);
+    // Weekend alleen tonen als er iets staat
+    var zichtbaar = dagen.filter(function (d, i) { return i < 5 || per[d].some(function (b) { return b.soort !== 'bezet'; }); });
+    // Uren: standaard 8 tot 18, ruimer als er buiten die tijden iets vrij is of gepland staat
+    var van = 8 * 60, tot = 18 * 60;
+    zichtbaar.forEach(function (d) { per[d].forEach(function (b) { if (b.soort !== 'bezet') { van = Math.min(van, Math.floor(b.van / 60) * 60); tot = Math.max(tot, Math.ceil(b.tot / 60) * 60); } }); });
+    var UUR = 44, hoogte = (tot - van) / 60 * UUR, vandaag = lokaal(Date.now()), y = function (m) { return (Math.max(van, Math.min(tot, m)) - van) / 60 * UUR; };
+    var tijd = function (m) { return Math.floor(m / 60) + ':' + ('0' + m % 60).slice(-2); };
+    var h = '<div class="wkag" style="--dagen:' + zichtbaar.length + ';--uur:' + UUR + 'px"><div></div>' +
+      zichtbaar.map(function (d) { return '<div class="wkag-dk' + (d === vandaag.datum ? ' is-vandaag' : '') + '">' + esc(f(d + 'T12:00:00Z', { weekday: 'short' })) + '<b>' + esc(f(d + 'T12:00:00Z', { day: 'numeric' })) + '</b></div>'; }).join('') +
+      '<div class="wkag-uren" style="height:' + hoogte + 'px">';
+    for (var m = van + 60; m < tot; m += 60) h += '<span style="top:' + y(m) + 'px">' + (m / 60) + ':00</span>';
+    h += '</div>' + zichtbaar.map(function (d) {
+      var weg = d < vandaag.datum;
+      return '<div class="wkag-dag' + (weg ? ' is-weg' : '') + '" style="height:' + hoogte + 'px">' + per[d].filter(function (b) { return b.tot > van && b.van < tot; }).sort(function (a, b) { var r = { vrij: 0, bezet: 1, afspraak: 2 }; return r[a.soort] - r[b.soort]; }).map(function (b) {
+        var top = y(b.van), hg = Math.max(14, y(b.tot) - top - 1), t = tijd(b.van) + '–' + tijd(b.tot);
+        if (b.soort === 'afspraak') return '<div class="wkag-b afspraak" data-agnaar="' + esc(b.x.id) + '" style="top:' + top + 'px;height:' + hg + 'px" title="' + esc(b.x.naam + ' · ' + t) + '">' + esc(b.x.naam) + (hg > 30 ? '<small>' + t + '</small>' : '') + '</div>';
+        return '<div class="wkag-b ' + b.soort + '" style="top:' + top + 'px;height:' + hg + 'px" title="' + (b.soort === 'vrij' ? 'Vrij ' : 'Bezet ') + t + '">' + (hg > 22 ? (b.soort === 'vrij' ? 'Vrij' : 'Bezet') + (hg > 36 ? '<br>' + t : '') : '') + '</div>';
+      }).join('') + (d === vandaag.datum && vandaag.min > van && vandaag.min < tot ? '<div class="wkag-nu" style="top:' + y(vandaag.min) + 'px"></div>' : '') + '</div>';
+    }).join('') + '</div>';
+    $('weekagenda').innerHTML = h;
+    $('ag-label').textContent = f(dagen[0] + 'T12:00:00Z', { day: 'numeric', month: 'short' }) + ' – ' + f(dagen[6] + 'T12:00:00Z', { day: 'numeric', month: 'short' });
+    document.querySelector('[data-agweek="-1"]').disabled = agWeek === 0;
+    document.querySelector('[data-agweek="1"]').disabled = agWeek >= weken - 1;
+  }
+  document.addEventListener('click', function (e) {
+    var w = e.target.closest('[data-agweek]'); if (w) { agWeek += +w.dataset.agweek; tekenAgenda(); return; }
+    var pp = e.target.closest('[data-agp]'); if (pp) { agWie = pp.dataset.agp; tekenAgenda(); return; }
+    var n = e.target.closest('[data-agnaar]'); if (n) { var r = document.getElementById('vz-' + n.dataset.agnaar); if (r && r.parentElement) r.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  });
   function rij(a) {
     var weg = a.status === 'geannuleerd';
     return '<div class="af' + (weg ? ' is-weg' : '') + '"><div class="dt">' + esc(f(a.start, { weekday: 'short', day: 'numeric', month: 'short' })) + '<b>' + esc(f(a.start, { hour: '2-digit', minute: '2-digit' })) + '</b></div>' +

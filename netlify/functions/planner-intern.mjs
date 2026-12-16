@@ -1,5 +1,5 @@
 // Dashboardkant van de eigen planner (alleen ingelogd; de edge function laat /intern/api/planner/* door naar deze functie):
-//   GET  /intern/api/planner                    beschikbaarheid, afspraken, Google-status, aantal vrije momenten
+//   GET  /intern/api/planner                    beschikbaarheid, afspraken, Google-status, aantal vrije momenten, weekagenda
 //   POST /intern/api/planner/beschikbaarheid    { koen: { week, dicht }, daan: { week, dicht } }
 //   POST /intern/api/planner/annuleer           { id, reden }  annuleren namens Koen of Daan (klant krijgt een mail)
 //   POST /intern/api/planner/uitkomst           { id, uitkomst: "gehouden" | "noshow" | "" }  na afloop vastleggen
@@ -15,7 +15,7 @@ import { getStore } from "@netlify/blobs";
 import { createHmac } from "node:crypto";
 import { ingelogd, COOKIE } from "../intern-logica.js";
 import { log } from "../logboek.js";
-import { leesBeschikbaarheid, bewaarBeschikbaarheid, schoneBeschikbaarheid, leesAfspraken, vrijeTijden, annuleer, verzetDoorOns, planDoorOns, zetUitkomst, NAMEN, MENSEN, DUUR, minUrenVan, vooruitDagen, feestdagen, lokaleDatum, plusDagen } from "./lib/planner.js";
+import { leesBeschikbaarheid, bewaarBeschikbaarheid, schoneBeschikbaarheid, leesAfspraken, vrijeTijden, agendaBlokken, annuleer, verzetDoorOns, planDoorOns, zetUitkomst, NAMEN, MENSEN, DUUR, minUrenVan, vooruitDagen, feestdagen, lokaleDatum, plusDagen } from "./lib/planner.js";
 import { naAfspraak, naUitkomst, klantVoor, beheerLink } from "./lib/planner-acties.js";
 import { googleIngesteld, leesGoogle, bewaarGoogle, googleAuthUrl, googleCode } from "./lib/google.js";
 import { ontdek, herontdek, versleutel, leesApple, bewaarApple, bezetVoor as appleBezet, bezetStatus, wisBezet } from "./lib/apple.js";
@@ -54,6 +54,9 @@ export default async (req) => {
       feestdagen: (() => { const v = lokaleDatum(), t = plusDagen(v, 180), j = +v.slice(0, 4); return [...feestdagen(j), ...feestdagen(j + 1)].filter((f) => f.datum >= v && f.datum <= t); })(),
       // Vrije momenten vanaf nu (zonder de 24-uursgrens voor klanten), als suggestie bij verzetten
       suggesties: vrijeTijden(b, lijst, new Date(), { bezet, minUren: 0 }).map((t) => ({ start: t.start, wie: t.wie })),
+      // Weekagenda: van maandag van deze week tot het einde van de boektermijn (minstens 2 weken)
+      agenda: (() => { const v = lokaleDatum(), wd = (new Date(v + "T12:00:00Z").getUTCDay() + 6) % 7, van = plusDagen(v, -wd), tot = plusDagen(van, Math.ceil((wd + Math.max(vooruitDagen(b), 14) + 1) / 7) * 7 - 1);
+        return { van, tot, ...agendaBlokken(b, lijst, bezet, van, tot) }; })(),
       vrij: { totaal: vrij.length, koen: vrij.filter((t) => t.wie.includes("koen")).length, daan: vrij.filter((t) => t.wie.includes("daan")).length },
       afspraken: lijst.filter((a) => a.start >= grens).sort((x, y) => x.start.localeCompare(y.start)).map((a) => {
         const k = klantVoor(klanten || [], a);

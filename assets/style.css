@@ -1861,3 +1861,14 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .wij-duo-klein img { width: 56px; height: 56px; aspect-ratio: 1 / 1; border-radius: 50%; flex: none; }
 .home-wij .wij-duo-klein figcaption, .wij-duo-klein figcaption { padding-top: 0; }
 .section-head h2 .accent { color: var(--accent); }
+
+/* Locatiepagina's: tekst met twee kantoorfoto's die over elkaar vallen */
+.lok-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+.lok-fotos { position: relative; padding: 0 0 64px 56px; }
+.lok-fotos img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: var(--radius); }
+.lok-fotos .lok-foto-achter { aspect-ratio: 4 / 3; }
+.lok-fotos .lok-foto-voor { position: absolute; left: 0; bottom: 0; width: 50%; aspect-ratio: 1 / 1; border: 6px solid var(--white); box-shadow: 0 18px 40px rgba(17, 24, 39, .18); }
+@media (max-width: 900px) {
+  .lok-grid { grid-template-columns: 1fr; gap: 36px; }
+  .lok-fotos { padding: 0 0 44px 32px; max-width: 520px; }
+}

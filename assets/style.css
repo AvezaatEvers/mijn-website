@@ -1885,3 +1885,6 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
   .br-lijst a { padding: 9px 14px; font-size: 14.5px; border-radius: 999px; gap: 0; }
   .br-lijst img { display: none; }
 }
+
+/* Smalle schermen: lange antwoorden in de vergelijkingslijst mogen afbreken (anders schuift de pagina opzij) */
+@media (max-width: 600px) { .extra-list strong { white-space: normal; text-align: right; } }

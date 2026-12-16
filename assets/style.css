@@ -1286,19 +1286,20 @@ article:not(:has(.mm-head)) .prose { max-width: 712px; margin-left: auto; margin
 /* Geld-terug-garantie */
 .plan-garantie { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: 999px; }
 .garantie { background: linear-gradient(135deg, #2449C2 0%, var(--accent) 60%, #1B336F 100%); color: var(--white); border-radius: 14px; padding: 44px 48px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 36px; align-items: center; }
-.garantie-zegel { width: 150px; height: 150px; animation: zegel-draai 40s linear infinite; }
-.garantie-zegel svg { width: 100%; height: 100%; display: block; }
-@keyframes zegel-draai { to { transform: rotate(360deg); } }
+.garantie-wie { display: flex; align-self: center; }
+.garantie-wie img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 4px solid var(--white); box-shadow: 0 10px 24px rgba(10, 20, 60, .25); }
+.garantie-wie img + img { margin-left: -26px; }
+.garantie .garantie-naam { color: var(--white); font-weight: 600; font-size: 15px; margin-top: 4px; }
 .garantie-label { align-self: flex-start; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #CAD4E8; }
 .garantie h2 { color: var(--white); font-size: clamp(26px, 3vw, 36px); }
 .garantie p { color: #DCE3FF; font-size: 17px; max-width: 560px; }
 @media (max-width: 900px) { .garantie { grid-template-columns: auto minmax(0, 1fr); } .garantie .btn { grid-column: 1 / -1; justify-self: start; } }
 @media (max-width: 600px) {
   .garantie { grid-template-columns: minmax(0, 1fr); padding: 30px 24px; gap: 20px; border-radius: 14px; }
-  .garantie-zegel { width: 104px; height: 104px; }
+  .garantie-wie img { width: 68px; height: 68px; }
+  .garantie-wie img + img { margin-left: -18px; }
   .garantie .btn { justify-self: stretch; }
 }
-@media (prefers-reduced-motion: reduce) { .garantie-zegel { animation: none; } }
 /* Kennismaken-blok midden in artikelen */
 .art-cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--tint); border: 1px solid var(--tint-border); border-radius: 14px; padding: 22px 24px; margin: 36px 0; }
 .art-cta strong { display: block; font-size: 18px; color: var(--ink); }

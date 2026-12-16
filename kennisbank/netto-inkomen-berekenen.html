@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Netto-inkomen berekenen als zzp'er (2026) | Avezaat &amp; Evers</title>
+<title>Bruto netto berekenen als zzp'er (2026) | Avezaat &amp; Evers</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Avezaat &amp; Evers">
 <meta property="og:locale" content="nl_NL">
-<meta property="og:title" content="Netto-inkomen berekenen als zzp'er (2026) | Avezaat &amp; Evers">
-<meta property="og:description" content="Bereken wat je als zzp'er netto overhoudt in 2026 en 2027, na inkomstenbelasting en Zvw. Met alle aftrekposten en heffingskortingen.">
+<meta property="og:title" content="Bruto netto berekenen als zzp'er (2026) | Avezaat &amp; Evers">
+<meta property="og:description" content="Van bruto naar netto als zzp'er: bereken wat je overhoudt na inkomstenbelasting en Zvw in 2026 en 2027. Ook voor vennoten in een vof.">
 <meta property="og:url" content="https://avezaatenevers.nl/kennisbank/netto-inkomen-berekenen">
 <meta property="og:image" content="https://avezaatenevers.nl/assets/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Avezaat &amp; Evers – jouw vaste boekhouder als zzp'er of eenmanszaak, €80 per maand">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Bereken wat je als zzp'er netto overhoudt in 2026 en 2027, na inkomstenbelasting en Zvw. Met alle aftrekposten en heffingskortingen.">
+<meta name="description" content="Van bruto naar netto als zzp'er: bereken wat je overhoudt na inkomstenbelasting en Zvw in 2026 en 2027. Ook voor vennoten in een vof.">
 <link rel="canonical" href="https://avezaatenevers.nl/kennisbank/netto-inkomen-berekenen">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -30,14 +30,14 @@
  "@graph": [
   {
    "@type": "Article",
-   "headline": "Wat houd je netto over als zzp'er?",
+   "headline": "Bruto netto berekenen als zzp'er",
    "description": "Bereken wat je als zzp'er netto overhoudt na inkomstenbelasting en Zvw. Met zelfstandigenaftrek, mkb-winstvrijstelling en heffingskortingen voor 2026 en 2027.",
    "url": "https://avezaatenevers.nl/kennisbank/netto-inkomen-berekenen",
    "mainEntityOfPage": "https://avezaatenevers.nl/kennisbank/netto-inkomen-berekenen",
    "image": "https://avezaatenevers.nl/assets/img/og-image.jpg",
    "inLanguage": "nl-NL",
    "datePublished": "2026-10-09",
-   "dateModified": "2026-10-15",
+   "dateModified": "2026-12-16",
    "author": [
     {
      "@type": "Person",
@@ -121,8 +121,8 @@
 <section class="page-head">
   <div class="container stack">
     <p class="crumbs"><a href="/">Home</a> / <a href="/kennisbank/">Kennisbank</a> / Netto-inkomen berekenen</p>
-    <h1 style="font-size:clamp(32px,4.4vw,52px)">Wat houd je netto over als zzp’er?</h1>
-    <p class="lead">Vul je omzet en kosten in en zie direct wat je na inkomsten&shy;belasting en zorgverzekerings&shy;wet overhoudt, en hoeveel je opzij moet zetten.</p>
+    <h1 style="font-size:clamp(32px,4.4vw,52px)">Bruto netto berekenen als zzp’er</h1>
+    <p class="lead">Van bruto omzet naar netto inkomen: vul je omzet en kosten in en zie direct wat je na inkomsten&shy;belasting en zorgverzekerings&shy;wet overhoudt, en hoeveel je opzij moet zetten. Ook als je samen een vof hebt.</p>
   </div>
 </section>
 
@@ -142,6 +142,11 @@
             <label><input type="radio" name="periode" value="jaar"><span>Per jaar</span></label>
           </fieldset>
         </div>
+        <fieldset class="nc-seg">
+          <legend>Rechtsvorm</legend>
+          <label><input type="radio" name="vorm" value="eenmanszaak" checked><span>Eenmanszaak</span></label>
+          <label><input type="radio" name="vorm" value="vof"><span>Vof</span></label>
+        </fieldset>
         <label class="nc-field" for="nc-omzet">
           <span><span class="nc-per-label">Omzet per maand</span> <small>excl. btw</small></span>
           <span class="nc-money"><span aria-hidden="true">€</span><input id="nc-omzet" inputmode="numeric" autocomplete="off" value="5.000"></span>
@@ -149,6 +154,10 @@
         <label class="nc-field" for="nc-kosten">
           <span><span class="nc-per-label">Zakelijke kosten per maand</span> <small>excl. btw, incl. afschrijvingen</small></span>
           <span class="nc-money"><span aria-hidden="true">€</span><input id="nc-kosten" inputmode="numeric" autocomplete="off" value="850"></span>
+        </label>
+        <label class="nc-field" for="nc-aandeel" id="nc-aandeel-veld" hidden>
+          <span>Jouw deel van de winst <small>zoals afgesproken in jullie vof-contract</small></span>
+          <span class="nc-money"><input id="nc-aandeel" inputmode="numeric" autocomplete="off" value="50"><span aria-hidden="true">%</span></span>
         </label>
         <label class="nc-check"><input type="checkbox" id="nc-uren" checked><span>Ik werk minstens 1.225 uur per jaar in mijn bedrijf <small>(urencriterium, nodig voor de zelfstandigen&shy;aftrek)</small></span></label>
         <fieldset class="nc-fase" id="nc-fase">
@@ -165,12 +174,12 @@
       </div>
 
       <div class="nc-result" aria-live="polite">
-        <p class="nc-kicker">Je houdt netto ongeveer over</p>
+        <p class="nc-kicker" id="nc-kicker">Je houdt netto ongeveer over</p>
         <p class="nc-big"><span id="nc-netto-maand">€ 0</span> <small>per maand</small></p>
         <p class="nc-sub"><span id="nc-netto-jaar">€ 0</span> per jaar, op basis van <span id="nc-jaar-label">2026</span></p>
         <p class="nc-warn" id="nc-negatief" hidden>Je kosten zijn hoger dan je omzet. Bij verlies betaal je geen inkomsten&shy;belasting; het verlies kun je verrekenen met andere jaren.</p>
         <dl class="nc-table">
-          <div><dt>Winst</dt><dd id="nc-winst">€ 0</dd></div>
+          <div><dt id="nc-winst-label">Winst</dt><dd id="nc-winst">€ 0</dd></div>
           <div><dt>Zelfstandigen- en startersaftrek</dt><dd id="nc-za">€ 0</dd></div>
           <div><dt>Mkb-winst&shy;vrijstelling (12,7%)</dt><dd id="nc-mkb">€ 0</dd></div>
           <div class="nc-line"><dt>Belastbaar inkomen</dt><dd id="nc-belastbaar">€ 0</dd></div>
@@ -182,7 +191,7 @@
         <div class="nc-tip">Zet ongeveer <strong id="nc-reserveer">0%</strong> van je winst opzij, dat is <strong id="nc-reserveer-maand">€ 0</strong> per maand.</div>
       </div>
     </form>
-    <p class="nc-disclaimer">Indicatie voor een eenmanszaak zonder ander inkomen, jonger dan de AOW-leeftijd. Geen rekening gehouden met loon uit loondienst, een fiscale partner, eigen woning, toeslagen, pensioenopbouw of box 3. De tarieven voor 2027 zijn voorlopig: ze komen uit het Belastingplan 2027 en kunnen nog veranderen. Aan deze berekening kun je geen rechten ontlenen.</p>
+    <p class="nc-disclaimer">Indicatie voor een eenmanszaak of een vennoot in een vof, zonder ander inkomen, jonger dan de AOW-leeftijd. Geen rekening gehouden met loon uit loondienst, een fiscale partner, eigen woning, toeslagen, pensioenopbouw of box 3. De tarieven voor 2027 zijn voorlopig: ze komen uit het Belastingplan 2027 en kunnen nog veranderen. Aan deze berekening kun je geen rechten ontlenen.</p>
   </div>
 </section>
 
@@ -194,6 +203,7 @@
         <li><strong>Winst:</strong> je omzet min je zakelijke kosten, allebei zonder btw. De btw die je ontvangt is niet van jou; die draag je af.</li>
         <li><strong>Ondernemersaftrek:</strong> haal je het urencriterium, dan krijg je de zelfstandigen&shy;aftrek (€1.200 in 2026, €900 in 2027). In je eerste drie jaar als ondernemer komt daar de startersaftrek bij (€2.123 in 2026, €10 in 2027; vanaf 2028 vervalt die). Die krijg je alleen als je in de vijf jaar vóór dat jaar niet of maximaal twee keer zelfstandigen&shy;aftrek hebt gehad. Was je eerder al ondernemer, dan heb je er dus vaak geen recht op. Alles over de voorwaarden lees je in ons artikel over de <a href="/kennisbank/zelfstandigenaftrek">zelfstandigen&shy;aftrek en het urencriterium</a>.</li>
         <li><strong>Mkb-winst&shy;vrijstelling:</strong> over 12,7% van je winst na ondernemersaftrek betaal je geen belasting. Hier heb je geen urencriterium voor nodig. Er is een verruiming aangekondigd in het <a href="/kennisbank/mkb-pakket-2026">mkb-pakket</a>.</li>
+        <li><strong>Vof:</strong> een vof betaalt zelf geen inkomsten&shy;belasting. Elke vennoot betaalt over zijn eigen deel van de winst, en krijgt zelf de ondernemersaftrek en de mkb-winst&shy;vrijstelling als hij daar recht op heeft. Kies je voor vof, dan rekent de calculator met jouw deel.</li>
         <li><strong>Inkomsten&shy;belasting:</strong> over wat overblijft betaal je belasting in schijven. Daar gaan de algemene heffingskorting en de arbeidskorting nog vanaf.</li>
         <li><strong>Zorgverzekerings&shy;wet:</strong> als ondernemer betaal je zelf een inkomens&shy;afhankelijke bijdrage (4,85% in 2026). Die komt op een aparte aanslag. Dit staat los van je zorgpremie bij je verzekeraar.</li>
       </ol>
@@ -349,7 +359,7 @@
 </a>
 
 <script src="/assets/main.js?v=127" defer></script>
-<script src="/assets/netto-calc.js?v=126" defer></script>
+<script src="/assets/netto-calc.js?v=127" defer></script>
 <script src="/assets/analytics.js?v=127" defer></script>
 </body>
 </html>

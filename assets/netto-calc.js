@@ -1,4 +1,5 @@
-// Netto-inkomen calculator voor zzp'ers (eenmanszaak, jonger dan AOW-leeftijd).
+// Netto-inkomen calculator voor zzp'ers (eenmanszaak of vennoot in een vof, jonger dan AOW-leeftijd).
+// Bij een vof rekenen we met het deel van de winst van de vennoot: aftrekposten en belasting gelden per vennoot.
 // Tarieven: 2026 definitief, 2027 voorlopig (Belastingplan 2027, Prinsjesdag 2026).
 // Jaarlijks bijwerken: alleen het object JAREN aanpassen.
 (function () {
@@ -118,10 +119,15 @@
     else hint = 'Je krijgt startersaftrek: ' + euro(JAREN[jaar].sa) + ' in ' + jaar + (jaar === '2027' ? '. Vanaf 2028 vervalt die.' : '.');
     zet('nc-fase-hint', hint);
     var factor = perJaar() ? 1 : 12;
+    var vof = form.querySelector('input[name="vorm"]:checked').value === 'vof';
+    document.getElementById('nc-aandeel-veld').hidden = !vof;
+    var aandeel = vof ? Math.min(100, Math.max(1, getal('nc-aandeel') || 50)) / 100 : 1;
     form.querySelectorAll('.nc-per-label').forEach(function (el, i) {
-      el.textContent = (i === 0 ? 'Omzet' : 'Zakelijke kosten') + (perJaar() ? ' per jaar' : ' per maand');
+      el.textContent = (i === 0 ? 'Omzet' : 'Zakelijke kosten') + (vof ? ' van de vof' : '') + (perJaar() ? ' per jaar' : ' per maand');
     });
-    var r = bereken(jaar, getal('nc-omzet') * factor, getal('nc-kosten') * factor, uren, starter);
+    zet('nc-winst-label', vof ? 'Jouw deel van de winst (' + Math.round(aandeel * 100) + '%)' : 'Winst');
+    zet('nc-kicker', vof ? 'Jij houdt netto ongeveer over' : 'Je houdt netto ongeveer over');
+    var r = bereken(jaar, getal('nc-omzet') * factor * aandeel, getal('nc-kosten') * factor * aandeel, uren, starter);
     tel('nc-netto-maand', r.netto / 12, euro);
     tel('nc-netto-jaar', r.netto, euro);
     tel('nc-winst', r.winst, euro);

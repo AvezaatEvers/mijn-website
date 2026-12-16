@@ -51,3 +51,77 @@
   from = "/werken-bij.html"
   to = "/over-ons"
   status = 301
+
+# Locatiepagina's samengevoegd (december 2026)
+[[redirects]]
+  from = "/boekhouder-capelle-aan-den-ijssel"
+  to = "/boekhouder-rotterdam"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-capelle-aan-den-ijssel.html"
+  to = "/boekhouder-rotterdam"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-ridderkerk"
+  to = "/boekhouder-rotterdam"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-ridderkerk.html"
+  to = "/boekhouder-rotterdam"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-barendrecht"
+  to = "/boekhouder-rotterdam"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-barendrecht.html"
+  to = "/boekhouder-rotterdam"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-schiedam"
+  to = "/boekhouder-rotterdam"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-schiedam.html"
+  to = "/boekhouder-rotterdam"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-krimpenerwaard"
+  to = "/boekhouder-krimpen-aan-den-ijssel"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-krimpenerwaard.html"
+  to = "/boekhouder-krimpen-aan-den-ijssel"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-nieuwerkerk-aan-den-ijssel"
+  to = "/boekhouder-krimpen-aan-den-ijssel"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/boekhouder-nieuwerkerk-aan-den-ijssel.html"
+  to = "/boekhouder-krimpen-aan-den-ijssel"
+  status = 301
+  force = true
+

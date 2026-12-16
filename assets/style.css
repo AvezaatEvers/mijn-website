@@ -1866,10 +1866,10 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
    De grote foto staat rechtsboven, de kleine hangt linksonder en bedekt alleen de onderrand (bureau), niet de gezichten.
    Bij hover schuiven ze een klein beetje uit elkaar. */
 .lok-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 72px; align-items: center; }
-.lok-fotos { position: relative; padding: 0 0 35% 20%; }
+.lok-fotos { position: relative; padding: 0 0 38% 26%; }
 .lok-fotos img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: var(--radius); transition: transform .6s cubic-bezier(.2, .7, .2, 1), box-shadow .6s ease; }
 .lok-fotos .lok-foto-achter { aspect-ratio: 4 / 3; object-position: center 30%; }
-.lok-fotos .lok-foto-voor { position: absolute; left: 0; bottom: 0; width: 50%; aspect-ratio: 1 / 1; object-position: center 35%; border: 6px solid var(--white); box-shadow: 0 18px 40px rgba(17, 24, 39, .18); }
+.lok-fotos .lok-foto-voor { position: absolute; left: 0; bottom: 0; width: 52%; aspect-ratio: 4 / 5; object-position: center 35%; border: 6px solid var(--white); box-shadow: 0 18px 40px rgba(17, 24, 39, .18); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .lok-fotos:hover .lok-foto-achter { transform: translate(6px, -6px); }
   .lok-fotos:hover .lok-foto-voor { transform: translate(-6px, 6px) rotate(-1.5deg); box-shadow: 0 24px 48px rgba(17, 24, 39, .22); }

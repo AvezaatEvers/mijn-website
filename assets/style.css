@@ -1878,3 +1878,10 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
   .lok-grid { grid-template-columns: 1fr; gap: 36px; }
   .lok-fotos { max-width: 520px; }
 }
+
+/* Branches-lijst op smalle schermen: één kolom, compacte regels (op de locatiepagina's ook zichtbaar op mobiel) */
+@media (max-width: 600px) {
+  .br-lijst { grid-template-columns: 1fr; gap: 8px; }
+  .br-lijst a { padding: 8px 14px 8px 8px; font-size: 15px; }
+  .br-lijst img { width: 44px; height: 44px; }
+}

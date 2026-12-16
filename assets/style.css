@@ -1879,9 +1879,9 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
   .lok-fotos { max-width: 520px; }
 }
 
-/* Branches-lijst op smalle schermen: één kolom, compacte regels (op de locatiepagina's ook zichtbaar op mobiel) */
+/* Branches-lijst op smalle schermen: compacte knoppen zonder foto die naast elkaar doorlopen */
 @media (max-width: 600px) {
-  .br-lijst { grid-template-columns: 1fr; gap: 8px; }
-  .br-lijst a { padding: 8px 14px 8px 8px; font-size: 15px; }
-  .br-lijst img { width: 44px; height: 44px; }
+  .br-lijst { display: flex; flex-wrap: wrap; gap: 8px; }
+  .br-lijst a { padding: 9px 14px; font-size: 14.5px; border-radius: 999px; gap: 0; }
+  .br-lijst img { display: none; }
 }

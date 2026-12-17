@@ -19,7 +19,7 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Poppins', 'Poppins Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
   background: var(--white);
   line-height: 1.6;
@@ -460,6 +460,7 @@ sup a { text-decoration: none; font-weight: 600; padding: 0 2px; }
 .btn:focus-visible { outline-offset: 3px; border-radius: 12px; }
 
 /* Lettertype: Poppins, zelf gehost (SIL Open Font License, zie assets/fonts/OFL.txt) */
+@font-face{font-family:'Poppins Fallback';src:local('Arial'),local('Helvetica'),local('Liberation Sans');size-adjust:112.1%;ascent-override:93.62%;descent-override:31.21%;line-gap-override:8.92%}
 @font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/poppins-400.woff2) format('woff2')}
 @font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/poppins-500.woff2) format('woff2')}
 @font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/poppins-600.woff2) format('woff2')}

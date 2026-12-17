@@ -125,3 +125,9 @@
   status = 301
   force = true
 
+
+# Lettertypes veranderen nooit: een jaar bewaren, zodat ze bij een volgende pagina direct klaarstaan
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

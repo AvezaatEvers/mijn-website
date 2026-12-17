@@ -1895,3 +1895,16 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .hb-google { gap: 8px; }
 .hb-google svg { flex: none; }
 .hb-google .gs-sterren { color: #F5A623; letter-spacing: 1px; font-size: 16px; line-height: 1; }
+
+/* Homepage-hero op mobiel: lager app-beeld (Google-score eerder in beeld), achtergrond loopt door, korte regel naast de foto's */
+.mob-only-inline { display: none; }
+@media (max-width: 860px) {
+  .home .hero { background: var(--tint); }
+  .home .hero-text .warm-wie { line-height: 1.45; }
+}
+@media (max-width: 700px) {
+  .home .mob-only-inline { display: inline; }
+  .home .hero-media .hb { height: 270px; }
+  .home .hero-media .hb .hb-tel { top: 64px; width: 54%; }
+}
+@media (max-width: 380px) { .home .hero-text .warm-wie { font-size: 14px; gap: 10px; } }

@@ -1890,3 +1890,10 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 
 /* Smalle schermen: lange antwoorden in de vergelijkingslijst mogen afbreken (anders schuift de pagina opzij) */
 @media (max-width: 600px) { .extra-list strong { white-space: normal; text-align: right; } }
+
+/* Homepage-hero: Google-score (zonder aantal reviews) */
+.google-score { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); margin-top: -8px; }
+.google-score svg { flex: none; }
+.google-score .gs-sterren { color: #F5A623; letter-spacing: 1px; font-size: 16px; line-height: 1; }
+.google-score strong { color: var(--ink); font-weight: 600; }
+@media (max-width: 860px) { .google-score { margin-top: -4px; font-size: 14px; } }

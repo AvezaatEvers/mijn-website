@@ -1881,27 +1881,6 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
   .lok-fotos { max-width: 520px; }
 }
 
-/* Branchepagina's: de lange uitleg krijgt dezelfde kantoorfoto's als de locatiepagina's.
-   De foto's schuiven mee terwijl je de tekst leest. */
-.lok-grid-lang { align-items: start; gap: 64px; }
-.lok-grid-lang .lok-fotos { position: sticky; top: 110px; }
-@media (max-width: 900px) {
-  .lok-grid-lang .lok-fotos { position: relative; top: auto; }
-}
-
-/* Branchepagina's: naast de veelgestelde vragen een persoonlijk blokje met een foto van ons. */
-.faq-met-mens { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 64px; align-items: start; }
-.faq-mens { position: sticky; top: 110px; margin-top: 84px; background: var(--tint); border-radius: var(--radius); padding: 14px 14px 22px; }
-.faq-mens img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--radius) - 4px); margin-bottom: 16px; }
-.faq-mens p { padding: 0 8px; font-size: 15px; line-height: 1.6; color: var(--text); }
-.faq-mens .faq-mens-kop { font-weight: 700; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
-.faq-mens-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
-.faq-mens-links a { font-weight: 600; }
-@media (max-width: 900px) {
-  .faq-met-mens { grid-template-columns: 1fr; gap: 32px; }
-  .faq-mens { position: static; margin-top: 0; max-width: 420px; }
-}
-
 /* Branches-lijst op smalle schermen: compacte knoppen zonder foto die naast elkaar doorlopen */
 @media (max-width: 600px) {
   .br-lijst { display: flex; flex-wrap: wrap; gap: 8px; }

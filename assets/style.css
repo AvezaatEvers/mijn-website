@@ -1881,12 +1881,6 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
   .lok-fotos { max-width: 520px; }
 }
 
-/* Branchepagina's: de inleiding van de uitleg staat naast twee kantoorfoto's (zelfde opmaak als de locatiepagina's),
-   de rest van de uitleg loopt daaronder door in een leesbare breedte. */
-.branche-diep .lok-grid { margin-bottom: 56px; }
-.branche-rest { max-width: 760px; }
-@media (max-width: 900px) { .branche-diep .lok-grid { margin-bottom: 40px; } }
-
 /* Branches-lijst op smalle schermen: compacte knoppen zonder foto die naast elkaar doorlopen */
 @media (max-width: 600px) {
   .br-lijst { display: flex; flex-wrap: wrap; gap: 8px; }

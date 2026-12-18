@@ -1951,3 +1951,9 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
   .vg-voet { gap: 14px; }
   .vg-voet .btn { width: 100%; }
 }
+
+/* Hero met foto in plaats van kaart (overstappen) */
+.ph-foto { margin: 0; }
+.ph-foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+.ph-foto figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; }
+@media (max-width: 900px) { .ph-foto { max-width: 560px; } }

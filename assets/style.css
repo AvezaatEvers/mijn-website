@@ -1908,3 +1908,46 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
   .home .hero-media .hb .hb-tel { top: 64px; width: 54%; }
 }
 @media (max-width: 380px) { .home .hero-text .warm-wie { font-size: 14px; gap: 10px; } }
+
+/* Overstappen: vergelijking software / kantoor / wij */
+.vg-wrap { background: var(--white); border: 1px solid var(--tint-border); border-radius: var(--radius); padding: 8px 8px 0; }
+.vg { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; table-layout: fixed; }
+.vg th, .vg td { padding: 16px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.45; }
+.vg tbody tr:last-child > * { border-bottom: 0; }
+.vg thead th { font-size: 16px; font-weight: 600; color: var(--ink); padding-top: 20px; padding-bottom: 18px; }
+.vg thead th small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+.vg thead td { width: 24%; }
+.vg tbody th { font-weight: 600; color: var(--ink); font-size: 15px; }
+.vg td { color: var(--text); }
+.vg td.vg-wij { color: var(--ink); font-weight: 500; }
+.vg td.vg-wij strong { font-weight: 600; color: var(--accent); }
+.vg .vg-wij { background: var(--tint); border-left: 2px solid var(--accent); border-right: 2px solid var(--accent); border-bottom-color: var(--tint-border); }
+.vg thead th.vg-wij { background: var(--accent); color: var(--white); border-color: var(--accent); border-radius: 12px 12px 0 0; }
+.vg thead th.vg-wij small { color: rgba(255, 255, 255, .8); }
+.vg tbody tr:last-child td.vg-wij { border-bottom: 2px solid var(--accent); border-radius: 0 0 12px 12px; }
+.vg-i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: -3px; margin-right: 8px; flex: none; }
+.vg-ja { background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.vg-nee { background: #E5E7EB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E") center / 10px no-repeat; }
+.vg-half { background: #E5E7EB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M7 12h10'/%3E%3C/svg%3E") center / 10px no-repeat; }
+.vg-voet { display: flex; align-items: center; gap: 24px; margin-top: 28px; flex-wrap: wrap; }
+.vg-voet .source-note { max-width: 520px; }
+
+/* Mobiel: per regel een kopje, daaronder drie smalle kolommen */
+@media (max-width: 760px) {
+  .vg-wrap { padding: 0; overflow: hidden; }
+  .vg, .vg thead, .vg tbody { display: block; }
+  .vg tr { display: grid; grid-template-columns: 1fr 1fr 1.15fr; }
+  .vg thead td { display: none; }
+  .vg th, .vg td { padding: 12px 10px; font-size: 13px; border-bottom: 1px solid var(--line); }
+  .vg thead th { font-size: 13.5px; padding: 14px 10px 12px; line-height: 1.25; }
+  .vg thead th small { display: none; }
+  .vg thead th.vg-wij { border-radius: 0; }
+  .vg tbody th { grid-column: 1 / -1; background: var(--soft); padding: 9px 12px; font-size: 13px; border-bottom: 1px solid var(--line); }
+  .vg tbody tr:last-child > td { border-bottom: 0; }
+  .vg .vg-wij { border-left-width: 0; border-right-width: 0; }
+  .vg tbody tr:last-child td.vg-wij { border-bottom: 0; border-radius: 0; }
+  .vg-i { display: block; margin: 0 0 6px; width: 16px; height: 16px; background-size: 10px; }
+  .vg-nee, .vg-half { background-size: 9px; }
+  .vg-voet { gap: 14px; }
+  .vg-voet .btn { width: 100%; }
+}

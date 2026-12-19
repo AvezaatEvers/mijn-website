@@ -925,7 +925,7 @@ article:not(:has(.mm-head)) .prose { max-width: 712px; margin-left: auto; margin
 @media (max-width: 600px) {
   .page-head.ph { padding: 32px 0 40px; }
   .ph-kaart { padding: 22px; border-radius: 14px; }
-  .ph-kaart.ph-mob-weg { display: none; }
+  .ph-kaart.ph-mob-weg, .btn.ph-mob-weg { display: none; }
   .ph-kop span, .ph-lijst small { display: none; }
   .ph-kop { margin-bottom: 12px; }
   .ph-lijst li { padding: 11px 0; font-size: 15px; }

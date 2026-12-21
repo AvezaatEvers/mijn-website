@@ -1968,3 +1968,6 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 }
 .hb-melding { display: none; }
 @media (min-width: 861px) { .home .hero-media .hb .hb-melding { display: flex; } }
+
+/* Logo op desktop iets groter, in balans met de knop rechts */
+@media (min-width: 861px) { .logo { font-size: 25px; } }

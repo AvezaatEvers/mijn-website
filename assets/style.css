@@ -2053,3 +2053,4 @@ html.kerst .site-header .logo::before { content: ""; position: absolute; left: -
 .cta-licht .form input::placeholder, .cta-licht .form textarea::placeholder { color: #9CA3AF; }
 .cta-licht .form input:focus, .cta-licht .form select:focus, .cta-licht .form textarea:focus { outline-color: var(--accent); }
 .cta-licht :focus-visible { outline-color: var(--accent); }
+.form .optioneel { color: var(--muted); font-weight: 400; }

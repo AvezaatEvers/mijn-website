@@ -1957,3 +1957,12 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 .ph-foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
 .ph-foto figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; }
 @media (max-width: 900px) { .ph-foto { max-width: 560px; } }
+
+/* Homepage-hero op desktop: Google-score linksonder in de tekst, onder "Niet tevreden? Geld terug." Op mobiel blijft hij in het kaartje boven de app. */
+.hero-google { display: none; }
+@media (min-width: 861px) {
+  .home .hero-text .hero-google { display: inline-flex; align-self: flex-start; width: max-content; align-items: center; gap: 8px; margin-top: 6px; background: #fff; border-radius: 22px; padding: 7px 14px 7px 9px; font-size: 14px; color: #1D1D1F; box-shadow: 0 10px 30px -12px rgba(17,24,39,.25), 0 0 0 1px rgba(17,24,39,.05); }
+  .home .hero-google svg { flex: none; }
+  .home .hero-google .gs-sterren { color: #F5A623; letter-spacing: 1px; font-size: 16px; line-height: 1; }
+  .home .hero-media .hb .hb-google { display: none; }
+}

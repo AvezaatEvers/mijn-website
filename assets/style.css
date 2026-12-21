@@ -2016,3 +2016,8 @@ html.kerst .site-header .logo::before { content: ""; position: absolute; left: -
 .dl-cta p { margin: 0; color: var(--muted); }
 .dl-cta .btn-row { margin: 0; }
 @media (max-width: 700px) { .dl-cta { padding: 24px 20px; } .dl-cta .btn-row .btn { flex: 1 1 100%; } }
+/* Starters-hero: gewone foto van Koen en Daan, zonder zwevende kaartjes */
+.st-media { padding: 0; }
+.st-media::before { display: none; }
+.st-foto { max-width: 560px; aspect-ratio: 4 / 3; object-position: 50% 40%; border-radius: var(--radius); box-shadow: none; }
+@media (max-width: 700px) { .st-media { padding: 0; } .st-foto { aspect-ratio: 4 / 3; } }

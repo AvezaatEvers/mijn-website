@@ -2029,13 +2029,6 @@ html.kerst .site-header .logo::before { content: ""; position: absolute; left: -
   .vg thead th { font-size: 14px; }
 }
 
-/* Homepage: beloftes als rustige wisselende regel, zonder icoontjes */
-.trust-slider ul { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; padding: 22px 24px; }
-.trust-slider li { grid-area: 1 / 1; opacity: 0; transition: opacity .6s ease; justify-content: center; }
-.trust-slider li.is-actief { opacity: 1; }
-.trust-slider li > span { white-space: normal !important; }
-.trust-slider .trust-rest { display: inline; }
-@media (prefers-reduced-motion: reduce) { .trust-slider li { transition: none; } }
 
 /* Garantieblok: rustig en licht, zonder kleurverloop */
 .garantie { background: var(--tint); color: var(--ink); border: 1px solid var(--tint-border); }

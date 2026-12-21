@@ -241,17 +241,3 @@
   });
 })();
 
-// Homepage: beloftes om de paar seconden wisselen
-(function () {
-  var items = document.querySelectorAll('.trust-slider li');
-  if (!items.length) return;
-  var i = 0;
-  items[0].classList.add('is-actief');
-  if (items.length < 2) return;
-  setInterval(function () {
-    if (document.hidden) return;
-    items[i].classList.remove('is-actief');
-    i = (i + 1) % items.length;
-    items[i].classList.add('is-actief');
-  }, 3500);
-})();

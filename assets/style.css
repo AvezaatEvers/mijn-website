@@ -2039,3 +2039,17 @@ html.kerst .site-header .logo::before { content: ""; position: absolute; left: -
 .garantie .garantie-naam { color: var(--ink); }
 /* Homepage: hero en 'Wij zijn Koen en Daan' zijn allebei wit; minder lege ruimte ertussen */
 @media (min-width: 861px) { .home .hero + .home-wij { padding-top: 32px; } }
+
+/* Contact: vragenformulier licht en laagdrempelig */
+.cta-licht { background: var(--tint); color: var(--ink); border: 1px solid var(--tint-border); }
+.cta-licht h2 { color: var(--ink); }
+.cta-licht p { color: var(--text); }
+.cta-licht a { color: var(--accent); }
+.cta-licht .cta-alt { color: var(--muted) !important; }
+.cta-licht .cta-alt a { color: var(--ink) !important; }
+.cta-licht .cta-alt a:hover { color: var(--accent) !important; }
+.cta-licht .form label { color: var(--text); }
+.cta-licht .form input, .cta-licht .form select, .cta-licht .form textarea { background: var(--white); border-color: var(--tint-border); color: var(--ink); }
+.cta-licht .form input::placeholder, .cta-licht .form textarea::placeholder { color: #9CA3AF; }
+.cta-licht .form input:focus, .cta-licht .form select:focus, .cta-licht .form textarea:focus { outline-color: var(--accent); }
+.cta-licht :focus-visible { outline-color: var(--accent); }

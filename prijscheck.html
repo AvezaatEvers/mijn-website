@@ -9,12 +9,12 @@
 <meta property="og:site_name" content="Avezaat &amp; Evers">
 <meta property="og:locale" content="nl_NL">
 <meta property="og:title" content="Prijscheck boekhouder zzp: bereken je prijs | Avezaat &amp; Evers">
-<meta property="og:description" content="Bereken in 1 minuut wat je boekhouding kost als zzp'er of eenmanszaak. 5 korte vragen, direct je prijs met de opbouw. Vanaf €80 per maand.">
+<meta property="og:description" content="Bereken in 1 minuut wat je boekhouding kost als zzp'er, eenmanszaak of vof. 6 korte vragen, en je persoonlijke offerte direct in je mail. Vanaf €80 per maand.">
 <meta property="og:url" content="https://avezaatenevers.nl/prijscheck">
 <meta property="og:image" content="https://avezaatenevers.nl/assets/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="description" content="Bereken in 1 minuut wat je boekhouding kost als zzp'er of eenmanszaak. 5 korte vragen, direct je prijs met de opbouw. Vanaf €80 per maand.">
+<meta name="description" content="Bereken in 1 minuut wat je boekhouding kost als zzp'er, eenmanszaak of vof. 6 korte vragen, en je persoonlijke offerte direct in je mail. Vanaf €80 per maand.">
 <link rel="canonical" href="https://avezaatenevers.nl/prijscheck">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#26458F">
 <link rel="preload" href="/assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=199">
+<link rel="stylesheet" href="/assets/style.css?v=200">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -32,7 +32,7 @@
   {
    "@type": "WebPage",
    "name": "Prijscheck: bereken wat je boekhouder kost",
-   "description": "Bereken in 1 minuut wat je boekhouding kost als zzp'er of eenmanszaak. 5 korte vragen, direct je prijs met de opbouw erbij. Vanaf €80 per maand, alles inbegrepen.",
+   "description": "Bereken in 1 minuut wat je boekhouding kost als zzp'er, eenmanszaak of vof. 6 korte vragen, en je persoonlijke offerte direct in je mail. Vanaf €80 per maand, alles inbegrepen.",
    "url": "https://avezaatenevers.nl/prijscheck",
    "inLanguage": "nl-NL",
    "isPartOf": { "@id": "https://avezaatenevers.nl/#website" },
@@ -92,11 +92,12 @@
   <div class="container pc-wrap">
     <div class="pc-kop">
       <h1>Bereken wat jouw boekhouding kost</h1>
-      <p class="lead">5 korte vragen over je zzp of eenmanszaak. Je ziet je prijs meteen, met de opbouw erbij.</p>
+      <p class="lead">6 korte vragen over je zzp, eenmanszaak of vof. Je persoonlijke offerte krijg je <strong>direct in je mail</strong>, met de opbouw erbij.</p>
+      <p class="pc-belofte">Duurt 1 minuut · gratis en vrijblijvend · direct in je mail</p>
     </div>
     <div class="pc-kaart" id="pc">
       <div class="pc-voortgang" aria-hidden="true"><span id="pc-balk"></span></div>
-      <div class="pc-nav"><button type="button" class="pc-terug" id="pc-terug" hidden>← Terug</button><span id="pc-teller">Vraag 1 van 5</span></div>
+      <div class="pc-nav"><button type="button" class="pc-terug" id="pc-terug" hidden>← Terug</button><span id="pc-teller">Vraag 1 van 6</span></div>
       <fieldset class="pc-stap" data-stap="1" data-key="situatie">
         <legend>Wat is je situatie?</legend>
         
@@ -107,7 +108,16 @@
           <button type="button" class="pc-opt" data-v="achter"><strong>Mijn administratie loopt achter</strong><small>En wil weer bij zijn</small></button>
         </div>
       </fieldset>
-      <fieldset class="pc-stap" data-stap="2" data-key="branche" hidden>
+      <fieldset class="pc-stap" data-stap="2" data-key="rechtsvorm" hidden>
+        <legend>Wat voor bedrijf heb je?</legend>
+        <div class="pc-opts">
+          <button type="button" class="pc-opt" data-v="eenmanszaak"><strong>Zzp of eenmanszaak</strong><small>Je onderneemt alleen</small></button>
+          <button type="button" class="pc-opt" data-v="vof2"><strong>Vof met 2 vennoten</strong></button>
+          <button type="button" class="pc-opt" data-v="vof3"><strong>Vof met 3 vennoten</strong></button>
+          <button type="button" class="pc-opt" data-v="vof4"><strong>Vof met 4 of meer vennoten</strong></button>
+        </div>
+      </fieldset>
+      <fieldset class="pc-stap" data-stap="3" data-key="branche" hidden>
         <legend>In welke branche werk je?</legend>
         
         <div class="pc-opts pc-klein">
@@ -122,7 +132,7 @@
           <button type="button" class="pc-opt" data-v="Anders"><strong>Iets anders</strong></button>
         </div>
       </fieldset>
-      <fieldset class="pc-stap" data-stap="3" data-key="transacties" hidden>
+      <fieldset class="pc-stap" data-stap="4" data-key="transacties" hidden>
         <legend>Hoeveel bij- en afschrijvingen heb je per maand?</legend>
         <p class="pc-hint">Elke betaling op je zakelijke rekening telt als één.</p>
         <div class="pc-opts">
@@ -132,7 +142,7 @@
           <button type="button" class="pc-opt" data-v="?"><strong>Weet ik niet</strong></button>
         </div>
       </fieldset>
-      <fieldset class="pc-stap" data-stap="4" data-key="eu" hidden>
+      <fieldset class="pc-stap" data-stap="5" data-key="eu" hidden>
         <legend>Heb je klanten in andere EU-landen?</legend>
         <p class="pc-hint">Dan is vaak een ICP-aangifte nodig.</p>
         <div class="pc-opts pc-rij">
@@ -141,7 +151,7 @@
           <button type="button" class="pc-opt" data-v="?"><strong>Weet ik niet</strong></button>
         </div>
       </fieldset>
-      <fieldset class="pc-stap" data-stap="5" data-key="partner" hidden>
+      <fieldset class="pc-stap" data-stap="6" data-key="partner" hidden>
         <legend>Zullen we ook de aangifte van je fiscaal partner doen?</legend>
         <p class="pc-hint">Vaak slim, omdat je posten kunt verdelen.</p>
         <div class="pc-opts pc-rij">
@@ -150,6 +160,18 @@
           <button type="button" class="pc-opt" data-v="geen"><strong>Ik heb geen fiscaal partner</strong></button>
         </div>
       </fieldset>
+      <form class="pc-gegevens" id="pc-gegevens" name="prijscheck" method="POST" action="/bedankt.html" data-netlify="true" netlify-honeypot="bot-field" hidden>
+        <h2>Je prijs is berekend. Waar mogen we je offerte naartoe sturen?</h2>
+        <p>Je krijgt je offerte direct in je mail en ziet hem meteen hieronder. Vrijblijvend, je zit nergens aan vast.</p>
+        <input type="hidden" name="form-name" value="prijscheck">
+        <p class="hidden"><label>Niet invullen: <input name="bot-field"></label></p>
+        <input type="hidden" name="situatie"><input type="hidden" name="rechtsvorm"><input type="hidden" name="branche"><input type="hidden" name="transacties"><input type="hidden" name="eu"><input type="hidden" name="partner"><input type="hidden" name="prijs">
+        <label>Naam<input type="text" name="naam" autocomplete="name" required></label>
+        <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
+        <label><span>Telefoon <span class="pc-opt-label">(optioneel)</span></span><input type="tel" name="telefoon" autocomplete="tel"></label>
+        <label class="pc-check"><input type="checkbox" name="privacy" required><span>Akkoord met de <a href="/privacy">privacyverklaring</a></span></label>
+        <button class="btn btn-primary" type="submit" id="pc-stuur">Stuur mijn offerte</button>
+      </form>
       <div class="pc-uitkomst" id="pc-uitkomst" hidden>
         <div class="pc-links">
         <p class="pc-label">Jouw prijs</p>
@@ -158,19 +180,13 @@
         <details class="pc-opbouw" id="pc-opbouw" open><summary>Opbouw van je prijs</summary><ul class="pc-regels" id="pc-regels"></ul></details>
         <p class="pc-garantie"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>Eerste maand niet tevreden? Geld terug.</p>
         </div>
-        <form class="pc-form" name="prijscheck" method="POST" action="/bedankt.html" data-netlify="true" netlify-honeypot="bot-field">
-          <h2>Zullen we je helpen starten?</h2>
-          <p>Je vaste boekhouder neemt binnen 2 uur vrijblijvend contact met je op.</p>
-          <input type="hidden" name="form-name" value="prijscheck">
-          <p class="hidden"><label>Niet invullen: <input name="bot-field"></label></p>
-          <input type="hidden" name="situatie"><input type="hidden" name="branche"><input type="hidden" name="transacties"><input type="hidden" name="eu"><input type="hidden" name="partner"><input type="hidden" name="prijs">
-          <label>Naam<input type="text" name="naam" autocomplete="name" required></label>
-          <label>E-mail<input type="email" name="email" autocomplete="email" required></label>
-          <label><span>Telefoon <span class="pc-opt-label">(optioneel)</span></span><input type="tel" name="telefoon" autocomplete="tel"></label>
-          <label class="pc-check"><input type="checkbox" name="privacy" required><span>Akkoord met de <a href="/privacy">privacyverklaring</a></span></label>
-          <button class="btn btn-primary" type="submit">Neem contact met me op</button>
-          <p class="pc-of">Of <a href="/contact#plannen">plan direct een kennismaking</a> van 20 minuten.</p>
-        </form>
+        <div class="pc-verder">
+          <p class="pc-verstuurd" id="pc-verstuurd"><strong>Je offerte staat in je mail.</strong> <span id="pc-mailtekst">Niets ontvangen? Kijk ook even in je spam.</span></p>
+          <h2>Zullen we het samen doorlopen?</h2>
+          <p>In een gratis kennismaking van 20 minuten kijken we of de prijs klopt voor jouw situatie, en beantwoorden we je vragen.</p>
+          <a class="btn btn-primary" href="/contact#plannen">Plan een gratis kennismaking</a>
+          <p class="pc-of">Of app ons via <a href="https://wa.me/31850604363">WhatsApp</a>.</p>
+        </div>
       </div>
       <noscript><p>Deze rekenhulp werkt met JavaScript. Bekijk onze <a href="/tarieven">tarieven</a> of <a href="/contact#plannen">plan een kennismaking</a>.</p></noscript>
     </div>
@@ -190,6 +206,7 @@
         <li>Elke maand een 1-op-1 gesprek, en binnen 2 uur antwoord op je vragen</li>
       </ul>
       <p>Dat geldt tot 150 banktransacties per maand en is maandelijks opzegbaar. Extra’s zoals een ICP-aangifte of de aangifte van je fiscaal partner zie je hierboven meteen in je prijs terug.</p>
+      <p>Heb je een vof? Dan betaal je <strong>€115 per maand</strong> voor twee vennoten, inclusief de jaarcijfers met de winstverdeling en de aangifte inkomstenbelasting van allebei. Elke extra vennoot kost €15 per maand.</p>
       <p>Wil je weten hoe dat zich verhoudt tot andere boekhouders? In ons artikel <a href="/kennisbank/wat-kost-een-boekhouder">wat kost een boekhouder voor een zzp’er</a> zetten we de marktprijzen per maand, per uur en per aangifte op een rij.</p>
     </div>
   </div>
@@ -278,24 +295,37 @@
 (function () {
   var kaart = document.getElementById('pc'); if (!kaart) return;
   var stappen = [].slice.call(kaart.querySelectorAll('.pc-stap')), n = stappen.length, i = 0, ant = {};
-  var balk = document.getElementById('pc-balk'), teller = document.getElementById('pc-teller'), terug = document.getElementById('pc-terug'), uit = document.getElementById('pc-uitkomst');
+  var balk = document.getElementById('pc-balk'), teller = document.getElementById('pc-teller'), terug = document.getElementById('pc-terug');
+  var form = document.getElementById('pc-gegevens'), uit = document.getElementById('pc-uitkomst');
   function meet(naam, d) { if (window.umami && umami.track) umami.track(naam, d); }
   function eur(x) { return '€' + x.toFixed(2).replace('.', ',').replace(',00', ''); }
+  // stap 0..n-1 = vragen, n = gegevens, n+1 = uitkomst
   function toon(k) {
     i = k;
     stappen.forEach(function (s, j) { s.hidden = j !== k; });
-    uit.hidden = k < n;
-    document.querySelector('.pc-wrap').classList.toggle('pc-af', k === n);
-    terug.hidden = k === 0;
+    form.hidden = k !== n;
+    uit.hidden = k !== n + 1;
+    document.querySelector('.pc-wrap').classList.toggle('pc-af', k === n + 1);
+    terug.hidden = k === 0 || k === n + 1;
     balk.style.width = (Math.min(k, n) / n * 100) + '%';
-    teller.textContent = k < n ? 'Vraag ' + (k + 1) + ' van ' + n : 'Klaar';
-    if (k === n) { bereken(); if (matchMedia('(max-width: 640px)').matches) document.getElementById('pc-opbouw').open = false; }
-    var f = k < n ? stappen[k].querySelector('.pc-opt.gekozen') || stappen[k].querySelector('.pc-opt') : uit;
-    if (k > 0) { var y = document.querySelector(k === n ? '#pc' : '.pc-kop').getBoundingClientRect().top + scrollY - 90; if (Math.abs(scrollY - y) > 20) scrollTo({ top: y, behavior: 'smooth' }); }
-    meet('Prijscheck stap', { stap: k < n ? k + 1 : 'uitkomst' });
+    teller.textContent = k < n ? 'Vraag ' + (k + 1) + ' van ' + n : (k === n ? 'Laatste stap' : 'Klaar');
+    if (k === n) bereken();
+    if (k === n + 1 && matchMedia('(max-width: 640px)').matches) document.getElementById('pc-opbouw').open = false;
+    if (k > 0) { var y = document.querySelector(k === n + 1 ? '#pc' : '.pc-kop').getBoundingClientRect().top + scrollY - 90; if (Math.abs(scrollY - y) > 20) scrollTo({ top: y, behavior: 'smooth' }); }
+    meet('Prijscheck stap', { stap: k < n ? k + 1 : (k === n ? 'gegevens' : 'uitkomst') });
   }
   function bereken() {
-    var pm = 80, regels = [['Vast pakket, alles inbegrepen', '€80 p/m'], ['Uren- en rittenregistratie in de app', 'inbegrepen']], opMaat = false;
+    var rv = ant.rechtsvorm || 'eenmanszaak', vof = rv.indexOf('vof') === 0;
+    var extra = rv === 'vof3' ? 1 : (rv === 'vof4' ? 2 : 0);
+    var pm = vof ? 115 + 15 * extra : 80, opMaat = false, regels;
+    if (vof) {
+      regels = [['Boekhouding vof, inclusief twee vennoten', '€115 p/m']];
+      if (rv === 'vof3') regels.push(['Derde vennoot', '€15 p/m']);
+      if (rv === 'vof4') { opMaat = true; regels.push(['Extra vennoten', '€15 p/m per vennoot']); }
+      regels.push(['Btw-aangiftes, jaarcijfers met winstverdeling en IB-aangifte van de vennoten', 'inbegrepen']);
+    } else {
+      regels = [['Vast pakket, alles inbegrepen', '€80 p/m'], ['Btw- en IB-aangifte, app en software', 'inbegrepen']];
+    }
     if (ant.transacties === '>150') { opMaat = true; regels.splice(1, 0, ['Structureel meer dan 150 transacties', '+€15 per 50 extra']); }
     if (ant.eu === 'ja') { pm += 15; regels.push(['ICP-aangifte (klanten in de EU)', '€15 p/m']); }
     if (ant.eu === '?') regels.push(['Klanten in de EU? Dat zoeken we samen uit', 'eventueel €15 p/m']);
@@ -304,10 +334,13 @@
     if (ant.situatie === 'achter') regels.push(['Achterstand inhalen, met vooraf een prijsafspraak', '€60 per uur']);
     if (ant.transacties === '?') regels.push(['Aantal transacties checken we samen', 'tot 150 inbegrepen']);
     document.getElementById('pc-bedrag').textContent = (opMaat ? 'vanaf ' : '') + eur(pm);
-    document.getElementById('pc-incl').textContent = opMaat ? 'Plus €15 per 50 transacties boven de 150. Je precieze aantal bekijken we samen.' : eur(pm * 1.21) + ' incl. btw, maandelijks opzegbaar';
+    var incl = eur(pm * 1.21) + ' incl. btw, maandelijks opzegbaar';
+    if (ant.transacties === '>150') incl = 'Plus €15 per 50 transacties boven de 150. Je precieze aantal bekijken we samen.';
+    else if (rv === 'vof4') incl = 'Voor 4 vennoten. Elke vennoot meer kost €15 per maand.';
+    document.getElementById('pc-incl').textContent = incl;
     document.getElementById('pc-regels').innerHTML = regels.map(function (r) { return '<li><span>' + r[0] + '</span><strong>' + r[1] + '</strong></li>'; }).join('');
-    Object.keys(ant).forEach(function (k) { var v = uit.querySelector('input[name="' + k + '"]'); if (v) v.value = ant[k]; });
-    uit.querySelector('input[name="prijs"]').value = (opMaat ? 'vanaf ' : '') + eur(pm) + ' p/m' + (opMaat ? ' (+€15 per 50 transacties boven de 150)' : '');
+    Object.keys(ant).forEach(function (k) { var v = form.querySelector('input[name="' + k + '"]'); if (v) v.value = ant[k]; });
+    form.querySelector('input[name="prijs"]').value = (opMaat ? 'vanaf ' : '') + eur(pm) + ' p/m' + (ant.transacties === '>150' ? ' (+€15 per 50 transacties boven de 150)' : '');
   }
   kaart.addEventListener('click', function (e) {
     var b = e.target.closest('.pc-opt'); if (!b) return;
@@ -317,7 +350,16 @@
     setTimeout(function () { toon(i + 1); }, 180);
   });
   terug.addEventListener('click', function () { if (i > 0) toon(i - 1); });
-  uit.querySelector('form').addEventListener('submit', function () { meet('Prijscheck verstuurd', { situatie: ant.situatie || '' }); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    bereken();
+    var knop = document.getElementById('pc-stuur'); knop.disabled = true; knop.textContent = 'Versturen...';
+    var data = new URLSearchParams(new FormData(form)).toString();
+    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: data })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); })
+      .catch(function () { document.getElementById('pc-verstuurd').innerHTML = '<strong>Je offerte staat hierboven.</strong> Het versturen naar je mail lukte helaas niet. Mail ons via <a href="mailto:info@avezaatenevers.nl">info@avezaatenevers.nl</a>, dan sturen we hem alsnog.'; })
+      .then(function () { meet('Prijscheck verstuurd', { situatie: ant.situatie || '', rechtsvorm: ant.rechtsvorm || '' }); toon(n + 1); });
+  });
   balk.style.width = '0%';
 })();
 </script>

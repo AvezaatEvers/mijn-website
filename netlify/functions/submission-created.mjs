@@ -25,7 +25,7 @@ export default async (req) => {
     bron: formulier, op: new Date().toISOString(),
     situatie: formulier === "prijscheck" ? schoon(d.situatie, 30) : (SITUATIE_KENNISMAKING[d.situatie] || ""),
     situatieTekst: schoon(d.situatie, 80), transacties: schoon(d.transacties, 30), branche: schoon(d.branche, 60),
-    eu: schoon(d.eu, 10), partner: schoon(d.partner, 10), prijs: schoon(d.prijs, 40), bericht: schoon(d.bericht, 2000),
+    eu: schoon(d.eu, 10), partner: schoon(d.partner, 10), rechtsvorm: schoon(d.rechtsvorm, 20), prijs: schoon(d.prijs, 40), bericht: schoon(d.bericht, 2000),
   };
   const gegevens = { naam: schoon(d.naam, 120), email, telefoon: schoon(d.telefoon, 30), ...lead, situatie: formulier === "prijscheck" ? lead.situatie : lead.situatieTekst };
 

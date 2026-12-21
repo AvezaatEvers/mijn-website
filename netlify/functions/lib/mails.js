@@ -135,11 +135,16 @@ const voet = (wie) => `\n\n${wieVol(wie)}\nAvezaat & Evers\n\nEen vraag tussendo
 const SITUATIE = { start: 'Net gestart', zelf: 'Doet het nu zelf', boekhouder: 'Heeft al een boekhouder', achter: 'Administratie loopt achter' };
 const TRANS = { '<50': 'Minder dan 50', '50-150': '50 tot 150', '>150': 'Meer dan 150', '50-100': '50 tot 100', '>100': 'Meer dan 100', '?': 'Weet ik niet' };
 const JNW = { ja: 'Ja', nee: 'Nee', '?': 'Weet ik niet', geen: 'Geen fiscaal partner' };
+const RECHTSVORM = { eenmanszaak: 'Zzp of eenmanszaak', vof2: 'Vof met 2 vennoten', vof3: 'Vof met 3 vennoten', vof4: 'Vof met 4 of meer vennoten' };
 
 function prijsRegels(d) {
-  const r = [['Vast pakket, alles inbegrepen', '€80 p/m']];
+  const rv = d.rechtsvorm || 'eenmanszaak';
+  const vof = rv.startsWith('vof');
+  const r = vof ? [['Boekhouding vof, inclusief twee vennoten', '€115 p/m']] : [['Vast pakket, alles inbegrepen', '€80 p/m']];
+  if (rv === 'vof3') r.push(['Derde vennoot', '€15 p/m']);
+  if (rv === 'vof4') r.push(['Extra vennoten', '€15 p/m per vennoot']);
   if (d.transacties === '>150') r.push(['Structureel meer dan 150 transacties', '+€15 per 50 extra']);
-  r.push(['Btw- en IB-aangifte, app en software', 'inbegrepen']);
+  r.push(vof ? ['Btw-aangiftes, jaarcijfers met winstverdeling en IB-aangifte van de vennoten', 'inbegrepen'] : ['Btw- en IB-aangifte, app en software', 'inbegrepen']);
   if (d.eu === 'ja') r.push(['ICP-aangifte (klanten in de EU)', '€15 p/m']);
   if (d.eu === '?') r.push(['Klanten in de EU? Zoeken we samen uit', 'evt. €15 p/m']);
   if (d.partner === 'ja') r.push(['Aangifte fiscaal partner', '€150 per jaar']);
@@ -241,21 +246,21 @@ const mails = {
   prijscheck(d, base = '') {
     const regels = prijsRegels(d);
     const bedrag = esc(d.prijs || (d.transacties === '>150' ? 'vanaf €80 p/m' : '€80 p/m'));
-    const inhoud = kop('Dit kost je boekhouding bij ons') +
+    const inhoud = kop('Je offerte van Avezaat & Evers') +
       p(hoi(d.naam)) +
-      p('Je deed net onze prijscheck. Hieronder staat de uitkomst, zodat je hem rustig terug kunt lezen.') +
+      p('Bedankt voor het invullen van de prijscheck. Hieronder staat je persoonlijke offerte. Vrijblijvend, je zit nergens aan vast.') +
       blok(`<p style="margin:0 0 2px;${F}font-size:13px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:${ACCENT}">Jouw prijs</p>
 <p style="margin:0 0 16px;${F}font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-0.6px;color:${INKT}">${bedrag}</p>
 ${tabel(regels)}
 <p style="margin:14px 0 0;${F}font-size:13px;line-height:1.5;color:${ZACHT}">Prijzen excl. btw. Maandelijks opzegbaar. Niet tevreden na de eerste maand? Geld terug.</p>`) +
-      (d.situatie === 'boekhouder' ? p(`${sterk('Overstappen per 1 januari?')} Meld je uiterlijk 15 december aan, dan is de overstap gratis. Wij regelen alles met je oude boekhouder.`) : '') +
+      (d.situatie === 'boekhouder' && new Date() < new Date('2027-03-01T00:00:00') ? p(`${sterk('Overstappen?')} Meld je aan t/m 28 februari, dan doen we je aangifte inkomstenbelasting 2026 gratis. Wij regelen alles met je oude boekhouder.`) : '') +
       p('Klopt dit met jouw situatie? In een kennismaking van 20 minuten lopen we het samen door. Dan weet je het zeker.') +
       knop(`${base}/contact.html#plannen`, 'Plan een gratis kennismaking') +
       groet(base);
     return {
-      subject: `Jouw prijs: ${d.prijs || '€80 per maand'}`,
-      html: omhulsel(base, { preheader: `Jouw prijs: ${d.prijs || '€80 p/m'}. Alles inbegrepen, maandelijks opzegbaar.`, inhoud }),
-      text: `${hoiTekst(d.naam)}\n\nDe uitkomst van je prijscheck: ${d.prijs || '€80 p/m'}\n\n${regels.map((r) => `${r[0]}: ${r[1]}`).join('\n')}\n\nPrijzen excl. btw. Maandelijks opzegbaar.\n\nPlan een gratis kennismaking: ${base}/contact.html#plannen${voet()}`,
+      subject: `Je offerte: ${d.prijs || '€80 per maand'}`,
+      html: omhulsel(base, { preheader: `Je offerte: ${d.prijs || '€80 p/m'}. Alles inbegrepen, maandelijks opzegbaar.`, inhoud }),
+      text: `${hoiTekst(d.naam)}\n\nJe offerte: ${d.prijs || '€80 p/m'}\n\n${regels.map((r) => `${r[0]}: ${r[1]}`).join('\n')}\n\nPrijzen excl. btw. Maandelijks opzegbaar.\n\nPlan een gratis kennismaking: ${base}/contact.html#plannen${voet()}`,
     };
   },
 
@@ -265,7 +270,7 @@ ${tabel(regels)}
     const wa = d.telefoon ? String(d.telefoon).replace(/\D/g, '').replace(/^0/, '31') : '';
     const rijen = [['Naam', esc(d.naam) || '-'], ['E-mail', d.email ? `<a href="mailto:${esc(d.email)}" style="color:${ACCENT}">${esc(d.email)}</a>` : '-'], ['Telefoon', tel]];
     if (formulier === 'prijscheck') {
-      rijen.push(['Situatie', esc(SITUATIE[d.situatie] || d.situatie || '-')], ['Branche', esc(d.branche || '-')], ['Transacties p/m', esc(TRANS[d.transacties] || d.transacties || '-')],
+      rijen.push(['Situatie', esc(SITUATIE[d.situatie] || d.situatie || '-')], ['Rechtsvorm', esc(RECHTSVORM[d.rechtsvorm] || d.rechtsvorm || '-')], ['Branche', esc(d.branche || '-')], ['Transacties p/m', esc(TRANS[d.transacties] || d.transacties || '-')],
         ['Klanten in EU', esc(JNW[d.eu] || d.eu || '-')], ['Fiscaal partner', esc(JNW[d.partner] || d.partner || '-')], ['Berekende prijs', esc(d.prijs || '-')]);
     } else {
       rijen.push(['Situatie', esc(d.situatie || '-')], ['Transacties p/m', esc(d.transacties || '-')]);
@@ -279,7 +284,7 @@ ${tabel(regels)}
     return {
       subject: `Nieuwe aanvraag (${formulier}): ${d.naam || 'onbekend'}`,
       html: omhulsel(base, { preheader: `${d.naam || ''}, ${d.telefoon || d.email || ''}`, inhoud, appBlok: false }),
-      text: `Nieuwe aanvraag via ${formulier}\n\nNaam: ${d.naam || '-'}\nE-mail: ${d.email || '-'}\nTelefoon: ${d.telefoon || '-'}\nSituatie: ${d.situatie || '-'}\nTransacties: ${d.transacties || '-'}${formulier === 'prijscheck' ? `\nBranche: ${d.branche || '-'}\nEU: ${d.eu || '-'}\nPartner: ${d.partner || '-'}\nPrijs: ${d.prijs || '-'}` : ''}\n\n${d.bericht || ''}`,
+      text: `Nieuwe aanvraag via ${formulier}\n\nNaam: ${d.naam || '-'}\nE-mail: ${d.email || '-'}\nTelefoon: ${d.telefoon || '-'}\nSituatie: ${d.situatie || '-'}\nTransacties: ${d.transacties || '-'}${formulier === 'prijscheck' ? `\nRechtsvorm: ${d.rechtsvorm || '-'}\nBranche: ${d.branche || '-'}\nEU: ${d.eu || '-'}\nPartner: ${d.partner || '-'}\nPrijs: ${d.prijs || '-'}` : ''}\n\n${d.bericht || ''}`,
     };
   },
 

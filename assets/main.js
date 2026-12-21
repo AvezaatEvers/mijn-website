@@ -1,3 +1,9 @@
+// Kerst: mutsje op het logo van 1 t/m 26 december, daarna vanzelf weg
+(function () {
+  var d = new Date(), m = d.getMonth(), dag = d.getDate();
+  if (m === 11 && dag <= 26) document.documentElement.classList.add('kerst');
+})();
+
 // Mobiel menu open/dicht
 (function () {
   var btn = document.querySelector('.menu-toggle');

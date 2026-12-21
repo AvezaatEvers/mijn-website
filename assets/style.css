@@ -1971,3 +1971,12 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 
 /* Logo op desktop iets groter, in balans met de knop rechts */
 @media (min-width: 861px) { .logo { font-size: 25px; } }
+
+/* Kerst: mutsje op het logo (alleen 1 t/m 26 december, aangezet door main.js) */
+html.kerst .site-header .logo { position: relative; }
+html.kerst .site-header .logo::before { content: ""; position: absolute; left: -5px; top: -9px; width: 24px; height: 21px; background: url("/assets/img/kerstmuts.svg") no-repeat center / contain; transform: rotate(-18deg); pointer-events: none; }
+@media (min-width: 861px) { html.kerst .site-header .logo::before { left: -5px; top: -10px; width: 27px; height: 24px; } }
+html.kerst .home .hero .ph-av { position: relative; }
+html.kerst .home .hero .ph-av::before, html.kerst .home .hero .ph-av::after { content: ""; position: absolute; top: -11px; width: 20px; height: 18px; background: url("/assets/img/kerstmuts.svg") no-repeat center / contain; pointer-events: none; z-index: 1; }
+html.kerst .home .hero .ph-av::before { left: 3px; transform: rotate(-16deg); }
+html.kerst .home .hero .ph-av::after { left: 29px; transform: rotate(10deg); }

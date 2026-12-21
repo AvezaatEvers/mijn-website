@@ -2011,3 +2011,8 @@ html.kerst .site-header .logo::before { content: ""; position: absolute; left: -
   .dl-prijs span::before { content: " · "; }
   .dk { grid-template-columns: minmax(0, 1fr); }
 }
+.dl-cta { margin-top: 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 28px 32px; border-radius: var(--radius); background: var(--tint); }
+.dl-cta h3 { font-size: 20px; margin: 0 0 4px; }
+.dl-cta p { margin: 0; color: var(--muted); }
+.dl-cta .btn-row { margin: 0; }
+@media (max-width: 700px) { .dl-cta { padding: 24px 20px; } .dl-cta .btn-row .btn { flex: 1 1 100%; } }

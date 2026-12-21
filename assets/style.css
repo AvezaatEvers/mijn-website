@@ -1983,3 +1983,4 @@ html.kerst .site-header .logo::before { content: ""; position: absolute; left: -
 .dienst-prijs { margin-top: auto; padding-top: 4px; font-weight: 600; color: var(--ink) !important; font-size: 15px; }
 @media (max-width: 760px) { .dienst-abo { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 901px) { .dienst-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dienst-prijs span { display: block; font-weight: 400; font-size: 13px; color: var(--muted); margin-top: 2px; }

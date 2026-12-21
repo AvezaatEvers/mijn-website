@@ -2037,3 +2037,5 @@ html.kerst .site-header .logo::before { content: ""; position: absolute; left: -
 .garantie h2 { color: var(--ink); }
 .garantie p { color: var(--text); }
 .garantie .garantie-naam { color: var(--ink); }
+/* Homepage: hero en 'Wij zijn Koen en Daan' zijn allebei wit; minder lege ruimte ertussen */
+@media (min-width: 861px) { .home .hero + .home-wij { padding-top: 32px; } }

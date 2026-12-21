@@ -1976,3 +1976,10 @@ p, li, dd, dt, td, th, blockquote, figcaption, summary, label { overflow-wrap: b
 html.kerst .site-header .logo { position: relative; }
 html.kerst .site-header .logo::before { content: ""; position: absolute; left: -5px; top: -9px; width: 24px; height: 21px; background: url("/assets/img/kerstmuts.svg") no-repeat center / contain; transform: rotate(-18deg); pointer-events: none; }
 @media (min-width: 861px) { html.kerst .site-header .logo::before { left: -5px; top: -10px; width: 27px; height: 24px; } }
+
+/* Dienstenpagina */
+.dienst-abo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+.dienst-abo .plan .btn { align-self: flex-start; }
+.dienst-prijs { margin-top: auto; padding-top: 4px; font-weight: 600; color: var(--ink) !important; font-size: 15px; }
+@media (max-width: 760px) { .dienst-abo { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 901px) { .dienst-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

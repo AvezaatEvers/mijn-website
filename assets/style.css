@@ -614,6 +614,7 @@ sup a { text-decoration: none; font-weight: 600; padding: 0 2px; }
 .g-sterren { color: #F5A623; font-size: 14px; line-height: 1; letter-spacing: 1px; }
 /* Branche- en locatiepagina's: score onder de knoppen */
 .btn-row + .g-score { margin-top: 18px; }
+.branch-plan .plan .plan-belofte { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .pc-gegevens > p.g-score { justify-content: center; margin-top: 2px; font-size: 14px; color: var(--muted); }
 .footer-grid a.footer-trustoo, .footer-google { display: flex; width: fit-content; align-items: center; gap: 10px; }
 .footer-grid a.footer-trustoo { margin-top: 38px; }

@@ -254,7 +254,11 @@ const mails = {
   prijscheck(d, base = '') {
     const vof = String(d.rechtsvorm || '').startsWith('vof');
     // Wat inbegrepen is, staat in de vinkjeslijst; in de tabel alleen wat iets kost
-    const regels = prijsRegels(d).filter((r) => r[1] !== 'inbegrepen');
+    let regels = prijsRegels(d).filter((r) => r[1] !== 'inbegrepen');
+    // Zonder extra's zou de pakketregel alleen de prijs erboven herhalen
+    if (regels.length === 1) regels = [];
+    if (d.situatie === 'zelf') regels.push(['Opstart- en overstapkosten', 'geen']);
+    if (d.situatie === 'start') regels.push(['Opstartkosten', 'geen']);
     const prijs = String(d.prijs || (d.transacties === '>150' ? 'vanaf €80 p/m' : '€80 p/m')).replace(/p\/m/g, 'per maand');
     const naam = voornaam(d.naam);
     const opening = OFFERTE_OPENING[d.situatie] || 'Bedankt voor het invullen van de prijscheck. Dit kost je boekhouding bij ons, en dit krijg je ervoor.';
@@ -272,7 +276,7 @@ const mails = {
       p(opening) +
       blok(`<p style="margin:0 0 2px;${F}font-size:13px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:${ACCENT}">Jouw prijs</p>
 <p style="margin:0 0 12px;${F}font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-0.6px;color:${INKT}">${esc(prijs)}</p>
-${tabel(regels)}
+${regels.length ? tabel(regels) : ''}
 <p style="margin:14px 0 0;${F}font-size:13px;line-height:1.5;color:${ZACHT}">Prijzen excl. btw. Maandelijks opzegbaar. Niet tevreden na de eerste maand? Geld terug.</p>`) +
       (actie ? p(`${sterk('Stap je over?')} ${actieTekst}`) : '') +
       p('In een kennismaking lopen we je offerte samen door. Dan weet je zeker of de prijs klopt en wanneer je kunt starten.', 'margin-bottom:14px') +
@@ -285,7 +289,7 @@ ${tabel(regels)}
     return {
       subject: `${naam ? `${naam}, je` : 'Je'} offerte: ${prijs}`,
       html: omhulsel(base, { preheader: 'Bekijk wat je ervoor krijgt en plan een gratis kennismaking van 20 minuten.', inhoud, appTitel: 'Liever eerst een vraag stellen?' }),
-      text: `${hoiTekst(d.naam)}\n\n${opening}\n\nJouw prijs: ${prijs}\n\n${regels.map((r) => `${r[0]}: ${r[1]}`).join('\n')}\n\nPrijzen excl. btw. Maandelijks opzegbaar. Niet tevreden na de eerste maand? Geld terug.${actie ? `\n\nStap je over? ${actieTekst}` : ''}\n\nPlan een gratis kennismaking (20 minuten, online): ${planUrl}\n\nDit krijg je voor dat bedrag:\n${krijg.map((k) => `- ${k}`).join('\n')}${voet()}`,
+      text: `${hoiTekst(d.naam)}\n\n${opening}\n\nJouw prijs: ${prijs}\n\n${regels.length ? `${regels.map((r) => `${r[0]}: ${r[1]}`).join('\n')}\n\n` : ''}Prijzen excl. btw. Maandelijks opzegbaar. Niet tevreden na de eerste maand? Geld terug.${actie ? `\n\nStap je over? ${actieTekst}` : ''}\n\nPlan een gratis kennismaking (20 minuten, online): ${planUrl}\n\nDit krijg je voor dat bedrag:\n${krijg.map((k) => `- ${k}`).join('\n')}${voet()}`,
     };
   },
 

@@ -11,6 +11,7 @@
     '.pl-info{padding:28px 26px;border-right:1px solid var(--line,#E5E7EB);display:flex;flex-direction:column;gap:14px}' +
     '.pl-wissel{display:contents}.pl-fotos{display:flex}.pl-fotos img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #fff}.pl-fotos img+img{margin-left:-12px}' +
     '.pl-org{font-size:15px;color:var(--muted,#4B5563);font-weight:500;margin:0}' +
+    '.pl-info .g-score{font-size:12.5px;gap:5px;margin:-8px 0 4px}.pl-info .g-score svg{width:12px;height:12px}.pl-info .g-score b{font-weight:500;color:inherit}.pl-info .g-sterren{font-size:11px;letter-spacing:.5px}' +
     '.pl-titel{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.2}' +
     '.pl-feit{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:500;color:var(--muted,#4B5563);margin:0;line-height:1.45}' +
     '.pl-feit svg{flex:0 0 18px;margin-top:2px;color:var(--muted,#4B5563)}.pl-feit.is-keuze{color:var(--ink,#111827);font-weight:600}' +

@@ -137,6 +137,14 @@ const TRANS = { '<50': 'Minder dan 50', '50-150': '50 tot 150', '>150': 'Meer da
 const JNW = { ja: 'Ja', nee: 'Nee', '?': 'Weet ik niet', geen: 'Geen fiscaal partner' };
 const RECHTSVORM = { eenmanszaak: 'Zzp of eenmanszaak', vof2: 'Vof met 2 vennoten', vof3: 'Vof met 3 vennoten', vof4: 'Vof met 4 of meer vennoten' };
 
+// Eerste zin van de offertemail, per situatie uit de prijscheck
+const OFFERTE_OPENING = {
+  start: 'Je bent net gestart. Wij zetten je administratie meteen goed op, en in de kennismaking krijg je een richtlijn voor wat je opzijzet voor de belasting.',
+  zelf: 'Je doet je boekhouding nu nog zelf. Bij ons maak je een foto van je bonnetjes, en wij doen de boekhouding en de aangiftes.',
+  boekhouder: 'Je hebt al een boekhouder. Wil je overstappen, dan hoef je alleen op te zeggen. De overdracht regelen wij.',
+  achter: 'Je administratie loopt achter. Wij werken hem bij, en je weet vooraf wat dat kost. Daarna houden we alles voor je bij.',
+};
+
 function prijsRegels(d) {
   const rv = d.rechtsvorm || 'eenmanszaak';
   const vof = rv.startsWith('vof');
@@ -244,23 +252,40 @@ const mails = {
 
   // 2. Uitkomst prijscheck (naar bezoeker)
   prijscheck(d, base = '') {
-    const regels = prijsRegels(d);
-    const bedrag = esc(d.prijs || (d.transacties === '>150' ? 'vanaf €80 p/m' : '€80 p/m'));
-    const inhoud = kop('Je offerte van Avezaat & Evers') +
-      p(hoi(d.naam)) +
-      p('Bedankt voor het invullen van de prijscheck. Hieronder staat je persoonlijke offerte.') +
+    const vof = String(d.rechtsvorm || '').startsWith('vof');
+    // Wat inbegrepen is, staat in de vinkjeslijst; in de tabel alleen wat iets kost
+    const regels = prijsRegels(d).filter((r) => r[1] !== 'inbegrepen');
+    const prijs = String(d.prijs || (d.transacties === '>150' ? 'vanaf €80 p/m' : '€80 p/m')).replace(/p\/m/g, 'per maand');
+    const naam = voornaam(d.naam);
+    const opening = OFFERTE_OPENING[d.situatie] || 'Bedankt voor het invullen van de prijscheck. Dit kost je boekhouding bij ons, en dit krijg je ervoor.';
+    const actie = d.situatie === 'boekhouder' && new Date() < new Date('2027-03-01T00:00:00');
+    const actieTekst = 'Meld je aan t/m 28 februari, dan doen we je aangifte inkomstenbelasting 2026 gratis.';
+    const krijg = [
+      d.transacties === '>150' ? 'Je boekhouding volledig verzorgd' : 'Je boekhouding volledig verzorgd, tot 150 banktransacties per maand',
+      vof ? '4× per jaar je btw-aangifte, de jaarcijfers met winstverdeling en de aangifte inkomstenbelasting van de vennoten' : '4× per jaar je btw-aangifte, plus je jaarcijfers en je aangifte inkomstenbelasting',
+      'Koen of Daan als vaste boekhouder: onbeperkt vragen stellen, binnen 2 uur antwoord',
+      'Elke maand een 1-op-1 gesprek over je cijfers, als je dat wilt',
+      'Software en app voor je facturen, bonnetjes, uren en ritten',
+    ];
+    const planUrl = `${base}/contact.html#plannen`;
+    const inhoud = kop(naam ? `${esc(naam)}, dit is je offerte` : 'Dit is je offerte') +
+      p(opening) +
       blok(`<p style="margin:0 0 2px;${F}font-size:13px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:${ACCENT}">Jouw prijs</p>
-<p style="margin:0 0 16px;${F}font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-0.6px;color:${INKT}">${bedrag}</p>
+<p style="margin:0 0 12px;${F}font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-0.6px;color:${INKT}">${esc(prijs)}</p>
 ${tabel(regels)}
 <p style="margin:14px 0 0;${F}font-size:13px;line-height:1.5;color:${ZACHT}">Prijzen excl. btw. Maandelijks opzegbaar. Niet tevreden na de eerste maand? Geld terug.</p>`) +
-      (d.situatie === 'boekhouder' && new Date() < new Date('2027-03-01T00:00:00') ? p(`${sterk('Overstappen?')} Meld je aan t/m 28 februari, dan doen we je aangifte inkomstenbelasting 2026 gratis. Wij regelen alles met je oude boekhouder.`) : '') +
-      p('Klopt dit met jouw situatie? In een kennismaking van 20 minuten lopen we het samen door. Dan weet je het zeker.') +
-      knop(`${base}/contact.html#plannen`, 'Plan een gratis kennismaking') +
-      groet(base);
+      (actie ? p(`${sterk('Stap je over?')} ${actieTekst}`) : '') +
+      p('In een kennismaking lopen we je offerte samen door. Dan weet je zeker of de prijs klopt en wanneer je kunt starten.', 'margin-bottom:14px') +
+      knop(planUrl, 'Plan een gratis kennismaking').replace('margin:6px 0 26px', 'margin:0 0 10px') +
+      p('20 minuten, online, met Koen of Daan.', `font-size:14px;color:${ZACHT};margin-bottom:28px`) +
+      tussenkop('Dit krijg je voor dat bedrag') +
+      vinkjes(krijg) +
+      groet(base) +
+      `<p style="margin:14px 0 0;${F}font-size:14px;line-height:1.4;color:${ZACHT}"><span style="color:#F5A623;letter-spacing:1px">★★★★★</span>&nbsp; 5/5 op Google</p>`;
     return {
-      subject: `Je offerte: ${d.prijs || '€80 per maand'}`,
-      html: omhulsel(base, { preheader: `Je offerte: ${d.prijs || '€80 p/m'}. Alles inbegrepen, maandelijks opzegbaar.`, inhoud }),
-      text: `${hoiTekst(d.naam)}\n\nJe offerte: ${d.prijs || '€80 p/m'}\n\n${regels.map((r) => `${r[0]}: ${r[1]}`).join('\n')}\n\nPrijzen excl. btw. Maandelijks opzegbaar.\n\nPlan een gratis kennismaking: ${base}/contact.html#plannen${voet()}`,
+      subject: `${naam ? `${naam}, je` : 'Je'} offerte: ${prijs}`,
+      html: omhulsel(base, { preheader: 'Bekijk wat je ervoor krijgt en plan een gratis kennismaking van 20 minuten.', inhoud, appTitel: 'Liever eerst een vraag stellen?' }),
+      text: `${hoiTekst(d.naam)}\n\n${opening}\n\nJouw prijs: ${prijs}\n\n${regels.map((r) => `${r[0]}: ${r[1]}`).join('\n')}\n\nPrijzen excl. btw. Maandelijks opzegbaar. Niet tevreden na de eerste maand? Geld terug.${actie ? `\n\nStap je over? ${actieTekst}` : ''}\n\nPlan een gratis kennismaking (20 minuten, online): ${planUrl}\n\nDit krijg je voor dat bedrag:\n${krijg.map((k) => `- ${k}`).join('\n')}${voet()}`,
     };
   },
 

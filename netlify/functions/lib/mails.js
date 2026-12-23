@@ -248,7 +248,7 @@ const mails = {
     const bedrag = esc(d.prijs || (d.transacties === '>150' ? 'vanaf €80 p/m' : '€80 p/m'));
     const inhoud = kop('Je offerte van Avezaat & Evers') +
       p(hoi(d.naam)) +
-      p('Bedankt voor het invullen van de prijscheck. Hieronder staat je persoonlijke offerte. Vrijblijvend, je zit nergens aan vast.') +
+      p('Bedankt voor het invullen van de prijscheck. Hieronder staat je persoonlijke offerte.') +
       blok(`<p style="margin:0 0 2px;${F}font-size:13px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:${ACCENT}">Jouw prijs</p>
 <p style="margin:0 0 16px;${F}font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-0.6px;color:${INKT}">${bedrag}</p>
 ${tabel(regels)}

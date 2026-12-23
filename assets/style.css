@@ -608,7 +608,7 @@ sup a { text-decoration: none; font-weight: 600; padding: 0 2px; }
 @media (max-width: 700px) { .mm-badge.mm-erkend img { width: 170px; } }
 .footer-badge { display: block; width: 150px; height: auto; margin-top: 18px; }
 .footer-grid a.footer-trustoo, .footer-google { display: flex; width: fit-content; align-items: center; gap: 10px; }
-.footer-grid a.footer-trustoo { margin-top: 20px; }
+.footer-grid a.footer-trustoo { margin-top: 38px; }
 .footer-google { margin-top: 8px; }
 .footer-trustoo img { display: block; width: 66px; height: auto; }
 .footer-google b { display: inline-flex; align-items: center; gap: 5px; width: 66px; font-size: 13px; font-weight: 600; line-height: 1; color: var(--muted); }

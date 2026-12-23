@@ -2074,7 +2074,7 @@ html.kerst .site-header .logo::before { content: ""; position: absolute; left: -
 
 /* Prijscheck: gegevens vóór de uitkomst, offerte direct in de mail */
 .pc-belofte { margin: 2px 0 0; font-size: 14px; color: var(--accent); font-weight: 600; }
-.pc-gegevens:not([hidden]) { display: grid; gap: 12px; max-width: 520px; }
+.pc-gegevens:not([hidden]) { display: grid; gap: 12px; }
 .pc-gegevens h2 { font-size: 21px; line-height: 1.3; margin: 0; }
 .pc-gegevens > p { margin: 0; color: var(--text); font-size: 15px; }
 .pc-gegevens label { display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; color: var(--ink); }

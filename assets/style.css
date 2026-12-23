@@ -607,9 +607,13 @@ sup a { text-decoration: none; font-weight: 600; padding: 0 2px; }
 .mm-badge.mm-erkend img { display: block; width: 220px; height: auto; border-radius: 0; }
 @media (max-width: 700px) { .mm-badge.mm-erkend img { width: 170px; } }
 .footer-badge { display: block; width: 150px; height: auto; margin-top: 18px; }
-.footer-grid a.footer-trustoo { display: flex; width: fit-content; align-items: center; gap: 10px; margin-top: 16px; }
-.footer-trustoo img { display: block; width: 86px; height: auto; }
-.footer-trustoo span { color: #F5A623; font-size: 17px; line-height: 1; letter-spacing: 1px; }
+.footer-grid a.footer-trustoo, .footer-google { display: flex; width: fit-content; align-items: center; gap: 10px; }
+.footer-grid a.footer-trustoo { margin-top: 14px; }
+.footer-google { margin-top: 8px; }
+.footer-trustoo img { display: block; width: 66px; height: auto; }
+.footer-google b { display: inline-flex; align-items: center; gap: 5px; width: 66px; font-size: 13px; font-weight: 600; line-height: 1; color: var(--muted); }
+.footer-google svg { flex-shrink: 0; }
+.footer-trustoo span, .footer-google span { color: #F5A623; font-size: 13px; line-height: 1; letter-spacing: 1px; }
 
 /* Schaduw onder de telefoon zonder CSS-filter (filters gaven wazige rechthoeken op iPhone) */
 .app-visual::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: min(70%, 260px); height: 36px; transform: translateX(-50%); background: radial-gradient(ellipse at center, rgba(17,24,39,0.22), rgba(17,24,39,0) 70%); pointer-events: none; }

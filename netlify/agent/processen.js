@@ -123,7 +123,7 @@ export const PROCESSEN = [
       { t: "ICP-opgave", u: "Voor klanten met EU-klanten: ICP-opgave tegelijk indienen.", vraag: "Hoe werkt de ICP-opgave?" },
       { t: "Kwartaalbord bijwerken", u: "Ingediend en betaald afvinken. Alles groen voor de deadline.", link: "/intern/kwartaal.html" },
     ] },
-  { id: "ib-aangifte", groep: "aangiftes", titel: "Aangifte inkomstenbelasting", duur: "1 tot 2 uur per klant", wanneer: "Maart tot en met mei", perKlant: true,
+  { id: "ib-aangifte", groep: "aangiftes", titel: "Aangifte inkomstenbelasting", duur: "1 tot 2 uur per klant", wanneer: "Maart en april", perKlant: true,
     doel: "Een kloppende aangifte met alle aftrekposten, ruim op tijd.",
     stappen: [
       { t: "Mail op 2 maart", u: "Gaat automatisch, met de lijst van benodigde stukken. Stukken komen per mail binnen, niet via de app." },

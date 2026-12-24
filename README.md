@@ -86,7 +86,7 @@ Stuur nieuwe klanten na hun akkoord een persoonlijke link: `https://avezaateneve
 
 ## Intern dashboard
 
-`/intern/` is het dashboard voor Koen en Daan: gedeelde takenlijst met deadlines (wie heeft afgevinkt), kalender met vaste deadlines en taken, snelkoppelingen, welkomstlink maken en alle pagina's. Ieder logt in met een eigen wachtwoord. Afgeschermd via `netlify/edge-functions/intern.js` (logica in `netlify/intern-logica.js`), samen met `/voorstel.html` en `/handtekening.html`. Taken staan in Netlify Blobs (store `intern`), daarvoor is `package.json` met `@netlify/blobs` nodig. Wachtwoorden staan niet in de code (alleen hashes); bewaar ze in een wachtwoordmanager.
+`/intern/` is het dashboard voor Koen en Daan: gedeelde takenlijst met deadlines (wie heeft afgevinkt), kalender met vaste deadlines en taken, snelkoppelingen, welkomstlink maken en alle pagina's. Ieder logt in met een eigen wachtwoord. Afgeschermd via `netlify/edge-functions/intern.js` (logica in `netlify/intern-logica.js`), samen met `/voorstel.html` en `/handtekening.html`. Taken staan in Netlify Blobs (store `intern`), daarvoor is `package.json` met `@netlify/blobs` nodig. Wachtwoorden en hashes staan niet in de code. De hashes staan in Netlify als `INTERN_WW_KOEN` en `INTERN_WW_DAAN` (logica in `netlify/inlog.js`); zonder die waarden kan niemand inloggen. Een nieuw wachtwoord logt alle apparaten uit. Bewaar wachtwoorden in een wachtwoordmanager.
 
 ## Agenda met deadlines (btw-deadlines.ics)
 

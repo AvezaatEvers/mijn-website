@@ -8,20 +8,15 @@ import { log as logboekRegel, klantVerschil } from "./logboek.js";
 import { kpi } from "./kpi.js";
 import { SLEUTEL as KPI_SLEUTEL, VELDEN as KPI_VELDEN, SCENARIOS as KPI_SCENARIOS, instellingenVan, schoonWaarden, standaard as kpiStandaard } from "./plan.js";
 import { leesUren } from "./uren.js";
+import { ingelogd, wachtwoordKlopt, maakSessie } from "./inlog.js";
 // Los van Netlify gehouden zodat het lokaal te testen is; intern.js koppelt de opslag.
 
 export const GEBRUIKERS = {
-  koen: { naam: "Koen", ww: "4d145e1be9338e703b4ef3439309c1901f53f3a6b3d4e8d78c7d4fcaee69384a", token: "6a183805e91b11ed14fe55d8d60f44ff6b62411bb477b7c239bb5e8ecd943cc0" },
-  daan: { naam: "Daan", ww: "794f4990b31f8cf80e5d5a80f014f2d80a7676d869ffee302f716f458c75fba1", token: "f9fc79a217101230eed3b1fa6f0d5c9ae774a69d93e4373067c0f1aee1e60375" },
+  koen: { naam: "Koen" },
+  daan: { naam: "Daan" },
 };
-const SALT = "avezaat-evers:intern:v2:";
 const COOKIE = "ae_intern";
 const SLEUTEL = "taken";
-
-export async function sha256(text) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 // Startlijst, alleen gebruikt als er nog niets is opgeslagen
 const START = [
@@ -117,13 +112,7 @@ export function agentHulp(env) {
 }
 export { COOKIE };
 
-export async function ingelogd(cookieWaarde) {
-  if (!cookieWaarde || cookieWaarde.indexOf(".") < 1) return null;
-  const [wie, token] = cookieWaarde.split(".");
-  const g = GEBRUIKERS[wie];
-  if (!g || !token) return null;
-  return (await sha256(token)) === g.token ? wie : null;
-}
+export { ingelogd };
 
 async function leesTaken(store) {
   const taken = await store.get(SLEUTEL, { type: "json" });
@@ -149,12 +138,10 @@ export async function verwerk(request, cookies, next, maakStore, env = () => und
     const form = await request.formData();
     const wie = String(form.get("wie") || "");
     const pw = String(form.get("wachtwoord") || "").trim();
-    const g = GEBRUIKERS[wie];
-    if (g && (await sha256(wie + ":" + pw)) === g.ww) {
-      const token = await sha256(SALT + wie + ":" + pw);
+    if (await wachtwoordKlopt(wie, pw, env)) {
       return new Response(null, { status: 303, headers: {
         Location: "/intern/",
-        "Set-Cookie": `${COOKIE}=${wie}.${token}; Path=/; Max-Age=7776000; HttpOnly; Secure; SameSite=Lax`,
+        "Set-Cookie": `${COOKIE}=${await maakSessie(wie, env)}; Path=/; Max-Age=7776000; HttpOnly; Secure; SameSite=Lax`,
       } });
     }
     return html(inlogPagina(true), 401);
@@ -167,7 +154,7 @@ export async function verwerk(request, cookies, next, maakStore, env = () => und
     return new Response(null, { status: 303, headers: { Location: "/intern/", "Set-Cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
   }
 
-  const wie = await ingelogd(cookies.get(COOKIE));
+  const wie = await ingelogd(cookies.get(COOKIE), env);
   if (!wie) {
     if (pad.startsWith("/intern/api/")) return json({ fout: "Niet ingelogd" }, 401);
     return html(inlogPagina(false), 401);
